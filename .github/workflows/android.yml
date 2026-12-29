@@ -26,7 +26,11 @@ jobs:
               -dname "CN=My Memory, OU=App, O=Abdullah Musleh, L=Madinah, ST=Madinah, C=SA"
           fi
       - name: Add android platform
-        run: npx cap add android
+        run: |
+          npx cap add android
+          npx cap sync android
+          ls -la android | head -20
+          cat android/settings.gradle | head -10
       - name: Signing config
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
