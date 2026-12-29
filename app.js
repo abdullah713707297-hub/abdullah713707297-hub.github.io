@@ -319,6 +319,7 @@ async function toggleFav(it) {
   catch (e) { it.favorite = !v; refreshLists(); toast('ما حفظ: ' + e.message); }
 }
 function refreshLists() {
+  if (S.lang === 'en') setTimeout(() => applyLang('en'), 60);
   if (S.route === 'home') renderHome();
   if (S.route === 'library') renderLibrary();
   if (S.route === 'favorites') renderFavorites();
@@ -724,6 +725,7 @@ function renderSettings() {
   $('#me-avatar').textContent = ((S.profile && S.profile.name) || 'ذ').trim().charAt(0);
   $('#btn-theme').textContent = (document.documentElement.dataset.theme === 'light') ? 'فاتح' : 'داكن';
   $('#sel-lock').value = String((S.profile && S.profile.auto_lock_min) || 0);
+  $('#btn-lang').textContent = (S.lang === 'en') ? 'English' : 'العربية';
   $('#btn-pin').textContent = S.profile && S.profile.pin_hash ? 'تغيير' : 'إعداد';
   $('#btn-bio').textContent = LS.get(cacheKey(S.user.id, 'bio'), null) ? 'مسجلة' : 'إعداد';
   $('#app-version').textContent = VERSION;
@@ -987,6 +989,7 @@ function wire() {
     if (!hits.length) rec.appendChild(el('div', 'empty', 'ما لقينا شيء بهذا البحث.'));
   });
   $('#btn-clear-search').onclick = () => { $('#search').value = ''; S.query = ''; $('#btn-clear-search').hidden = true; refreshLists(); };
+  $('#btn-lang').onclick = () => toggleLang();
   $('#btn-theme').onclick = async () => {
     const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     applyTheme(t); renderSettings();
@@ -1028,6 +1031,7 @@ function wire() {
 /* ---------------- boot ---------------- */
 async function boot() {
   applyTheme(LS.get('mm_theme', 'dark'));
+  S.lang = LS.get('mm_lang', 'ar');
   $('#app-version') && ($('#app-version').textContent = VERSION);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   wire();
@@ -1046,3 +1050,71 @@ async function boot() {
   show('welcome');
 }
 document.addEventListener('DOMContentLoaded', boot);
+
+/* ---------------- English toggle ----------------
+   Lightweight: exact-string dictionary applied to text nodes, so nothing in the
+   markup has to be tagged. Switching back restores the original Arabic nodes. */
+const EN = {
+  'الرئيسية': 'Home', 'المكتبة': 'Library', 'المفضلة': 'Favorites', 'الإعدادات': 'Settings',
+  'أهلاً': 'Welcome', 'عنصر محفوظ': 'items saved', 'ملف': 'files', 'نسخة احتياطية': 'Backup',
+  'المساحة المستخدمة': 'Storage used', 'الحد المجاني 1 GB': 'Free plan 1 GB',
+  'آخر الإضافات': 'Recently added', 'الكل': 'All', 'سلة المحذوفات': 'Trash', 'فتح': 'Open',
+  'ما فيه شيء محفوظ بعد.': 'Nothing saved yet.', 'اضغط + وأضف أول شيء.': 'Tap + to add your first item.',
+  'ابحث في كل شيء…': 'Search everything…', 'متزامن': 'Synced', 'بدون اتصال': 'Offline', 'جارٍ التحميل': 'Loading',
+  'إضافة جديدة': 'Add new', 'ملاحظة': 'Note', 'صورة': 'Photo', 'فيديو': 'Video', 'صوت': 'Audio',
+  'رابط': 'Link', 'كود': 'Code', 'كلمة سر': 'Password', 'مجلد +': 'Folder +',
+  'الأحدث': 'Newest', 'الأقدم': 'Oldest', 'الاسم': 'Name', 'النوع': 'Type',
+  'العنوان': 'Title', 'المحتوى': 'Content', 'الوسوم (بفاصلة)': 'Tags (comma separated)',
+  'حفظ': 'Save', 'إلغاء': 'Cancel', 'تعديل': 'Edit', 'تنزيل': 'Download', 'مشاركة': 'Share',
+  'حذف': 'Delete', 'النسخ السابقة': 'Previous versions', 'نقل إلى مجلد…': 'Move to folder…',
+  'إضافة للمفضلة': 'Add to favorites', 'إزالة من المفضلة': 'Remove from favorites',
+  'اختيار ملف': 'Choose file', 'ما فيه ملف': 'No file', 'تلميح (اختياري)': 'Hint (optional)',
+  'المظهر': 'Theme', 'داكن': 'Dark', 'فاتح': 'Light', 'القفل التلقائي': 'Auto-lock',
+  'رمز PIN': 'PIN code', 'فتح بالبصمة': 'Biometric unlock', 'كلمة مرور الخزنة السرية': 'Vault passphrase',
+  'نسخة احتياطية كاملة': 'Full backup', 'استعادة من نسخة': 'Restore from backup',
+  'آخر نسخة سحابية': 'Last cloud backup', 'الأجهزة والدخول': 'Devices & sign-ins',
+  'سجل النشاط': 'Activity log', 'النسخة': 'Version', 'تسجيل الخروج': 'Sign out',
+  'إعداد': 'Set up', 'تغيير': 'Change', 'مسجلة': 'Enabled', 'عرض': 'View', 'معطّل': 'Off',
+  'ما فيه': 'None', 'كل ما يهمك... محفوظ دائماً': 'Everything that matters, always kept',
+  'إنشاء حساب': 'Create account', 'عندي حساب — دخول': 'I have an account', 'دخول': 'Sign in',
+  'البريد الإلكتروني': 'Email', 'كلمة المرور': 'Password', 'تأكيد كلمة المرور': 'Confirm password',
+  'الاسم': 'Name', 'نسيت كلمة المرور': 'Forgot password', 'إنشاء حساب جديد': 'Create a new account',
+  'التطبيق مقفل': 'App locked', 'اكتب رمز PIN للمتابعة': 'Enter your PIN to continue',
+  'استخدم البصمة': 'Use fingerprint', 'رمز غلط': 'Wrong code', 'أهلاً ': 'Welcome '
+};
+const _orig = new WeakMap();
+function translateNode(node, on) {
+  if (node.nodeType === 3) {
+    const raw = node.nodeValue, key = raw.trim();
+    if (!key) return;
+    if (on) {
+      if (EN[key]) { if (!_orig.has(node)) _orig.set(node, raw); node.nodeValue = raw.replace(key, EN[key]); }
+    } else if (_orig.has(node)) { node.nodeValue = _orig.get(node); }
+    return;
+  }
+  if (node.nodeType !== 1) return;
+  if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+  const ph = node.getAttribute && node.getAttribute('placeholder');
+  if (ph) {
+    if (on && EN[ph]) { if (!node._phOrig) node._phOrig = ph; node.setAttribute('placeholder', EN[ph]); }
+    else if (!on && node._phOrig) node.setAttribute('placeholder', node._phOrig);
+  }
+  node.childNodes.forEach(c => translateNode(c, on));
+}
+function applyLang(lang, root) {
+  const on = lang === 'en';
+  document.documentElement.dir = on ? 'ltr' : 'rtl';
+  document.documentElement.lang = on ? 'en' : 'ar';
+  translateNode(root || document.body, on);
+  LS.set('mm_lang', lang);
+  S.lang = lang;
+}
+function toggleLang() {
+  const next = (S.lang === 'en') ? 'ar' : 'en';
+  applyLang(next);
+  rest('profiles', { method: 'PATCH', filters: 'id=eq.' + S.user.id, body: { lang: next } }).catch(() => { });
+  if (S.profile) { S.profile.lang = next; saveCache(); }
+  renderSettings();
+  toast(next === 'en' ? 'English enabled' : 'رجعت العربية');
+  refreshLists();
+}
