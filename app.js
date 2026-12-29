@@ -379,6 +379,7 @@ async function openItem(it) {
     <div class="iv-actions">
       ${it.kind !== 'secret' ? '<button class="chip" id="iv-edit">تعديل</button>' : ''}
       ${it.file_path ? '<button class="chip" id="iv-dl">تنزيل</button>' : ''}
+      ${it.file_path ? '<button class="chip" id="iv-vers">النسخ السابقة</button>' : ''}
       ${it.kind === 'link' ? '<button class="chip" id="iv-open">فتح الرابط</button>' : ''}
       <button class="chip" id="iv-share">مشاركة</button>
       <button class="chip" id="iv-fav">${it.favorite ? '★ مفضلة' : '☆ مفضلة'}</button>
@@ -392,6 +393,7 @@ async function openItem(it) {
   $('#iv-open') && ($('#iv-open').onclick = () => window.open(it.url, '_blank', 'noopener'));
   $('#iv-share').onclick = () => shareItem(it);
   $('#iv-dl') && ($('#iv-dl').onclick = async () => { try { await downloadFile(it.file_path, it.file_name); } catch (e) { toast('ما نزل: ' + e.message); } });
+  $('#iv-vers') && ($('#iv-vers').onclick = () => showVersions(it));
 
   const content = $('#iv-content');
   if (it.kind === 'secret') {
@@ -438,6 +440,26 @@ async function shareItem(it) {
     else { await navigator.clipboard.writeText(text); toast('انكوب'); }
   } catch (e) { toast('ما تمت المشاركة'); }
 }
+async function showVersions(it) {
+  try {
+    const rows = await rest('item_versions', { filters: 'item_id=eq.' + it.id + '&order=created_at.desc' });
+    $('#list-title').textContent = 'النسخ السابقة';
+    const body = $('#list-body'); body.innerHTML = '';
+    if (!rows || !rows.length) {
+      body.appendChild(el('div', 'empty', 'ما فيه نسخ سابقة. أول نسخة تنحفظ لما تستبدل الملف.'));
+    } else {
+      rows.forEach(v => {
+        const row = el('div', 'item', `<div class="ico">🗂️</div><div class="meta"><b>${esc(v.file_name || v.title || 'نسخة')}</b><span>${bytes(v.file_size)} · ${when(v.created_at)}</span></div><div class="act"><button data-v="1">تنزيل</button></div>`);
+        row.querySelector('button').onclick = async () => {
+          try { await downloadFile(v.file_path, v.file_name); } catch (e) { toast('ما نزل: ' + e.message); }
+        };
+        body.appendChild(row);
+      });
+    }
+    openSheet('sheet-list');
+  } catch (e) { toast('ما جبنا النسخ: ' + e.message); }
+}
+
 function openItemMenu(it) {
   const opts = [
     ['تعديل', () => { closeSheets(); openEdit(it); }],
