@@ -183,3 +183,6 @@ html[data-theme="light"] .sheet{background:linear-gradient(180deg,#fff,#f6f8ff)}
 .card+.card{margin-top:12px}
 
 [hidden]{display:none!important}
+.tag-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tag-bar:empty{display:none}
+.chip-on{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#1a1405;border-color:transparent}
