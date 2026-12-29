@@ -1,0 +1,11 @@
+{
+  "appId": "com.mymemory.app",
+  "appName": "ذاكرتي",
+  "webDir": "public",
+  "server": {
+    "url": "https://abdullah713707297-hub.github.io/",
+    "androidScheme": "https"
+  },
+  "android": { "allowMixedContent": false },
+  "plugins": { "SplashScreen": { "backgroundColor": "#080e1c", "showSpinner": false } }
+}
