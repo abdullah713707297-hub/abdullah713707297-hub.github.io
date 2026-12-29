@@ -28,6 +28,7 @@ jobs:
       - name: Add android platform
         run: |
           npx cap add android
+          mkdir -p android/app/src/main/assets
           npx cap sync android
           ls -la android | head -20
           cat android/settings.gradle | head -10
