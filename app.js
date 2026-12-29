@@ -47,7 +47,7 @@ const S = {
   session: LS.get(SESSION_KEY, null),
   user: null, profile: null,
   folders: [], items: [],
-  route: 'home', folderId: null,
+  route: 'home', folderId: null, tag: null,
   sort: 'new', query: '',
   addKind: null, editKind: null, pendingFile: null, editId: null,
   vaultKey: null, locked: false, lastActive: Date.now(),
@@ -264,12 +264,32 @@ function renderLibrary() {
   const kids = S.folders.filter(f => (f.parent_id || null) === (S.folderId || null));
   kids.forEach(f => {
     const n = activeItems().filter(i => i.folder_id === f.id).length;
-    const d = el('div', 'folder', `<span style="font-size:20px">📁</span><div><b>${esc(f.name)}</b><br><small>${n} عنصر</small></div>`);
+    const d = el('div', 'folder', `<span style="font-size:20px;color:${esc(f.color || '#d9b76a')}">📁</span><div><b>${esc(f.name)}</b><br><small>${n} عنصر</small></div>`);
+    d.style.borderColor = (f.color || '#d9b76a') + '55';
     d.onclick = () => { S.folderId = f.id; renderLibrary(); };
     d.oncontextmenu = (e) => { e.preventDefault(); renameFolder(f); };
     foldersBox.appendChild(d);
   });
+  // tag chips
+  const tagBox = $('#tag-bar');
+  if (tagBox) {
+    tagBox.innerHTML = '';
+    const tags = Array.from(new Set(activeItems().flatMap(i => i.tags || []))).slice(0, 14);
+    if (tags.length) {
+      tags.forEach(t => {
+        const c = el('button', 'chip' + (S.tag === t ? ' chip-on' : ''), esc(t));
+        c.onclick = () => { S.tag = (S.tag === t ? null : t); renderLibrary(); };
+        tagBox.appendChild(c);
+      });
+      if (S.tag) {
+        const x = el('button', 'chip', '× إلغاء');
+        x.onclick = () => { S.tag = null; renderLibrary(); };
+        tagBox.appendChild(x);
+      }
+    }
+  }
   let items = activeItems().filter(i => (i.folder_id || null) === (S.folderId || null));
+  if (S.tag) items = activeItems().filter(i => (i.tags || []).includes(S.tag));
   if (S.sort === 'old') items = items.slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
   else if (S.sort === 'name') items = items.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ar'));
   else if (S.sort === 'kind') items = items.slice().sort((a, b) => a.kind.localeCompare(b.kind));
@@ -580,11 +600,13 @@ async function saveItem(ev) {
     progress(null); toast('ما انحفظ: ' + e.message, 4200);
   } finally { btn.disabled = false; progress(null); }
 }
+const FOLDER_COLORS = ['#d9b76a', '#33d6b4', '#7aa2ff', '#ff8fa3', '#c9a0ff', '#ffb35c'];
 async function newFolder() {
   const name = prompt('اسم المجلد؟');
   if (!name) return;
+  const color = FOLDER_COLORS[Math.floor(Math.random() * FOLDER_COLORS.length)];
   try {
-    const ins = await rest('folders', { method: 'POST', body: { name, parent_id: S.folderId } });
+    const ins = await rest('folders', { method: 'POST', body: { name, parent_id: S.folderId, color } });
     S.folders.push(ins[0]); saveCache(); renderLibrary(); toast('انشأ المجلد');
   } catch (e) { toast('ما انشأ: ' + e.message); }
 }
