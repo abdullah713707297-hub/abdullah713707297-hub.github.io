@@ -1,0 +1,11 @@
+{
+  "name": "mymemory-android",
+  "private": true,
+  "version": "1.0.1",
+  "scripts": { "build:apk": "npx cap sync android" },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": { "@capacitor/cli": "^6.2.0" }
+}
