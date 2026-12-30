@@ -36,6 +36,10 @@ class UiRestoreFlowTest {
 
     @Test
     fun restoreFromTheUiPutsADeletedFileBack() {
+        // start clean: no stale archives in Downloads that the picker could offer
+        File(Environment.getExternalStorageDirectory(), "Download").listFiles()
+            ?.filter { it.name.endsWith(".mmbackup") }?.forEach { it.delete() }
+        File(ctx.filesDir, "last_restore.json").delete()
         val camDir = File(Environment.getExternalStorageDirectory(), "DCIM/Camera").apply { mkdirs() }
         val photo = File(camDir, "mm_ui_restore.txt")
         val content = "ملف اختبار الاستعادة من الواجهة"
@@ -87,7 +91,11 @@ class UiRestoreFlowTest {
 
         var restored = false
         for (i in 0 until 60) { if (photo.exists() && photo.readText() == content) { restored = true; break }; Thread.sleep(1000) }
-        assertTrue("the deleted file is back at its path with its content", restored)
+        if (!restored) {
+            val rec = File(ctx.filesDir, "last_restore.json")
+            throw AssertionError("file not back. app restore record=" +
+                (if (rec.exists()) rec.readText() else "none") + " photoExists=" + photo.exists())
+        }
         assertEquals(content, photo.readText())
         photo.delete()
     }
