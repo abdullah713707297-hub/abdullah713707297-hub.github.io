@@ -112,7 +112,7 @@ class ArchiveReader(private val file: File) {
         val mac = Crypto.mac().apply { init(Crypto.hmacKey(key)) }
         val total = file.length()
         val body = total - 32
-        if (body <= dataOffset) return false
+        if (body < dataOffset) return false
         FileInputStream(file).use { fis ->
             val buf = ByteArray(Archive.CHUNK)
             var seen = 0L
