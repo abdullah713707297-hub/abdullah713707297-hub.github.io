@@ -65,7 +65,7 @@ object AutoBackup {
 
     /** يبني النسخة الآن. يرجع مسار الملف، أو نص الخطأ. */
     fun runNow(c: Context): String {
-        val snap = File(c.filesDir, "snapshot.json")
+        val snap = File(c.filesDir, "app/snapshot.json")
         if (!snap.exists() || snap.length() < 10L) return "NO_DATA"
         val stamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
         val out = File(folder(), "نسخة-$stamp.mmbackup")
