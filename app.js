@@ -35,6 +35,16 @@ function when(iso) {
   return d.toLocaleDateString(en ? 'en-GB' : 'ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 const KIND_ICON = { note: '📝', link: '🔗', file: '📎', image: '🖼️', video: '🎬', audio: '🎙️', pdf: '📕', doc: '📄', code: '💻', secret: '🔐' };
+/* crypto.randomUUID is missing on older WebViews (Chromium < 92), which some phones still ship */
+const uuid = () => {
+  try { if (window.crypto && typeof crypto.randomUUID === 'function') return uuid(); } catch (e) { }
+  const b = new Uint8Array(16);
+  (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(b) : b.forEach((_, i) => b[i] = Math.floor(Math.random() * 256));
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b).map(x => x.toString(16).padStart(2, '0'));
+  return h.slice(0, 4).join('') + '-' + h.slice(4, 6).join('') + '-' + h.slice(6, 8).join('') + '-' + h.slice(8, 10).join('') + '-' + h.slice(10, 16).join('');
+};
+
 const KIND_NAME = { note: 'ملاحظة', link: 'رابط', file: 'ملف', image: 'صورة', video: 'فيديو', audio: 'صوت', pdf: 'PDF', doc: 'مستند', code: 'كود', secret: 'كلمة سر' };
 
 /* ---------------- local store (no server, no accounts) ---------------- */
@@ -106,7 +116,7 @@ async function rest(table, opts) {
     const out = list.map(r => {
       if (table === 'profiles') { Object.assign(d.profile, r); return d.profile; }
       const row = Object.assign({}, r);
-      row.id = row.id || crypto.randomUUID();
+      row.id = row.id || uuid();
       if (!row.user_id && table !== 'activity' && table !== 'backups' && table !== 'item_versions') row.user_id = UID;
       row.created_at = row.created_at || now;
       (d[table] = d[table] || []).push(row);
@@ -358,7 +368,7 @@ function kindFromMime(mime, name) {
 }
 
 async function quickAdd(o) {
-  const id = crypto.randomUUID();
+  const id = uuid();
   const row = {
     id, kind: o.kind, title: o.title || KIND_NAME[o.kind] || '', body: o.body || '',
     url: o.url || null, tags: o.tags || [], folder_id: S.folderId || null
@@ -902,7 +912,7 @@ async function saveItem(ev) {
       const upd = await rest('items', { method: 'PATCH', filters: 'id=eq.' + it.id, body: patch });
       Object.assign(it, patch, (upd && upd[0]) || {}); saveCache(); refreshLists(); closeSheets(); toast('انحفظ');
     } else {
-      const id = crypto.randomUUID();
+      const id = uuid();
       let fileFields = {};
       if (file) {
         progress(3, 'جارٍ الرفع…');
@@ -1210,7 +1220,7 @@ async function exportBackup(password) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     const d = DB.load();
-    (d.backups = d.backups || []).push({ id: crypto.randomUUID(), created_at: nowISO(), items_count: built.items, files_count: built.files, bytes: blob.size, encrypted: !!password });
+    (d.backups = d.backups || []).push({ id: uuid(), created_at: nowISO(), items_count: built.items, files_count: built.files, bytes: blob.size, encrypted: !!password });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
     const sb = $('#btn-share-backup'); if (sb) sb.hidden = false;
     scheduleBackupNudge();
@@ -1575,7 +1585,7 @@ window.MM = Object.assign({
   onBackupDone(n) {
     progress(null);
     const d = DB.load();
-    (d.backups = d.backups || []).push({ id: crypto.randomUUID(), created_at: nowISO(), items_count: (d.items || []).length, files_count: n, bytes: 0, encrypted: lastBackupEncrypted });
+    (d.backups = d.backups || []).push({ id: uuid(), created_at: nowISO(), items_count: (d.items || []).length, files_count: n, bytes: 0, encrypted: lastBackupEncrypted });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
     const sb = $('#btn-share-backup'); if (sb) sb.hidden = false;
     scheduleBackupNudge();
