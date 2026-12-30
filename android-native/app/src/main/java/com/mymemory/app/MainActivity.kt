@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
         readShareIntent(intent)
         if (!pageReady) return   // the page will pick it up with takePendingShare()
         val sh = pendingShare ?: return
+        pendingShare = null      // delivered once: never re-import the same share on the next launch
         js("MM.onShare(" + JSONObject.quote(sh.toString()) + ")")
     }
 
