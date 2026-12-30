@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1122">
+<title>ذاكرتي | My Memory</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+<div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
+
+<!-- ============ WELCOME ============ -->
+<section class="screen" id="screen-welcome" data-screen="welcome">
+  <div class="welcome-wrap">
+    <div class="emblem"><span class="emblem-glyph">ذ</span></div>
+    <h1 class="brand">ذاكرتي</h1>
+    <p class="brand-en">MY MEMORY</p>
+    <p class="tagline">كل ما يهمك... محفوظ دائماً</p>
+    <div class="welcome-actions">
+      <button class="btn btn-gold" data-go="signup">إنشاء حساب</button>
+      <button class="btn btn-ghost" data-go="signin">عندي حساب — دخول</button>
+    </div>
+    <p class="welcome-note">بياناتك محفوظة في السحابة، ترجع لك حتى بعد حذف التطبيق.</p>
+  </div>
+</section>
+
+<!-- ============ AUTH ============ -->
+<section class="screen" id="screen-auth" data-screen="auth" hidden>
+  <header class="topbar">
+    <button class="icon-btn" data-go="welcome" aria-label="رجوع">‹</button>
+    <h2 id="auth-title">دخول</h2>
+  </header>
+  <div class="pad">
+    <form id="auth-form" autocomplete="on">
+      <label class="field" id="f-name" hidden>
+        <span>الاسم</span>
+        <input type="text" id="in-name" placeholder="اسمك" autocomplete="name">
+      </label>
+      <label class="field">
+        <span>البريد الإلكتروني</span>
+        <input type="email" id="in-email" placeholder="you@example.com" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>كلمة المرور</span>
+        <input type="password" id="in-pass" placeholder="••••••••" autocomplete="current-password" required minlength="8">
+      </label>
+      <label class="field" id="f-pass2" hidden>
+        <span>تأكيد كلمة المرور</span>
+        <input type="password" id="in-pass2" placeholder="••••••••" autocomplete="new-password">
+      </label>
+      <p class="hint" id="auth-hint"></p>
+      <button class="btn btn-gold wide" type="submit" id="auth-submit">دخول</button>
+    </form>
+    <div class="auth-alt">
+      <button class="link-btn" id="auth-switch">إنشاء حساب جديد</button>
+      <button class="link-btn" id="auth-forgot">نسيت كلمة المرور</button>
+    </div>
+    <div class="recover-box" id="recover-box" hidden>
+      <p class="hint">لو نسيت كلمة المرور، اكتب رمز الاستعادة اللي حفظته وقت التسجيل مع كلمة مرور جديدة.</p>
+      <label class="field"><span>رمز الاستعادة</span><input type="text" id="in-recovery" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+      <button class="btn btn-ghost wide" id="btn-recover">استعادة الحساب</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCK ============ -->
+<section class="screen lock" id="screen-lock" data-screen="lock" hidden>
+  <div class="lock-wrap">
+    <div class="emblem small"><span class="emblem-glyph">ذ</span></div>
+    <h2>التطبيق مقفل</h2>
+    <p class="hint" id="lock-sub">اكتب رمز PIN للمتابعة</p>
+    <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-pad" id="pin-pad"></div>
+    <button class="link-btn" id="btn-biometric" hidden>استخدم البصمة</button>
+    <button class="link-btn" id="btn-lock-out">تسجيل الخروج</button>
+  </div>
+</section>
+
+<!-- ============ APP SHELL ============ -->
+<div class="app" id="app" hidden>
+  <header class="topbar app-top">
+    <div class="brand-mini"><span class="emblem tiny"><span class="emblem-glyph">ذ</span></span><span>ذاكرتي</span></div>
+    <div class="sync" id="sync-dot" title="حالة المزامنة"><i></i><span id="sync-text">محفوظ على جهازك</span></div>
+    <button class="icon-btn" data-go="settings" aria-label="الإعدادات">⚙</button>
+  </header>
+
+  <div class="searchbar">
+    <input id="search" type="search" placeholder="ابحث في كل شيء…" autocomplete="off">
+    <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+  </div>
+
+  <main class="screens" id="main">
+    <!-- HOME -->
+    <section class="screen tab" id="screen-home" data-screen="home">
+      <div class="greet card glass">
+        <div>
+          <p class="muted small">أهلاً</p>
+          <h3 id="greet-name">—</h3>
+        </div>
+        <div class="greet-actions">
+          <button class="chip" id="btn-backup-quick">نسخة احتياطية</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat card glass"><b id="st-items">0</b><span>عنصر محفوظ</span></div>
+        <div class="stat card glass"><b id="st-files">0</b><span>ملف</span></div>
+        <div class="stat card glass"><b id="st-fav">0</b><span>مفضلة</span></div>
+      </div>
+      <div class="card glass storage-card">
+        <div class="row between"><span class="small muted">المساحة المستخدمة</span><span class="small" id="st-storage">0 / 1 GB</span></div>
+        <div class="bar"><i id="st-bar"></i></div>
+        <div class="row between small muted"><span id="st-sync">آخر مزامنة: —</span><span>محفوظ على جهازك</span></div>
+      </div>
+      <div class="section-head"><h4>آخر الإضافات</h4><button class="link-btn" data-go="library">الكل</button></div>
+      <div class="list" id="home-recent"></div>
+      <div class="section-head"><h4>المفضلة</h4></div>
+      <div class="list" id="home-fav"></div>
+      <div class="section-head"><h4>سلة المحذوفات</h4><button class="link-btn" data-go="trash">فتح</button></div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="screen tab" id="screen-library" data-screen="library" hidden>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="section-head">
+        <h4 id="lib-title">المكتبة</h4>
+        <div class="row gap">
+          <button class="chip" id="btn-new-folder">مجلد +</button>
+          <select id="sort" class="select">
+            <option value="new">الأحدث</option>
+            <option value="old">الأقدم</option>
+            <option value="name">الاسم</option>
+            <option value="kind">النوع</option>
+          </select>
+        </div>
+      </div>
+      <div class="tag-bar" id="tag-bar"></div>
+      <div class="folders" id="folders"></div>
+      <div class="list" id="lib-items"></div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section class="screen tab" id="screen-favorites" data-screen="favorites" hidden>
+      <div class="section-head"><h4>المفضلة</h4></div>
+      <div class="list" id="fav-list"></div>
+    </section>
+
+    <!-- TRASH -->
+    <section class="screen tab" id="screen-trash" data-screen="trash" hidden>
+      <div class="section-head"><h4>سلة المحذوفات</h4><button class="link-btn danger" id="btn-empty-trash">تفريغ السلة</button></div>
+      <p class="hint">العناصر هنا تبقى ٣٠ يوماً ثم تُحذف نهائياً.</p>
+      <div class="list" id="trash-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen tab" id="screen-settings" data-screen="settings" hidden>
+      <div class="card glass profile-card">
+        <div class="avatar" id="me-avatar">ذ</div>
+        <div><b id="me-name">—</b><p class="small muted" id="me-email">—</p></div>
+      </div>
+      <div class="card glass">
+        <div class="set-row"><span>المظهر</span><button class="chip" id="btn-theme">داكن</button></div>
+        <div class="set-row"><span>اللغة / Language</span><button class="chip" id="btn-lang">العربية</button></div>
+        <div class="set-row"><span>القفل التلقائي</span>
+          <select id="sel-lock" class="select">
+            <option value="0">معطّل</option>
+            <option value="1">دقيقة</option>
+            <option value="5">٥ دقائق</option>
+            <option value="15">١٥ دقيقة</option>
+            <option value="60">ساعة</option>
+          </select>
+        </div>
+        <div class="set-row"><span>رمز PIN</span><button class="chip" id="btn-pin">إعداد</button></div>
+        <div class="set-row"><span>فتح بالبصمة</span><button class="chip" id="btn-bio">إعداد</button></div>
+        <div class="set-row"><span>كلمة مرور الخزنة السرية</span><button class="chip" id="btn-vault-key">إعداد</button></div>
+      </div>
+      <div class="card glass">
+        <div class="set-row"><span>نسخة احتياطية (ملف)</span><button class="chip" id="btn-export">تنزيل</button></div>
+        <div class="set-row"><span>استعادة من ملف</span><button class="chip" id="btn-import">اختيار ملف</button></div>
+        <div class="set-row"><span>آخر نسخة سويتها</span><span class="small muted" id="last-backup">ما فيه</span></div>
+      </div>
+      <div class="card glass">
+        <div class="set-row"><span>استيراد بياناتك القديمة من السحابة</span><button class="chip" id="btn-cloud-import">استيراد</button></div>
+        <div class="set-row"><span>سجل النشاط</span><button class="chip" id="btn-activity">عرض</button></div>
+        <div class="set-row"><span>النسخة</span><span class="small muted" id="app-version">—</span></div>
+      </div>
+      <p class="hint center">ذاكرتي — كل ما يهمك... محفوظ دائماً</p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="home"><span>⌂</span>الرئيسية</button>
+    <button class="tab-btn" data-tab="library"><span>▤</span>المكتبة</button>
+    <button class="tab-add" id="btn-add" aria-label="إضافة">+</button>
+    <button class="tab-btn" data-tab="favorites"><span>★</span>المفضلة</button>
+    <button class="tab-btn" data-tab="settings"><span>⚙</span>الإعدادات</button>
+  </nav>
+</div>
+
+<!-- ============ SHEETS ============ -->
+<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+<div class="sheet" id="sheet-add" hidden>
+  <div class="sheet-handle"></div>
+  <h3>إضافة جديدة</h3>
+  <div class="add-grid">
+    <button data-add="note"><span>📝</span>ملاحظة</button>
+    <button data-add="file"><span>📎</span>ملف</button>
+    <button data-add="image"><span>🖼️</span>صورة</button>
+    <button data-add="video"><span>🎬</span>فيديو</button>
+    <button data-add="audio"><span>🎙️</span>صوت</button>
+    <button data-add="link"><span>🔗</span>رابط</button>
+    <button data-add="code"><span>💻</span>كود</button>
+    <button data-add="secret"><span>🔐</span>كلمة سر</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-edit" hidden>
+  <div class="sheet-handle"></div>
+  <h3 id="edit-title">عنصر جديد</h3>
+  <form id="edit-form">
+    <label class="field"><span>العنوان</span><input id="e-title" type="text" placeholder="عنوان"></label>
+    <label class="field" id="e-body-wrap"><span id="e-body-label">المحتوى</span><textarea id="e-body" rows="6" placeholder="اكتب هنا…"></textarea></label>
+    <label class="field" id="e-url-wrap" hidden><span>الرابط</span><input id="e-url" type="url" placeholder="https://"></label>
+    <label class="field" id="e-secret-wrap" hidden>
+      <span>كلمة السر</span>
+      <input id="e-secret" type="password" placeholder="••••••••" autocomplete="new-password">
+      <span class="hint">تُشفّر في جهازك قبل الرفع. ما تنحفظ كنص صريح.</span>
+    </label>
+    <label class="field" id="e-hint-wrap" hidden><span>تلميح (اختياري)</span><input id="e-hint" type="text" placeholder="مثال: حساب البنك"></label>
+    <label class="field"><span>الوسوم (بفاصلة)</span><input id="e-tags" type="text" placeholder="عمل, شخصي"></label>
+    <div class="file-pick" id="e-file-wrap" hidden>
+      <button type="button" class="btn btn-ghost wide" id="btn-pick-file">اختيار ملف</button>
+      <p class="small muted" id="e-file-name">ما فيه ملف</p>
+      <input type="file" id="e-file" hidden>
+    </div>
+    <div class="row gap">
+      <button type="submit" class="btn btn-gold wide">حفظ</button>
+      <button type="button" class="btn btn-ghost" id="btn-edit-cancel">إلغاء</button>
+    </div>
+    <p class="hint" id="edit-hint"></p>
+  </form>
+</div>
+
+<div class="sheet" id="sheet-item" hidden>
+  <div class="sheet-handle"></div>
+  <div id="item-body"></div>
+</div>
+
+<div class="sheet" id="sheet-pin" hidden>
+  <div class="sheet-handle"></div>
+  <h3>رمز PIN</h3>
+  <p class="hint">٤ أرقام تقفل بها التطبيق. ما يترفع للسحابة كنص، فقط بصمته.</p>
+  <input id="pin-new" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-pin-save">حفظ</button><button class="btn btn-ghost" id="btn-pin-remove">إزالة</button></div>
+</div>
+
+<div class="sheet" id="sheet-vaultkey" hidden>
+  <div class="sheet-handle"></div>
+  <h3>كلمة مرور الخزنة السرية</h3>
+  <p class="hint">كلمة مرور واحدة تحمي كل كلمات السر المحفوظة. لازم تتذكرها — ما نقدر نسترجعها لك.</p>
+  <input id="vk-pass" class="pin-input" type="password" placeholder="كلمة مرور الخزنة">
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-vk-save">حفظ</button><button class="btn btn-ghost" id="btn-vk-cancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="sheet-list" hidden>
+  <div class="sheet-handle"></div>
+  <h3 id="list-title">—</h3>
+  <div id="list-body" class="list"></div>
+</div>
+
+<div class="sheet" id="sheet-recovery" hidden>
+  <div class="sheet-handle"></div>
+  <h3>احفظ رمز الاستعادة</h3>
+  <p class="hint">هذا الرمز يرجع لك حسابك لو نسيت كلمة المرور. احفظه في مكان آمن.</p>
+  <div class="recovery-code" id="recovery-code">—</div>
+  <button class="btn btn-gold wide" id="btn-recovery-copy">نسخ الرمز</button>
+  <button class="btn btn-ghost wide" id="btn-recovery-done">حفظته، متابعة</button>
+</div>
+
+<div class="sheet" id="sheet-backup" hidden>
+  <div class="sheet-handle"></div>
+  <h3>نسخة احتياطية</h3>
+  <p class="hint">ينزل ملف واحد فيه كل شيء. لو حطيت كلمة سر، الملف يتشفّر ولا ينفتح إلا بها — ولو نسيتها ما فيه طريقة نرجعها.</p>
+  <label class="field"><span>كلمة سر للنسخة (اختياري)</span><input id="bk-pass" type="password" placeholder="اتركها فاضية لو ما تبي تشفير"></label>
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-backup-go">تنزيل النسخة</button><button class="btn btn-ghost" id="btn-backup-cancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="sheet-pass" hidden>
+  <div class="sheet-handle"></div>
+  <h3 id="pass-title">كلمة السر</h3>
+  <p class="hint" id="pass-hint"></p>
+  <input id="pass-input" class="pin-input" type="password" placeholder="كلمة السر">
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-pass-ok">متابعة</button><button class="btn btn-ghost" id="btn-pass-cancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="sheet-cloud" hidden>
+  <div class="sheet-handle"></div>
+  <h3>استيراد من السحابة</h3>
+  <p class="hint">للمرة الواحدة فقط: يدخل بحسابك القديم وينزّل كل اللي محفوظ هناك إلى هذا الجهاز.</p>
+  <label class="field"><span>البريد</span><input id="ci-email" type="email" placeholder="you@example.com"></label>
+  <label class="field"><span>كلمة المرور</span><input id="ci-pass" type="password" placeholder="••••••••"></label>
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-ci-go">استيراد</button><button class="btn btn-ghost" id="btn-ci-cancel">إلغاء</button></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
+
+<script src="config.js?v=17"></script>
+<script src="app.js?v=19"></script>
+</body>
+</html>
