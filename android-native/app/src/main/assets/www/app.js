@@ -1408,6 +1408,24 @@ function applyTheme(t) {
   if (m) m.setAttribute('content', t === 'dark' ? '#0a1122' : '#ffffff');
   LS.set('mm_theme', t);
 }
+const CHANGELOG = {
+  '3.6.3': [
+    'قائمة جديدة بمربعات مرتبة، وكل زر تحت اسمه سطر يوضح وش يسوي',
+    'رأس القائمة بتصميم جديد: شعار ذاكرتي، الاسم، والشعار تحته، وأزرار المظهر والإغلاق',
+    '«سجل التغييرات» فوق زر التحديث: كل جديد في هذي النسخة',
+    'اضغط على اسم «ذاكرتي» فوق يطلع لك «من أنا»',
+    'رقم النسخة الحين يطلع صح من التطبيق نفسه (كان 2.4.0 ثابت)',
+    'مساحة أسفل الشاشة صارت مضبوطة على الجوالات الطويلة'
+  ]
+};
+function renderChangelog() {
+  const box = $('#menu-log'); if (!box) return;
+  const keys = Object.keys(CHANGELOG).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  const pick = CHANGELOG[VERSION] || CHANGELOG[keys[0]] || [];
+  box.innerHTML = '';
+  pick.forEach(t => { const li = document.createElement('li'); li.textContent = t; box.appendChild(li); });
+}
+
 function wire() {
   document.addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]');
@@ -1476,6 +1494,20 @@ function wire() {
     applyTheme(t); renderSettings();
     try { await rest('profiles', { method: 'PATCH', filters: 'id=eq.' + S.user.id, body: { theme: t } }); S.profile.theme = t; saveCache(); } catch { }
   };
+  const toggleTheme = async () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(t); try { renderSettings(); } catch (e) { }
+    try { await rest('profiles', { method: 'PATCH', filters: 'id=eq.' + S.user.id, body: { theme: t } }); S.profile.theme = t; saveCache(); } catch { }
+  };
+  const mt = $('#menu-theme'); if (mt) mt.onclick = toggleTheme;
+  const mi = $('#menu-theme-ico');
+  const syncMenuTheme = () => { if (mi) mi.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'; };
+  if (mt) mt.addEventListener('click', () => setTimeout(syncMenuTheme, 30));
+  syncMenuTheme();
+  const mc = $('#menu-close'); if (mc) mc.onclick = () => show('home');
+  const mtitle = $('#menu-title'); if (mtitle) mtitle.onclick = () => openSheet('sheet-me');
+  const mePhone = $('#me-phone'); if (mePhone) mePhone.onclick = () => { try { location.href = 'tel:+966535264774'; } catch (e) { } };
+  renderChangelog();
   $('#sel-lock').onchange = async (e) => {
     const v = Number(e.target.value);
     try { await rest('profiles', { method: 'PATCH', filters: 'id=eq.' + S.user.id, body: { auto_lock_min: v } }); S.profile.auto_lock_min = v; saveCache(); toast('انحفظ'); }
