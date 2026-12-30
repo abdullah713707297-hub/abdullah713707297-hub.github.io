@@ -278,6 +278,53 @@ class MainActivity : AppCompatActivity() {
             return true
         }
 
+        @JavascriptInterface fun appVersionCode(): Int {
+            return try {
+                val pi = packageManager.getPackageInfo(packageName, 0)
+                if (android.os.Build.VERSION.SDK_INT >= 28) pi.longVersionCode.toInt()
+                else @Suppress("DEPRECATION") pi.versionCode
+            } catch (e: Exception) { 0 }
+        }
+
+        /** Downloads the new APK and hands it to the system installer (data stays, same signing key). */
+        @JavascriptInterface fun installUpdate(url: String) {
+            Thread {
+                try {
+                    val f = java.io.File(cacheDir, "update.apk")
+                    if (f.exists()) f.delete()
+                    val c = java.net.URL(url).openConnection()
+                    c.connectTimeout = 20000
+                    c.readTimeout = 120000
+                    c.getInputStream().use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+                    android.util.Log.i("MyMemory", "update downloaded " + f.length() + " bytes")
+                    if (f.length() < 500_000) {
+                        writeErr("update", Exception("ملف التحديث صغير: " + f.length()))
+                        js("MM.onUpdate('bad')")
+                        return@Thread
+                    }
+                    runOnUiThread {
+                        try {
+                            val uri = androidx.core.content.FileProvider.getUriForFile(
+                                this@MainActivity, packageName + ".fileprovider", f)
+                            val i = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                                setDataAndType(uri, "application/vnd.android.package-archive")
+                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(i)
+                            js("MM.onUpdate('installer')")
+                        } catch (e: Exception) {
+                            writeErr("update-intent", e)
+                            js("MM.onUpdate('error')")
+                        }
+                    }
+                } catch (e: Exception) {
+                    writeErr("update-download", e)
+                    js("MM.onUpdate('error')")
+                }
+            }.start()
+        }
+
         @JavascriptInterface fun scanStorage(): String {
             return try { engine.scan().toString() } catch (e: Exception) { writeErr("scan", e); "{}" }
         }
