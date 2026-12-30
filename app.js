@@ -186,7 +186,8 @@ function pushSnapshot(d) {
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => {
     try {
-      const appData = JSON.stringify({ profile: d.profile, folders: d.folders, items: d.items, item_versions: d.item_versions || [] });
+      const acc = currentAccount() || {};
+      const appData = JSON.stringify({ account_email: acc.email || '', profile: d.profile, folders: d.folders, items: d.items, item_versions: d.item_versions || [] });
       const b64 = btoa(unescape(encodeURIComponent(appData)));
       window.MMNative.putAppFile('snapshot.json', b64);
     } catch (e) { console.log('snapshot fail ' + e); }
