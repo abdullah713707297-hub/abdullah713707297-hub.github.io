@@ -313,3 +313,55 @@ html,body{overflow-x:hidden;max-width:100%}
 .scan-bar{position:fixed;left:10px;right:10px;bottom:86px;z-index:60;display:flex;gap:8px;align-items:center;
   padding:10px 12px;border-radius:16px;background:var(--glass2);border:1px solid var(--line);backdrop-filter:blur(14px)}
 .scan-bar span{flex:1;font-size:12.5px;font-weight:600}
+
+/* ---------- menu screen: header card + boxed rows (design from أذكاري) ---------- */
+.mm-head{position:relative;display:flex;align-items:center;gap:10px;padding:14px;border-radius:24px;
+  background:linear-gradient(140deg,#0f6a50 0%,#0a3f31 55%,#062a20 100%);
+  box-shadow:0 16px 34px rgba(6,42,32,.28);margin:4px 0 14px;overflow:hidden}
+.mm-head::after{content:"";position:absolute;inset:auto -40px -70px auto;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,183,106,.22),transparent 70%);pointer-events:none}
+.mm-badge{flex:0 0 46px;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;
+  font-size:22px;font-weight:700;color:var(--gold2);border:1.5px solid rgba(217,183,106,.55);
+  background:rgba(217,183,106,.10)}
+.mm-head-txt{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.mm-title{font-size:20px;font-weight:800;color:#fff;text-align:start;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mm-title:active{opacity:.7}
+.mm-tag{font-size:10.5px;color:rgba(255,255,255,.74);line-height:1.5}
+.mm-theme,.mm-close{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-size:16px;color:#fff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20)}
+.mm-theme:active,.mm-close:active{background:rgba(255,255,255,.20)}
+
+.mm-list{display:grid;gap:8px}
+.mm-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:18px;
+  background:var(--glass2);border:1px solid var(--line);box-shadow:0 8px 20px rgba(16,60,44,.06);
+  text-align:start;color:var(--ink)}
+.mm-row:active{transform:scale(.99);background:var(--emerald-soft)}
+.mm-ico{flex:0 0 42px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  font-size:19px;background:var(--emerald-soft);color:var(--emerald)}
+.mm-txt{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.mm-txt b{font-size:15px;font-weight:700;color:var(--ink);line-height:1.35}
+.mm-txt small{font-size:10.5px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-chev{flex:0 0 auto;color:var(--muted);font-size:18px;opacity:.7}
+
+.mm-log{margin:10px 0 12px;padding:12px;border-radius:16px;background:var(--emerald-soft);border:1px solid var(--line)}
+.mm-log h5{font-size:12px;font-weight:700;color:var(--emerald);margin:0 0 8px}
+.mm-log ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mm-log li{position:relative;padding-inline-start:14px;font-size:11.5px;line-height:1.7;color:var(--ink)}
+.mm-log li::before{content:"•";position:absolute;inset-inline-start:0;color:var(--gold);font-weight:700}
+
+/* ---------- about me ---------- */
+.me-card{margin:4px 0 12px;padding:16px;border-radius:22px;text-align:center;
+  background:linear-gradient(150deg,#0f6a50,#0a3b2e 60%,#062a20);box-shadow:0 14px 30px rgba(6,42,32,.25)}
+.me-ava{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
+  font-size:26px;font-weight:800;color:#0a3b2e;background:linear-gradient(150deg,var(--gold2),var(--gold));
+  box-shadow:0 0 0 3px rgba(217,183,106,.28)}
+.me-name{font-size:19px;font-weight:800;color:#fff}
+.me-sub{margin-top:5px;font-size:11.5px;font-weight:700;color:rgba(217,183,106,.95)}
+.me-tag{margin-top:7px;font-size:11px;line-height:1.7;color:rgba(255,255,255,.82)}
+.me-phone{margin-top:12px;padding:9px 16px;border-radius:14px;font-size:12px;font-weight:700;
+  color:var(--gold2);background:rgba(217,183,106,.12);border:1px solid rgba(217,183,106,.45)}
+.me-blocks{display:grid;gap:8px}
+.me-block{padding:12px;border-radius:16px;background:var(--glass2);border:1px solid var(--line)}
+.me-block h6{font-size:11.5px;font-weight:700;color:var(--emerald);margin:0 0 5px}
+.me-block p{font-size:12px;line-height:1.8;color:var(--ink)}
