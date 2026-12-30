@@ -84,6 +84,9 @@ class BackupEngine(private val ctx: Context) {
                 w.put("salt", b64(salt)); w.put("question", question); wraps.put(w)
             }
             put("wraps", wraps)
+            // no password and no question: the archive is not encrypted, so the
+            // key travels in the header (same protection as a plain zip)
+            if (wraps.length() == 0) put("key", b64(key))
         }
         ArchiveWriter(target, header.toString(), key).use { w ->
             var done = 0L
@@ -115,6 +118,8 @@ class BackupEngine(private val ctx: Context) {
     }
 
     fun keyFrom(header: JSONObject, password: String?, answer: String?): ByteArray? {
+        val plainKey = header.optString("key", "")
+        if (plainKey.isNotEmpty()) return Base64.decode(plainKey, Base64.NO_WRAP)
         val wraps = header.optJSONArray("wraps") ?: return null
         for (i in 0 until wraps.length()) {
             val w = wraps.getJSONObject(i)
