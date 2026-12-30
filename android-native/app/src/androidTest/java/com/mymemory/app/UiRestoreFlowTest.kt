@@ -62,14 +62,8 @@ class UiRestoreFlowTest {
         for (i in 0 until 40) { if (record.exists() && record.length() > 0) { ok = true; break }; Thread.sleep(1000) }
         assertTrue("a backup was recorded before restore", ok)
         val recJson = org.json.JSONObject(record.readText())
-        var savedName = ""
-        ctx.contentResolver.query(android.net.Uri.parse(recJson.getString("uri")), null, null, null, null)?.use { c ->
-            if (c.moveToFirst()) {
-                val ni = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                if (ni >= 0) savedName = c.getString(ni) ?: ""
-            }
-        }
-        assertTrue("could not read the saved name", savedName.isNotEmpty())
+        val savedName = recJson.optString("name", "")
+        assertTrue("the app should record the saved file name, got '$savedName'", savedName.isNotEmpty())
 
         // the format: the phone copy is gone
         photo.delete()
