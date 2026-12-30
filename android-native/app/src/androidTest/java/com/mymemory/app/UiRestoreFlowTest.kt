@@ -36,9 +36,15 @@ class UiRestoreFlowTest {
 
     @Test
     fun restoreFromTheUiPutsADeletedFileBack() {
-        // start clean: no stale archives in Downloads that the picker could offer
-        File(Environment.getExternalStorageDirectory(), "Download").listFiles()
-            ?.filter { it.name.endsWith(".mmbackup") }?.forEach { it.delete() }
+        // start clean: no stale archives anywhere the picker could offer
+        fun scrub(dir: File, depth: Int) {
+            if (depth > 4) return
+            dir.listFiles()?.forEach { f ->
+                if (f.isDirectory && f.name != "Android") scrub(f, depth + 1)
+                else if (f.isFile && (f.name.endsWith(".mmbackup") || f.name.startsWith("mm_test_") || f.name.startsWith("mm_ui_"))) f.delete()
+            }
+        }
+        scrub(Environment.getExternalStorageDirectory(), 0)
         File(ctx.filesDir, "last_restore.json").delete()
         val camDir = File(Environment.getExternalStorageDirectory(), "DCIM/Camera").apply { mkdirs() }
         val photo = File(camDir, "mm_ui_restore.txt")
