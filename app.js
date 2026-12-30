@@ -281,7 +281,9 @@ function renderHome() {
 }
 
 function renderReminder() {
-  const box = $('#reminder'); if (!box) return;
+  const box = $('#reminder');
+  const dot0 = $('#bell-dot'); if (dot0) dot0.hidden = !reminderDue();
+  if (!box) return;
   const d = DB.load();
   const last = (d.backups || []).slice(-1)[0];
   if (!last) {
