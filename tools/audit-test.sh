@@ -133,19 +133,8 @@ tap "المحذوفات" t2 || tapxy 0.85 0.5; sleep 2; shot 27-trash-before-res
 tapxy 0.19 0.37; sleep 3; shot 28-after-restore.png
 tap "الرئيسية" h6 || tapxy 0.9 0.9; sleep 2; shot 29-home-after-restore.png
 
-# weekly automatic backup: fire the receiver 3 times, check the folder and the prune
-adb shell rm -rf "/sdcard/Download/ذاكرتي-نسخ" 2>/dev/null
-tap "الإعدادات" g9 || tapxy 0.5 0.6; sleep 3; shot 30-settings-autobk.png
-tapid btn-auto-bk ab1 || tapxy 0.86 0.3; sleep 8; shot 30a-autobk-on.png
-adb shell ls -l "/sdcard/Download/ذاكرتي-نسخ" > "$OUT/autobk-1.txt" 2>&1
-tapid btn-auto-bk-now ab2 || tapxy 0.72 0.3; sleep 8; shot 30b-autobk-now2.png
-tapid btn-auto-bk-now ab3 || tapxy 0.72 0.3; sleep 8; shot 30c-autobk-now3.png
-adb shell ls -l "/sdcard/Download/ذاكرتي-نسخ" > "$OUT/autobk-3.txt" 2>&1
-adb shell dumpsys alarm 2>/dev/null | grep -i "mymemory" | head -8 > "$OUT/autobk-alarm.txt"
-adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "نسختك|auto backup" | head -5 > "$OUT/autobk-notif.txt"
-shot 30-after-autobackup.png
-adb shell du -h "/sdcard/Download/ذاكرتي-نسخ"/* 2>/dev/null > "$OUT/autobk-sizes.txt"
-cat "$OUT/autobk-3.txt" "$OUT/autobk-notif.txt"
+# (auto-backup test now runs right after the first home screen)
+
 
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
 
