@@ -25,6 +25,28 @@ class MainActivity : AppCompatActivity() {
     private val io = Executors.newSingleThreadExecutor()
     private var pendingBackup: JSONObject? = null
     private var pendingOpen: String? = null
+    private var pendingShare: JSONObject? = null
+    private var voiceRecorder: android.media.MediaRecorder? = null
+    private var voiceFile: File? = null
+    private var photoUri: Uri? = null
+    private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) js("MM.onCapture('voice','', '', 0)")
+    }
+    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val u = photoUri
+        if (!ok || u == null) { js("MM.onCapture('photo','', '', 0)"); return@registerForActivityResult }
+        io.execute {
+            try {
+                val name = "IMG_" + System.currentTimeMillis() + ".jpg"
+                val dest = File(filesDir, "app/" + name)
+                dest.parentFile?.mkdirs()
+                contentResolver.openInputStream(u)?.use { i -> dest.outputStream().use { o -> i.copyTo(o) } }
+                android.util.Log.i("MyMemory", "photo captured ${dest.length()}")
+                js("MM.onCapture('photo', ${JSONObject.quote(name)}, ${JSONObject.quote("صورة " + name)}, ${dest.length()})")
+            } catch (e: Exception) { writeErr("photo", e); js("MM.onCapture('photo','', '', 0)") }
+        }
+    }
 
     private val createDoc = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
         val req = pendingBackup
@@ -169,10 +191,67 @@ class MainActivity : AppCompatActivity() {
         }
         web.addJavascriptInterface(Bridge(), "MMNative")
         pendingOpen = intent?.getStringExtra("restore_uri")
+        readShareIntent(intent)
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+            } catch (e: Exception) { }
+        }
         web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readShareIntent(intent)
+        val sh = pendingShare ?: return
+        js("MM.onShare(" + JSONObject.quote(sh.toString()) + ")")
+    }
+
+    /** «مشاركة إلى ذاكرتي»: text, a link, or a file from another app. */
+    private fun readShareIntent(i: Intent?) {
+        if (i == null || i.action != Intent.ACTION_SEND) return
+        val text = i.getStringExtra(Intent.EXTRA_TEXT) ?: ""
+        val subj = i.getStringExtra(Intent.EXTRA_SUBJECT) ?: ""
+        val stream: Uri? = try {
+            if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_STREAM)
+        } catch (e: Exception) { null }
+        if (stream == null) {
+            if (text.isBlank()) return
+            pendingShare = JSONObject().put("kind", if (text.trim().startsWith("http")) "link" else "text")
+                .put("text", text).put("title", subj)
+            return
+        }
+        io.execute {
+            try {
+                val mime = contentResolver.getType(stream) ?: "application/octet-stream"
+                var name = "shared_" + System.currentTimeMillis()
+                try {
+                    contentResolver.query(stream, null, null, null, null)?.use { c ->
+                        if (c.moveToFirst()) {
+                            val ni = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                            if (ni >= 0) name = c.getString(ni) ?: name
+                        }
+                    }
+                } catch (e: Exception) { }
+                val safe = name.replace(Regex("[^\\w.\\-\\u0600-\\u06FF]+"), "_").takeLast(60)
+                val dest = File(filesDir, "app/share_" + System.currentTimeMillis() + "_" + safe)
+                dest.parentFile?.mkdirs()
+                contentResolver.openInputStream(stream)?.use { inp -> dest.outputStream().use { o -> inp.copyTo(o) } }
+                val obj = JSONObject().put("kind", "file").put("key", dest.name).put("name", name)
+                    .put("mime", mime).put("size", dest.length()).put("text", text)
+                android.util.Log.i("MyMemory", "share in: " + obj)
+                pendingShare = obj
+                js("MM.onShare(" + JSONObject.quote(obj.toString()) + ")")
+            } catch (e: Exception) { writeErr("share-in", e) }
+        }
+    }
 
     /** «عبدالله مصلح» plus a timestamp, so two backups never collide in Downloads. */
     private fun backupFileName(): String {
@@ -276,6 +355,114 @@ class MainActivity : AppCompatActivity() {
             prefs().edit().putBoolean("bio_lock", on).apply()
             if (on) runOnUiThread { promptBiometric() }
             return true
+        }
+
+        @JavascriptInterface fun startVoice() {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this@MainActivity,
+                    android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread { askMic.launch(android.Manifest.permission.RECORD_AUDIO) }
+                return
+            }
+            try {
+                val f = File(cacheDir, "voice_" + System.currentTimeMillis() + ".m4a")
+                val r = if (Build.VERSION.SDK_INT >= 31)
+                    android.media.MediaRecorder(this@MainActivity)
+                else @Suppress("DEPRECATION") android.media.MediaRecorder()
+                r.setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
+                r.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)
+                r.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC)
+                r.setAudioEncodingBitRate(96000)
+                r.setAudioSamplingRate(44100)
+                r.setOutputFile(f.absolutePath)
+                r.prepare(); r.start()
+                voiceRecorder = r; voiceFile = f
+                android.util.Log.i("MyMemory", "voice recording started")
+            } catch (e: Exception) { writeErr("voice-start", e); voiceRecorder = null; js("MM.onCapture('voice','', '', 0)") }
+        }
+
+        @JavascriptInterface fun stopVoice() {
+            val r = voiceRecorder ?: return
+            val f = voiceFile
+            voiceRecorder = null; voiceFile = null
+            try { r.stop() } catch (e: Exception) { writeErr("voice-stop", e) }
+            try { r.release() } catch (e: Exception) { }
+            if (f == null || !f.exists() || f.length() < 800) { js("MM.onCapture('voice','', '', 0)"); return }
+            io.execute {
+                try {
+                    val name = "تسجيل " + java.text.SimpleDateFormat("yyyy-MM-dd HH-mm", java.util.Locale.US).format(java.util.Date()) + ".m4a"
+                    val dest = File(filesDir, "app/voice_" + System.currentTimeMillis() + ".m4a")
+                    f.copyTo(dest, overwrite = true)
+                    android.util.Log.i("MyMemory", "voice saved ${dest.length()}")
+                    js("MM.onCapture('voice', ${JSONObject.quote(dest.name)}, ${JSONObject.quote(name)}, ${dest.length()})")
+                } catch (e: Exception) { writeErr("voice-save", e); js("MM.onCapture('voice','', '', 0)") }
+            }
+        }
+
+        @JavascriptInterface fun takePhotoNow() {
+            runOnUiThread {
+                try {
+                    val f = File(cacheDir, "shot_" + System.currentTimeMillis() + ".jpg")
+                    val u = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, packageName + ".fileprovider", f)
+                    photoUri = u
+                    takePhoto.launch(u)
+                } catch (e: Exception) { writeErr("photo-start", e); js("MM.onCapture('photo','', '', 0)") }
+            }
+        }
+
+        /** Shares a file we own (backup archive or an app attachment) to Drive / another phone. */
+        @JavascriptInterface fun shareOut(key: String, name: String, mime: String) {
+            runOnUiThread {
+                try {
+                    val f = File(filesDir, "app/" + key)
+                    if (!f.exists()) throw IllegalStateException("الملف مو موجود")
+                    val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, packageName + ".fileprovider", f)
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = mime.ifEmpty { "application/octet-stream" }
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_SUBJECT, name)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, "أرسل النسخة إلى"))
+                } catch (e: Exception) { writeErr("share-out", e); js("MM.onShareOut(false)") }
+            }
+        }
+
+        /** Shares the last backup straight from the document the system gave us. */
+        @JavascriptInterface fun shareLastBackup() {
+            runOnUiThread {
+                try {
+                    val f = File(filesDir, "last_backup.json")
+                    if (!f.exists()) { js("MM.onShareOut(false)"); return@runOnUiThread }
+                    val o = JSONObject(f.readText())
+                    val uri = Uri.parse(o.optString("uri"))
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/octet-stream"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_SUBJECT, o.optString("name"))
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, "أرسل النسخة إلى"))
+                } catch (e: Exception) { writeErr("share-backup", e); js("MM.onShareOut(false)") }
+            }
+        }
+
+        @JavascriptInterface fun scheduleReminder(id: String, title: String, body: String, atMillis: Long) {
+            try {
+                Reminders.schedule(this@MainActivity, id, title, body, atMillis)
+                js("MM.onReminder(true)")
+            } catch (e: Exception) { writeErr("reminder", e); js("MM.onReminder(false)") }
+        }
+
+        @JavascriptInterface fun cancelReminder(id: String) {
+            try { Reminders.cancel(this@MainActivity, id) } catch (e: Exception) { }
+        }
+
+        @JavascriptInterface fun notifyNow(title: String, body: String) {
+            try { Reminders.show(this@MainActivity, title, body) } catch (e: Exception) { writeErr("notify", e) }
+        }
+
+        @JavascriptInterface fun askNotifications() {
+            try { Reminders.ensureChannel(this@MainActivity) } catch (e: Exception) { }
         }
 
         @JavascriptInterface fun appVersionCode(): Int {
