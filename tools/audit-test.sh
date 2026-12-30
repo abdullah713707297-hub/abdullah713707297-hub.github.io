@@ -149,8 +149,9 @@ shot 50-settings-top.png
 tapid btn-account ac1 || tapxy 0.15 0.13; sleep 3; shot 51-account-screen.png
 tapid wc-create ac2 || tapxy 0.5 0.58; sleep 2
 tapid wc-first ac3 || tapxy 0.5 0.48; adb shell input text "Abdullah2"; sleep 1
-adb shell input keyevent 4; sleep 1
-tapid wc-create-go ac4 || tapxy 0.46 0.878; sleep 3; shot 52-home-new-name.png
+tapid wc-email ac3b || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; sleep 1
+adb shell input keyevent 4; sleep 2; shot 51b-account-filled.png
+tapid wc-create-go ac4 || tapxy 0.40 0.89; sleep 3; shot 52-home-new-name.png
 tap "المحذوفات" ac5 || tapxy 0.85 0.5; sleep 2; shot 53-trash-after-account.png
 
 # «تخطي الآن» on a clean install
