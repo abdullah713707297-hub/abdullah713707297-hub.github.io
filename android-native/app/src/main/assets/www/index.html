@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=24">
+<link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -402,25 +402,49 @@
   <button class="btn btn-ghost wide" id="btn-recovery-done">حفظته، متابعة</button>
 </div>
 
-<div class="sheet" id="sheet-backup" hidden>
+<div class="sheet sheet-bk" id="sheet-backup" hidden>
   <div class="sheet-handle"></div>
-  <h3>نسخة احتياطية</h3>
-  <p class="hint">ينزل ملف واحد فيه كل شيء. لو حطيت كلمة سر، الملف يتشفّر ولا ينفتح إلا بها — ولو نسيتها ما فيه طريقة نرجعها.</p>
-  <p class="small muted">إيش تدخل في النسخة؟</p>
-  <div class="roots" id="bk-roots">
-    <label><input type="checkbox" data-root="DCIM" checked> صور الكاميرا</label>
-    <label><input type="checkbox" data-root="Pictures" checked> الصور</label>
-    <label><input type="checkbox" data-root="Movies" checked> الفيديو</label>
-    <label><input type="checkbox" data-root="Music" checked> الصوتيات</label>
-    <label><input type="checkbox" data-root="Recordings" checked> التسجيلات</label>
-    <label><input type="checkbox" data-root="Documents" checked> المستندات</label>
-    <label><input type="checkbox" data-root="Download" checked> التنزيلات</label>
+  <div class="bk-head">
+    <div class="bk-ico">☁</div>
+    <div class="bk-head-txt">
+      <h3>نسخة احتياطية</h3>
+      <p>ملف واحد فيه كل شيء، تحفظه برا الجوال.</p>
+    </div>
   </div>
-  <p class="hint">عناصر ذاكرتي نفسها تدخل دايماً.</p>
-  <label class="field"><span>كلمة سر للنسخة (اختياري)</span><input id="bk-pass" type="password" placeholder="اتركها فاضية لو ما تبي تشفير"></label>
-  <label class="field"><span>سؤال الأمان (لو نسيت كلمة السر)</span><input id="bk-q" type="text" placeholder="مثال: اسم أول مدرسة؟"></label>
-  <label class="field"><span>جواب السؤال</span><input id="bk-a" type="text" placeholder="شي ما يعرفه غيرك"></label>
-  <div class="row gap"><button class="btn btn-gold wide" id="btn-bk-go">سوِّ النسخة</button><button class="btn btn-ghost" id="btn-backup-cancel">إلغاء</button></div>
+  <div class="bk-body">
+    <section class="bk-sec">
+      <h6>إيش تدخل في النسخة؟</h6>
+      <div class="roots" id="bk-roots">
+        <label><input type="checkbox" data-root="DCIM" checked><span>صور الكاميرا</span></label>
+        <label><input type="checkbox" data-root="Pictures" checked><span>الصور</span></label>
+        <label><input type="checkbox" data-root="Movies" checked><span>الفيديو</span></label>
+        <label><input type="checkbox" data-root="Music" checked><span>الصوتيات</span></label>
+        <label><input type="checkbox" data-root="Recordings" checked><span>التسجيلات</span></label>
+        <label><input type="checkbox" data-root="Documents" checked><span>المستندات</span></label>
+        <label><input type="checkbox" data-root="Download" checked><span>التنزيلات</span></label>
+        <div class="bk-always"><i>✓</i><span>ملفات ذاكرتي</span></div>
+      </div>
+      <p class="bk-note">عناصر ذاكرتي ومرفقاتها تدخل دايماً، ما تحتاج تختارها.</p>
+    </section>
+
+    <section class="bk-sec">
+      <h6>كلمة سر للنسخة <em class="bk-opt">اختياري</em></h6>
+      <input id="bk-pass" type="password" placeholder="اتركها فاضية لو ما تبي تشفير">
+      <p class="bk-note">لو حطيتها، الملف يتشفّر ولا ينفتح إلا بها — ولو نسيتها ما فيه طريقة نرجّعها.</p>
+    </section>
+
+    <section class="bk-sec">
+      <h6>سؤال الأمان <em class="bk-opt">اختياري</em></h6>
+      <input id="bk-q" type="text" placeholder="مثال: اسم أول مدرسة؟">
+      <input id="bk-a" type="text" placeholder="جواب ما يعرفه غيرك">
+      <p class="bk-note">يفيدك لو نسيت كلمة السر.</p>
+    </section>
+  </div>
+  <div class="bk-foot">
+    <button class="btn btn-ghost" id="btn-backup-cancel">إلغاء</button>
+    <button class="btn btn-gold wide" id="btn-bk-go">سوِّ النسخة</button>
+  </div>
+</div>
 </div>
 
 <div class="sheet" id="sheet-restore" hidden>
@@ -463,7 +487,7 @@
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
 <script src="config.js?v=23"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 
 <!-- ABOUT ME (opened by tapping the title) -->
 <div class="sheet" id="sheet-me" hidden>
