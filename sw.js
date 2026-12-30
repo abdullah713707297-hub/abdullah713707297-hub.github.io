@@ -1,5 +1,5 @@
-const CACHE = 'mymemory-v6';
-const SHELL = ['./', './index.html', './styles.css?v=4', './app.js?v=6', './config.js?v=5', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg'];
+const CACHE = 'mymemory-v7';
+const SHELL = ['./', './index.html', './styles.css?v=4', './app.js?v=7', './config.js?v=6', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => { })); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
