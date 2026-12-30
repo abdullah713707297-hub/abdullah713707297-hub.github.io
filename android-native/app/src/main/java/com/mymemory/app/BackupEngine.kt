@@ -191,7 +191,8 @@ class BackupEngine(private val ctx: Context) {
         val reader = ArchiveReader(tmp)
         val header = reader.readHeader()
         val key = keyFrom(header, password, answer) ?: throw IllegalStateException("كلمة السر أو الجواب غلط")
-        if (!reader.verify(key)) throw IllegalStateException("الملف تالف — ما نلمس شي")
+        if (!reader.verify(key)) throw IllegalStateException(
+            "الملف تالف — ما نلمس شي (size=${tmp.length()} body=${reader.lastBody} mine=${reader.lastMacMine.take(16)} file=${reader.lastMacFile.take(16)})")
         val files = header.getJSONArray("files")
         val total = header.optLong("total_bytes", 0L)
         var written = 0
