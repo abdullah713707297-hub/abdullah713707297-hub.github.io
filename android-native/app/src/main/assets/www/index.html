@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=27">
+<link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -79,6 +79,65 @@
     <button class="link-btn" id="btn-lock-out">تسجيل الخروج</button>
   </div>
 </section>
+
+<!-- ============ WELCOME (first run) ============ -->
+<section class="screen welcome" id="screen-welcome" data-screen="welcome" hidden>
+  <div class="wc-art"><i></i><i></i><i></i></div>
+  <div class="wc-wrap">
+    <div class="wc-emblem"><span>ذ</span></div>
+    <h1 class="wc-name">ذاكرتي</h1>
+    <p class="wc-line">كل شي يهمك… في مكان واحد</p>
+    <p class="wc-sub">محفوظ على جوالك بس، ما يطلع لأي مكان</p>
+    <div class="wc-actions">
+      <button class="btn btn-gold wide" id="wc-create">إنشاء حساب</button>
+      <button class="btn btn-ghost wide" id="wc-have">لدي حساب</button>
+      <button class="link-btn wc-skip" id="wc-skip">تخطي الآن</button>
+    </div>
+    <p class="wc-note">الحساب محلي في جوالك — الحماية الحقيقية من قفل البصمة أو PIN.</p>
+  </div>
+</section>
+
+<!-- WELCOME SHEETS -->
+<div class="sheet" id="sheet-wc-create" hidden>
+  <div class="sheet-handle"></div>
+  <div class="bk-head">
+    <div class="bk-ico">✎</div>
+    <div class="bk-head-txt"><h3>إنشاء حساب</h3><p>اسمك وبريدك، وخلاص — بدون تحقق.</p></div>
+  </div>
+  <div class="bk-body">
+    <section class="bk-sec">
+      <h6>الاسم الأول</h6>
+      <input id="wc-first" type="text" placeholder="مثال: عبدالله" autocomplete="given-name">
+      <h6 style="margin-top:10px">اللقب</h6>
+      <input id="wc-last" type="text" placeholder="مثال: مصلح" autocomplete="family-name">
+      <h6 style="margin-top:10px">البريد الإلكتروني</h6>
+      <input id="wc-email" type="email" placeholder="name@example.com" autocomplete="email" dir="ltr">
+    </section>
+  </div>
+  <div class="bk-foot">
+    <button class="btn btn-ghost" id="wc-create-cancel">إلغاء</button>
+    <button class="btn btn-gold wide" id="wc-create-go">ابدأ</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-wc-signin" hidden>
+  <div class="sheet-handle"></div>
+  <div class="bk-head">
+    <div class="bk-ico">↪</div>
+    <div class="bk-head-txt"><h3>لدي حساب</h3><p>اكتب بريدك ونرجعك لمكانك.</p></div>
+  </div>
+  <div class="bk-body">
+    <section class="bk-sec">
+      <h6>البريد الإلكتروني</h6>
+      <input id="wc-si-email" type="email" placeholder="name@example.com" autocomplete="email" dir="ltr">
+      <p class="bk-note">بياناتك على هذي الجوال تبقى زي ما هي، حتى لو البريد ما كان مسجّل عندنا.</p>
+    </section>
+  </div>
+  <div class="bk-foot">
+    <button class="btn btn-ghost" id="wc-si-cancel">إلغاء</button>
+    <button class="btn btn-gold wide" id="wc-si-go">دخول</button>
+  </div>
+</div>
 
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app" hidden>
@@ -492,7 +551,7 @@
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
 <script src="config.js?v=23"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 
 <!-- ABOUT ME (opened by tapping the title) -->
 <div class="sheet" id="sheet-me" hidden>
