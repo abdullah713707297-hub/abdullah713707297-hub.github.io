@@ -182,6 +182,13 @@ tap "تسجيل الخروج" lo4 || tapxy 0.5 0.70; sleep 3; shot 64-after-logo
 tap "إغلاق" lo5 || tapxy 0.47 0.10; sleep 3; shot 65-home-after-logout.png
 tap "المحذوفات" lo6 || tapxy 0.85 0.5; sleep 2; shot 66-trash-after-logout.png
 
+# قراءة النص العربي من صورة (اختبار المحرك على صورة فيها نص عربي)
+adb push ocr-test.png /sdcard/Download/ocr-test.png >/dev/null 2>&1
+adb shell am broadcast -a com.mymemory.app.OCRTEST -n com.mymemory.app/.RestoreTestReceiver --es path "/sdcard/Download/ocr-test.png" >/dev/null 2>&1
+sleep 12
+adb logcat -d 2>/dev/null | grep "OCR_TEST" | tail -2 > "$OUT/ocr-test.txt"
+cat "$OUT/ocr-test.txt"
+
 # «تخطي الآن» on a clean install
 adb shell pm clear com.mymemory.app >/dev/null 2>&1
 adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
