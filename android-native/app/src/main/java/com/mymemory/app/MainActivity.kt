@@ -200,7 +200,17 @@ class MainActivity : AppCompatActivity() {
                 return true
             }
         }
-        web.addJavascriptInterface(Bridge(), "MMNative")
+        val bridgeRef = Bridge()
+        web.addJavascriptInterface(bridgeRef, "MMNative")
+        // debug builds only: let the test harness exercise the PDF maker without a camera
+        if (BuildConfig.DEBUG) {
+            val t = intent?.getStringExtra("mmtest_pdf")
+            if (!t.isNullOrEmpty()) {
+                val arr = org.json.JSONArray()
+                t.split(",").forEach { arr.put(it) }
+                web.postDelayed({ bridgeRef.makePdf(arr.toString(), "مستند تجريبي.pdf") }, 5000)
+            }
+        }
         pendingOpen = intent?.getStringExtra("restore_uri")
         readShareIntent(intent)
         if (Build.VERSION.SDK_INT >= 33) {
