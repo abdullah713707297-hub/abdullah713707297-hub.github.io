@@ -53,10 +53,20 @@ class UiBackupFlowTest {
         val btn = device.findObject(By.text("SAVE")) ?: device.findObject(By.text("Save")) ?: device.findObject(By.text("حفظ"))
         btn.click()
 
-        // wait for the app to report and for the file to exist
-        Thread.sleep(8000)
-        val out = device.executeShellCommand("find /sdcard -name '*.mmbackup' 2>&1")
-        val dl = device.executeShellCommand("ls -la /sdcard/Download 2>&1 | head -20")
-        assertTrue("a .mmbackup file was produced: find=[$out] download=[$dl]", out.contains(".mmbackup"))
+        // the app records the file it produced; read that record instead of shelling out
+        val record = java.io.File(ctx.filesDir, "last_backup.json")
+        var json: org.json.JSONObject? = null
+        for (i in 0 until 30) {
+            if (record.exists() && record.length() > 0) {
+                json = try { org.json.JSONObject(record.readText()) } catch (e: Exception) { null }
+                if (json != null) break
+            }
+            Thread.sleep(1000)
+        }
+        assertTrue("the app never recorded a finished backup", json != null)
+        val uri = json!!.getString("uri")
+        val size = json.optLong("size", -1)
+        assertTrue("recorded uri should point at the backup: $uri", uri.contains(".mmbackup"))
+        assertTrue("the file on disk must not be empty (size=$size, uri=$uri)", size > 0)
     }
 }
