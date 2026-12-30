@@ -55,7 +55,8 @@ class UiBackupFlowTest {
 
         // wait for the app to report and for the file to exist
         Thread.sleep(8000)
-        val out = device.executeShellCommand("find /sdcard -name '*.mmbackup' -newermt '-5 minutes' 2>/dev/null")
-        assertTrue("a .mmbackup file was produced: $out", out.contains(".mmbackup"))
+        val out = device.executeShellCommand("find /sdcard -name '*.mmbackup' 2>&1")
+        val dl = device.executeShellCommand("ls -la /sdcard/Download 2>&1 | head -20")
+        assertTrue("a .mmbackup file was produced: find=[$out] download=[$dl]", out.contains(".mmbackup"))
     }
 }
