@@ -71,8 +71,8 @@ sleep 4
 tap "إيقاف التسجيل" voicestop || true
 sleep 4
 shot 07-after-voice.png
-adb shell input keyevent 4
-sleep 1
+adb shell am start -n com.mymemory.app/.MainActivity
+sleep 3
 tap "الحديثة" recent3 || tapxy 0.72 0.9
 shot 07b-recent-after-voice.png
 adb logcat -d | grep -iE "MyMemory" | tail -20 > "$OUT/logcat-voice.txt"
