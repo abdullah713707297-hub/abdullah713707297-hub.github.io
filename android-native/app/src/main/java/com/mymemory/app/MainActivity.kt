@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
                 android.util.Log.i("MyMemory", "backup done: $stamp")
                 js("MM.onBackupDone($n,${JSONObject.quote(uri.toString())})")
             } catch (e: Exception) {
+                writeErr("backup", e)
                 js("MM.onError(${JSONObject.quote(e.message ?: "فشل النسخ")})")
             }
         }
@@ -105,6 +106,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
+    private fun writeErr(stage: String, e: Throwable) {
+        try {
+            File(filesDir, "last_error.json").writeText(JSONObject()
+                .put("stage", stage).put("message", e.message ?: e.toString())
+                .put("at", System.currentTimeMillis()).toString())
+            android.util.Log.e("MyMemory", "$stage failed: ${e.message}", e)
+        } catch (ignored: Exception) { }
+    }
+
     private fun needAllFiles() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
             try {
@@ -143,6 +153,7 @@ class MainActivity : AppCompatActivity() {
                     android.util.Log.i("MyMemory", "restore done: $r")
                     js("MM.onRestoreDone(${JSONObject.quote(r.toString())})")
                 } catch (e: Exception) {
+                    writeErr("restore", e)
                     js("MM.onError(${JSONObject.quote(e.message ?: "فشل الاستعادة")})")
                 }
             }
@@ -157,6 +168,10 @@ class MainActivity : AppCompatActivity() {
             val f = File(filesDir, "app/" + name.replace("/", "_"))
             if (!f.exists()) return ""
             return Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+        }
+
+        @JavascriptInterface fun recordError(msg: String) {
+            writeErr("js", RuntimeException(msg))
         }
 
         @JavascriptInterface fun listAppFiles(): String {
