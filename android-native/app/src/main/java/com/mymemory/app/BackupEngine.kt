@@ -199,6 +199,7 @@ class BackupEngine(private val ctx: Context) {
         var failed = 0
         var done = 0L
         val appData = header.optJSONObject("app_data")
+        val details = JSONArray()
         reader.openBody(key).use { body ->
             for (i in 0 until files.length()) {
                 val e = files.getJSONObject(i)
@@ -228,7 +229,7 @@ class BackupEngine(private val ctx: Context) {
             }
         }
         tmp.delete()
-        return JSONObject().put("written", written).put("skipped", skipped)
+        return JSONObject().put("details", details).put("written", written).put("skipped", skipped)
             .put("failed", failed).put("app_data", appData ?: JSONObject())
             .put("files", files.length())
     }
