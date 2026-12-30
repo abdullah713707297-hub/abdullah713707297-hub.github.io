@@ -12,6 +12,19 @@ class RestoreTestReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             val path = intent.getStringExtra("path") ?: ""
+            if (intent.action == "com.mymemory.app.OCRTEST") {
+                try {
+                    val f = File(path)
+                    if (!f.exists()) { android.util.Log.i("MyMemory", "OCR_TEST missing $path"); return@Thread }
+                    val t0 = System.currentTimeMillis()
+                    val txt = Ocr.text(c, f.readBytes())
+                    val ms = System.currentTimeMillis() - t0
+                    android.util.Log.i("MyMemory", "OCR_TEST chars=${txt.length} ms=$ms text=" + txt.replace("\n", " | "))
+                } catch (e: Exception) {
+                    android.util.Log.i("MyMemory", "OCR_TEST failed $e")
+                } finally { pending.finish() }
+                return@Thread
+            }
             try {
                 val f = File(path)
                 if (!f.exists()) {
