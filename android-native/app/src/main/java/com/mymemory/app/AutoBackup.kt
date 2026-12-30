@@ -67,7 +67,7 @@ object AutoBackup {
     fun runNow(c: Context): String {
         val snap = File(c.filesDir, "app/snapshot.json")
         if (!snap.exists() || snap.length() < 10L) return "NO_DATA"
-        val stamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
+        val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(Date())
         val out = File(folder(), "نسخة-$stamp.mmbackup")
         return try {
             val json = String(snap.readBytes(), Charsets.UTF_8)
