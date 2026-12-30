@@ -126,7 +126,8 @@ tap "الرئيسية" h5 || tapxy 0.92 0.17; sleep 2
 tapid btn-menu m3 || tapxy 0.2 0.08; sleep 3; shot 22-menu-new.png
 tapid menu-theme m4 || tapxy 0.5 0.13; sleep 3; shot 23-menu-dark.png
 tapid menu-theme m5 || tapxy 0.5 0.13; sleep 3
-tapid menu-title m6 || tapxy 0.62 0.13; sleep 3; shot 24-me.png
+tap "من أنا" m6 || tapxy 0.5 0.63; sleep 3; shot 24-me.png
+adb shell input swipe 160 500 160 200 300; sleep 1; shot 24b-me-scrolled.png
 adb shell input keyevent 4; sleep 2; shot 25-me-closed.png
 tapid menu-close m7 || tapxy 0.3 0.13; sleep 2; shot 26-menu-closed.png
 # restore the item that was in the trash (verify restore really works)
@@ -160,9 +161,14 @@ adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoB
 sleep 9
 BK=$(adb shell 'find /sdcard/Download -name "*.mmbackup" | sort | tail -1' | tr -d '\r')
 echo "BACKUP FILE: $BK" > "$OUT/restore-test.txt"
-adb shell am broadcast -a com.mymemory.app.RESTORETEST -n com.mymemory.app/.RestoreTestReceiver --es path "$BK" >/dev/null 2>&1
+# نفس الحساب: لازم ترجع عادي
+adb shell am broadcast -a com.mymemory.app.RESTORETEST -n com.mymemory.app/.RestoreTestReceiver --es path "$BK" --es email "abdullah@test.com" >/dev/null 2>&1
 sleep 8
-adb logcat -d 2>/dev/null | grep "RESTORE_TEST" | tail -3 >> "$OUT/restore-test.txt"
+# حساب ثاني: لازم تنرفض برسالة تلميح، وما تنكتب ولا ملف
+adb shell am broadcast -a com.mymemory.app.RESTORETEST -n com.mymemory.app/.RestoreTestReceiver --es path "$BK" --es email "other@test.com" >/dev/null 2>&1
+sleep 8
+# نسخة قديمة بدون إيميل (نبنيها بإيميل فاضي): لازم ترجع عادي
+adb logcat -d 2>/dev/null | grep "RESTORE_TEST" | tail -4 >> "$OUT/restore-test.txt"
 cat "$OUT/restore-test.txt"
 
 # تسجيل الخروج من شاشة القفل: يرجّع للترحيب ولا يحذف بيانات
