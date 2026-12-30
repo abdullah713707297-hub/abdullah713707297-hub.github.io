@@ -186,3 +186,7 @@ html[data-theme="light"] .sheet{background:linear-gradient(180deg,#fff,#f6f8ff)}
 .tag-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .tag-bar:empty{display:none}
 .chip-on{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#1a1405;border-color:transparent}
+.or-sep{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px}
+.or-sep:before,.or-sep:after{content:"";flex:1;height:1px;background:var(--line)}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px}
+.gicon{width:20px;height:20px;border-radius:50%;background:#fff;color:#4285F4;font-weight:800;display:grid;place-items:center;font-size:13px}
