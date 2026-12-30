@@ -306,6 +306,7 @@ function renderBackupCard() {
   set('#bk-size', last ? bytes(last.bytes) : '—');
   set('#bk-enc', last ? (last.encrypted ? 'نعم' : 'لا') : '—');
   set('#bk-last', last ? ('آخر نسخة: ' + when(last.created_at) + ' · ' + bytes(last.bytes)) : 'ما سويت نسخة بعد');
+  const sb = $('#btn-share-backup'); if (sb) sb.hidden = !last;
 }
 
 async function renderClean() {
@@ -343,6 +344,130 @@ function cleanRow(path, sub, action) {
   };
   row.appendChild(b);
   return row;
+}
+
+/* ---------------- quick capture: share sheet, voice, camera ---------------- */
+function kindFromMime(mime, name) {
+  const m = String(mime || '');
+  const n = String(name || '').toLowerCase();
+  if (m.startsWith('image/')) return 'image';
+  if (m.startsWith('video/')) return 'video';
+  if (m.startsWith('audio/')) return 'audio';
+  if (m === 'application/pdf' || n.endsWith('.pdf')) return 'pdf';
+  return 'file';
+}
+
+async function quickAdd(o) {
+  const id = crypto.randomUUID();
+  const row = {
+    id, kind: o.kind, title: o.title || KIND_NAME[o.kind] || '', body: o.body || '',
+    url: o.url || null, tags: o.tags || [], folder_id: S.folderId || null
+  };
+  if (o.file) {
+    const path = await uploadFile(o.file, id, () => { });
+    row.file_path = path; row.file_name = o.file.name; row.file_mime = o.file.type || 'application/octet-stream'; row.file_size = o.file.size;
+  }
+  if (o.remind_at) row.remind_at = o.remind_at;
+  await rest('items', { method: 'POST', body: row });
+  S.items.unshift(row);
+  saveCache(); refreshLists();
+  if (row.remind_at) scheduleNoteReminder(row);
+  toast('انحفظ في ذاكرتي');
+  logActivity('إضافة', (KIND_NAME[row.kind] || row.kind) + ': ' + (row.title || ''));
+  return row;
+}
+
+function scheduleNoteReminder(it) {
+  if (!NATIVE || !it.remind_at) return;
+  try {
+    const when = new Date(it.remind_at).getTime();
+    if (!when || when < Date.now()) return;
+    window.MMNative.scheduleReminder(it.id, it.title || KIND_NAME[it.kind] || 'تذكير', it.body ? String(it.body).slice(0, 120) : 'موعد التذكير', when);
+  } catch (e) { }
+}
+
+async function importSharedFile(j) {
+  const b64 = (() => { try { return window.MMNative.getAppFile(j.key); } catch (e) { return ''; } })();
+  if (!b64) { toast('ما قدرنا نقرأ الملف المشترك'); return; }
+  const blob = b64ToBlob(b64);
+  const file = new File([blob], j.name || 'shared', { type: j.mime || 'application/octet-stream' });
+  const kind = kindFromMime(j.mime, j.name);
+  await quickAdd({ kind, title: j.name || KIND_NAME[kind], body: j.text || '', file });
+}
+
+const MM_EXTRA = {
+  onShare(json) {
+    let j = {};
+    try { j = JSON.parse(json); } catch (e) { return; }
+    if (j.kind === 'file') { importSharedFile(j).catch(e => toast('ما انحفظ: ' + e.message)); return; }
+    const text = j.text || '';
+    const isLink = /^https?:\/\//i.test(text.trim());
+    quickAdd({
+      kind: isLink ? 'link' : 'note',
+      title: j.title || (isLink ? text.trim().slice(0, 60) : text.trim().slice(0, 40) || 'ملاحظة'),
+      body: isLink ? '' : text, url: isLink ? text.trim() : null
+    }).catch(e => toast('ما انحفظ: ' + e.message));
+  },
+
+  onCapture(kind, key, name, size) {
+    captureDone(kind, key, name, Number(size) || 0);
+  },
+
+  onShareOut(ok) {
+    if (!ok) toast('ما قدرنا نفتح المشاركة', 3500);
+  },
+
+  onReminder(ok) {
+    if (!ok) toast('ما قدرنا نظبط التذكير على هذا الجوال', 4000);
+  }
+};
+
+async function captureDone(kind, key, name, size) {
+  if (!key) { setCaptureBusy(false); toast('ما تم ' + (kind === 'voice' ? 'التسجيل' : 'التصوير'), 3000); return; }
+  try {
+    const b64 = window.MMNative.getAppFile(key);
+    if (!b64) throw new Error('الملف مو موجود');
+    const blob = b64ToBlob(b64);
+    const mime = kind === 'voice' ? 'audio/mp4' : 'image/jpeg';
+    const file = new File([blob], name || key, { type: mime });
+    await quickAdd({ kind: kind === 'voice' ? 'audio' : 'image', title: name || KIND_NAME[kind], file });
+  } catch (e) { toast('ما انحفظ: ' + e.message, 4000); }
+  setCaptureBusy(false);
+}
+
+let captureBusy = false;
+function setCaptureBusy(busy, which) {
+  captureBusy = busy;
+  const v = $('#btn-voice'); const c = $('#btn-camera');
+  if (v) v.textContent = busy && which === 'voice' ? 'إيقاف التسجيل ■' : 'تسجيل صوتي';
+  if (c) c.disabled = busy;
+  if (busy && which === 'voice') toast('جاري التسجيل… اضغط مرة ثانية للإيقاف', 4000);
+}
+
+function toggleVoice() {
+  if (!NATIVE) { toast('التسجيل يشتغل في تطبيق الجوال', 3000); return; }
+  if (captureBusy) { window.MMNative.stopVoice(); setCaptureBusy(false); return; }
+  setCaptureBusy(true, 'voice');
+  window.MMNative.startVoice();
+}
+
+function shootPhoto() {
+  if (!NATIVE) { toast('الكاميرا تشتغل في تطبيق الجوال', 3000); return; }
+  setCaptureBusy(true, 'photo');
+  window.MMNative.takePhotoNow();
+}
+
+/* weekly backup nudge as a real phone notification */
+function scheduleBackupNudge() {
+  if (!NATIVE) return;
+  try {
+    const d = DB.load();
+    const last = (d.backups || []).slice(-1)[0];
+    const base = last ? new Date(last.created_at).getTime() : Date.now();
+    const at = base + 7 * 86400000;
+    if (at <= Date.now()) { window.MMNative.notifyNow('نسختك الاحتياطية', 'مر أسبوع على آخر نسخة. خذ نسخة واحفظها برا الجوال.'); return; }
+    window.MMNative.scheduleReminder('weekly-backup', 'نسختك الاحتياطية', 'مر أسبوع على آخر نسخة. خذ نسخة واحفظها برا الجوال.', at);
+  } catch (e) { }
 }
 
 function renderMenu() {
@@ -750,6 +875,8 @@ async function saveItem(ev) {
   const body = $('#e-body').value;
   const url = $('#e-url').value.trim();
   const tags = $('#e-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+  const remindEl = $('#e-remind');
+  const remind_at = remindEl && remindEl.value ? new Date(remindEl.value).toISOString() : null;
   const file = S.pendingFile;
   if (!title && !body && !url && !file) { toast('اكتب عنوان أو محتوى'); return; }
   const btn = $('#edit-form button[type=submit]'); btn.disabled = true;
@@ -757,6 +884,8 @@ async function saveItem(ev) {
     if (S.editId) {
       const it = S.items.find(x => x.id === S.editId);
       const patch = { title: title || (it.title || ''), body, url: url || null, tags, secret_hint: $('#e-hint').value.trim() || null };
+      if (remind_at !== null || (remindEl && remindEl.value === '')) patch.remind_at = remind_at;
+      if (patch.remind_at) setTimeout(() => scheduleNoteReminder(Object.assign({}, it, patch)), 300);
       if (kind === 'secret' && $('#e-secret').value) {
         const pass = await askVaultKey(); if (!pass) { btn.disabled = false; return; }
         const enc = await encryptText($('#e-secret').value, pass);
@@ -780,6 +909,7 @@ async function saveItem(ev) {
         fileFields = { file_path: path, file_name: file.name, file_mime: file.type, file_size: file.size };
       }
       const row = { id, kind, title: title || KIND_NAME[kind], body, url: url || null, tags, folder_id: S.folderId, ...fileFields };
+      if (remind_at) row.remind_at = remind_at;
       if (kind === 'secret') {
         if (!$('#e-secret').value) throw new Error('اكتب كلمة السر');
         const pass = await askVaultKey(); if (!pass) { progress(null); btn.disabled = false; return; }
@@ -788,6 +918,7 @@ async function saveItem(ev) {
       }
       const ins = await rest('items', { method: 'POST', body: row });
       S.items.unshift((ins && ins[0]) || row);
+      if (row.remind_at) scheduleNoteReminder(row);
       progress(null); saveCache(); refreshLists(); closeSheets(); toast('انحفظ على جهازك');
       logActivity('إضافة', KIND_NAME[kind] + ': ' + (row.title || ''));
     }
@@ -1080,6 +1211,8 @@ async function exportBackup(password) {
     const d = DB.load();
     (d.backups = d.backups || []).push({ id: crypto.randomUUID(), created_at: nowISO(), items_count: built.items, files_count: built.files, bytes: blob.size, encrypted: !!password });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
+    const sb = $('#btn-share-backup'); if (sb) sb.hidden = false;
+    scheduleBackupNudge();
     DB.flush();
     progress(null);
     toast('نزلت النسخة «' + BACKUP_NAME + '» — ' + bytes(blob.size) + (password ? ' ومشفّرة' : ''), 7000);
@@ -1223,6 +1356,12 @@ function wire() {
   });
   $('#btn-add').onclick = () => openSheet('sheet-add');
   $('#btn-menu').onclick = () => show('menu');
+  $('#btn-voice').onclick = () => toggleVoice();
+  $('#btn-camera').onclick = () => { closeSheets(); shootPhoto(); };
+  $('#btn-share-backup').onclick = () => {
+    if (!NATIVE) { toast('المشاركة تشتغل في تطبيق الجوال', 3000); return; }
+    try { window.MMNative.shareLastBackup(); } catch (e) { toast('ما قدرنا نفتح المشاركة', 3000); }
+  };
   $('#btn-bell').onclick = () => {
     if (reminderDue()) { toast('ما سويت نسخة احتياطية من فترة — خلنا نسويها الحين', 4000); $('#bk-pass').value = ''; $('#bk-q').value = ''; $('#bk-a').value = ''; openSheet('sheet-backup'); }
     else { const d = DB.load(); const last = (d.backups || []).slice(-1)[0]; toast('آخر نسخة: ' + when(last.created_at), 3500); }
@@ -1367,6 +1506,7 @@ async function boot() {
   wire();
   setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 350);
   try { await loadAll(); } catch (e) { }
+  setTimeout(() => { try { scheduleBackupNudge(); } catch (e) { } }, 2500);
   if (hasLock()) lockApp(); else show('home');
 }
 document.addEventListener('DOMContentLoaded', boot);
@@ -1411,7 +1551,7 @@ async function startBackup(password, question, answer) {
   } catch (e) { progress(null); toast('ما بدت النسخة: ' + e.message, 6000); }
 }
 
-window.MM = {
+window.MM = Object.assign({
   onProgress(done, total, path) {
     const pct = total ? Math.min(99, (done / total) * 100) : 50;
     const name = String(path || '').split('/').pop();
@@ -1430,6 +1570,8 @@ window.MM = {
     const d = DB.load();
     (d.backups = d.backups || []).push({ id: crypto.randomUUID(), created_at: nowISO(), items_count: (d.items || []).length, files_count: n, bytes: 0, encrypted: lastBackupEncrypted });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
+    const sb = $('#btn-share-backup'); if (sb) sb.hidden = false;
+    scheduleBackupNudge();
     DB.flush();
     renderBackupCard();
     toast('خلصت النسخة — ' + n + ' ملف و' + (d.items || []).length + ' عنصر', 8000);
@@ -1461,7 +1603,7 @@ window.MM = {
     }
     toast('رجعت النسخة: ' + (r.written || 0) + ' ملف · تخطّينا ' + (r.skipped || 0) + ' · فشل ' + (r.failed || 0), 9000);
   }
-};
+}, MM_EXTRA);
 
 /* ---------------- English toggle ----------------
    Lightweight: exact-string dictionary applied to text nodes, so nothing in the
