@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -228,18 +228,60 @@
 
     <!-- MENU (full page) -->
     <section class="screen tab" id="screen-menu" data-screen="menu" hidden>
-      <div class="section-head"><h4>القائمة</h4></div>
-      <div class="card glass menu-card">
-        <button class="menu-row" data-tab="backup" aria-label="النسخ الاحتياطي والاستعادة"><span class="mi">☁</span><span class="mt">النسخ الاحتياطي والاستعادة</span><span class="mc">›</span></button>
-        <button class="menu-row" id="menu-clean" aria-label="تنظيف المساحة"><span class="mi">🧹</span><span class="mt">تنظيف المساحة</span><span class="mc">›</span></button>
-        <button class="menu-row" id="menu-tags" aria-label="التصنيفات"><span class="mi">🏷</span><span class="mt">التصنيفات</span><span class="mc">›</span></button>
-        <button class="menu-row" data-tab="favorites" aria-label="المفضلة"><span class="mi">★</span><span class="mt">المفضلة</span><span class="mc">›</span></button>
-        <button class="menu-row" data-tab="trash" aria-label="المحذوفات"><span class="mi">🗑</span><span class="mt">المحذوفات</span><span class="mc">›</span></button>
-        <button class="menu-row" data-go="settings" aria-label="الإعدادات"><span class="mi">⚙</span><span class="mt">الإعدادات</span><span class="mc">›</span></button>
-        <button class="menu-row" data-tab="about" aria-label="حول التطبيق"><span class="mi">ⓘ</span><span class="mt">حول التطبيق</span><span class="mc">›</span></button>
+      <div class="mm-head">
+        <button class="mm-close" id="menu-close" aria-label="إغلاق القائمة">✕</button>
+        <button class="mm-theme" id="menu-theme" aria-label="المظهر"><span id="menu-theme-ico">☾</span></button>
+        <div class="mm-head-txt">
+          <button class="mm-title" id="menu-title" aria-label="من أنا">ذاكرتي</button>
+          <p class="mm-tag">— كل ما يهمك، محفوظ دائماً —</p>
+        </div>
+        <div class="mm-badge">ذ</div>
       </div>
+
+      <div class="mm-list">
+        <button class="mm-row" data-tab="backup" aria-label="النسخ الاحتياطي والاستعادة">
+          <span class="mm-ico">☁</span>
+          <span class="mm-txt"><b>النسخ الاحتياطي والاستعادة</b><small>نسخة مشفّرة ترجّع لك بياناتك</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" id="menu-clean" aria-label="تنظيف المساحة">
+          <span class="mm-ico">🧹</span>
+          <span class="mm-txt"><b>تنظيف المساحة</b><small>أكبر الملفات والمكررة</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" id="menu-tags" aria-label="التصنيفات">
+          <span class="mm-ico">🏷</span>
+          <span class="mm-txt"><b>التصنيفات</b><small>رتّب اللي تحفظه</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" data-tab="favorites" aria-label="المفضلة">
+          <span class="mm-ico">★</span>
+          <span class="mm-txt"><b>المفضلة</b><small>اللي تحبه دايماً قريب</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" data-tab="trash" aria-label="المحذوفات">
+          <span class="mm-ico">🗑</span>
+          <span class="mm-txt"><b>المحذوفات</b><small>تبقى ٣٠ يوماً ثم تُحذف نهائياً</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" data-go="settings" aria-label="الإعدادات">
+          <span class="mm-ico">⚙</span>
+          <span class="mm-txt"><b>الإعدادات</b><small>المظهر، القفل، البصمة</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" data-tab="about" aria-label="حول التطبيق">
+          <span class="mm-ico">ⓘ</span>
+          <span class="mm-txt"><b>حول التطبيق</b><small>الإصدار والخصوصية</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+      </div>
+
       <div class="card glass">
         <div class="set-row"><span>النسخة المثبّتة</span><span class="small muted" id="menu-version">—</span></div>
+        <div class="mm-log">
+          <h5>سجل التغييرات</h5>
+          <ul id="menu-log"></ul>
+        </div>
         <button class="btn btn-ghost wide" id="btn-check-update" aria-label="تحديث">تحديث</button>
         <p class="hint" id="update-hint">نتأكد إذا فيه نسخة أحدث.</p>
       </div>
@@ -420,7 +462,26 @@
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=22"></script>
-<script src="app.js?v=31"></script>
+<script src="config.js?v=23"></script>
+<script src="app.js?v=32"></script>
+
+<!-- ABOUT ME (opened by tapping the title) -->
+<div class="sheet" id="sheet-me" hidden>
+  <div class="sheet-handle"></div>
+  <div class="me-card">
+    <div class="me-ava">ع</div>
+    <h3 class="me-name">عبدالله مصلح</h3>
+    <p class="me-sub">من صنعاء، اليمن · صانع محتوى تقني</p>
+    <p class="me-tag">مهتم بأدوات الذكاء الاصطناعي والتطوير والتكنولوجيا.</p>
+    <button class="me-phone" id="me-phone">☎ للتواصل 0535264774</button>
+  </div>
+  <div class="me-blocks">
+    <div class="me-block"><h6>قصتي</h6><p>بدأت من الصفر، بدون شهادات جامعية ولا إمكانيات كبيرة، بس بإصرار وفضول.</p></div>
+    <div class="me-block"><h6>رسالتي</h6><p>أشارك المعرفة بأسلوب سهل يفهمه الكل، عشان أي واحد يقدر يبدأ، حتى لو ما عنده غير جواله وإصراره.<br>إذا أنا قدرت، أنت تقدر.</p></div>
+    <div class="me-block"><h6>التعليم واللغة</h6><p>التعليم: ثانوي.<br>الإنجليزية: جيدة جدًا، وهي اللي فتحت لي باب أتعلم من مصادر العالم كلها.</p></div>
+  </div>
+  <p class="hint center">تطوير وبرمجة — عبدالله مصلح</p>
+</div>
+
 </body>
 </html>
