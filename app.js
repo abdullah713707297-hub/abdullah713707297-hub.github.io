@@ -398,15 +398,16 @@ async function importSharedFile(j) {
 const MM_EXTRA = {
   onShare(json) {
     let j = {};
-    try { j = JSON.parse(json); } catch (e) { return; }
-    if (j.kind === 'file') { importSharedFile(j).catch(e => toast('ما انحفظ: ' + e.message)); return; }
+    try { j = JSON.parse(json); } catch (e) { console.log('onShare parse fail ' + e); return; }
+    console.log('onShare ' + JSON.stringify(j));
+    if (j.kind === 'file') { importSharedFile(j).catch(e => { console.log('importShared fail ' + e); toast('ما انحفظ: ' + e.message); }); return; }
     const text = j.text || '';
     const isLink = /^https?:\/\//i.test(text.trim());
     quickAdd({
       kind: isLink ? 'link' : 'note',
       title: j.title || (isLink ? text.trim().slice(0, 60) : text.trim().slice(0, 40) || 'ملاحظة'),
       body: isLink ? '' : text, url: isLink ? text.trim() : null
-    }).catch(e => toast('ما انحفظ: ' + e.message));
+    }).then(() => console.log('shared item added')).catch(e => { console.log('quickAdd fail ' + e); toast('ما انحفظ: ' + e.message); });
   },
 
   onCapture(kind, key, name, size) {
