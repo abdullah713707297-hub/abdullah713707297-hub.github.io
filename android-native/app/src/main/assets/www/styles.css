@@ -519,3 +519,29 @@ html[data-theme="dark"] .qb.on{background:linear-gradient(180deg,rgba(127,240,21
 .tabbar{display:none}
 .searchbar.home-search{display:none}
 .searchbar.home-search.on{display:flex}
+
+/* ===== من أنا: صفحة كاملة على نمط أذكاري ===== */
+.am-top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 10px}
+.am-top h4{font-size:16px;font-weight:800;margin:0}
+.am-hero{background:linear-gradient(160deg,#0f5c46,#0a3d2e 70%);border-radius:26px;padding:20px 16px 18px;text-align:center;color:#eaf6f2;box-shadow:0 14px 30px rgba(10,60,44,.18)}
+.am-photo{width:82px;height:82px;border-radius:50%;object-fit:cover;border:2px solid #d9b76a;display:block;margin:0 auto}
+.am-name{margin:12px 0 0;font-size:21px;font-weight:800;color:#fff}
+.am-sub{margin:6px 0 0;font-size:12px;font-weight:700;color:#9fe6d2}
+.am-tag{margin:8px 0 0;font-size:11.5px;line-height:1.8;color:rgba(234,246,242,.85)}
+.am-phone{display:inline-block;margin-top:12px;font-size:12px;font-weight:800;color:#e9c983;text-decoration:none}
+.am-row{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:13px;border-radius:18px;border:1px solid var(--line);background:var(--card);text-align:right;color:inherit;text-decoration:none;font:inherit}
+.am-ico{flex:0 0 34px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(127,240,210,.16);font-size:16px}
+.am-txt{flex:1;display:grid;gap:3px}
+.am-txt b{font-size:13px;font-weight:800;color:var(--ink)}
+.am-txt small{font-size:11px;color:var(--muted)}
+.am-chev{color:var(--muted);font-size:15px}
+.am-acc{margin-top:10px;border-radius:18px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.am-acc-head{width:100%;display:flex;align-items:center;gap:10px;padding:13px;background:none;border:0;font:inherit;color:inherit;text-align:right}
+.am-caret{transition:transform .18s ease}
+.am-acc-body{display:none;padding:0 14px 14px;font-size:12px;line-height:2;color:var(--muted)}
+.am-acc-body.on{display:block}
+.am-about{margin-top:12px}
+.am-about-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.am-about-txt{font-size:12px;line-height:2;color:var(--muted);margin:0}
+.am-rights{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.9;font-weight:700;color:#b08a3e}
+html[data-theme="dark"] .am-rights{color:#e9c983}
