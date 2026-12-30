@@ -280,7 +280,7 @@ function accountLabel() {
 function show(name) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   const app = $('#app');
-  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean', 'menu', 'about'].includes(name)) {
+  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean', 'menu', 'about', 'aboutme'].includes(name)) {
     app.hidden = false;
     $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== name; });
     $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -1580,6 +1580,16 @@ function wire() {
     if (open) $('#search').focus();
   };
   $('#btn-menu').onclick = () => show('menu');
+  document.querySelectorAll('.am-acc-head').forEach(hd => hd.onclick = () => {
+    const acc = hd.parentElement, body = acc.querySelector('.am-acc-body'), car = acc.querySelector('.am-caret');
+    const on = body.classList.toggle('on'); if (car) car.textContent = on ? '⌃' : '⌄';
+  });
+  const amShare = $('#am-share');
+  if (amShare) amShare.onclick = () => {
+    const txt = 'ذاكرتي — تطبيق يحفظ كل ما يهمك في مكان واحد: https://abdullah713707297-hub.github.io/';
+    const u = 'https://wa.me/?text=' + encodeURIComponent(txt);
+    try { window.open(u, '_blank'); } catch (e) { location.href = u; }
+  };
   $('#btn-voice').onclick = () => toggleVoice();
   $('#btn-camera').onclick = () => { closeSheets(); shootPhoto(); };
   $('#btn-share-backup').onclick = () => {
