@@ -84,6 +84,9 @@ tapid btn-menu m1 || tapxy 0.2 0.08
 sleep 2; shot 17-menu.png
 tap "النسخ الاحتياطي" b1 || tapxy 0.5 0.34; sleep 3; shot 18-backup.png
 adb shell input swipe 160 520 160 220 300; sleep 1; shot 18b-backup-scrolled.png
+tap "سوِّ نسخة احتياطية" bs1 || tapxy 0.5 0.33; sleep 3; shot 18c-backup-sheet.png
+adb shell input swipe 160 520 160 200 300; sleep 1; shot 18d-backup-sheet-bottom.png
+tap "إلغاء" bs2 || tapxy 0.15 0.9; sleep 2; shot 18e-backup-cancelled.png
 adb shell input keyevent 4; sleep 2
 tapid btn-menu m2 || tapxy 0.2 0.08; sleep 1
 tap "الإعدادات" g1 || tapxy 0.5 0.6; sleep 2; shot 19-settings.png
