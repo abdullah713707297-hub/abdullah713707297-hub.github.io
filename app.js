@@ -181,7 +181,7 @@ async function signOut() { /* no accounts in this version */ }
 function show(name) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   const app = $('#app');
-  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup'].includes(name)) {
+  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean'].includes(name)) {
     app.hidden = false;
     $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== name; });
     $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -193,6 +193,7 @@ function show(name) {
     if (name === 'settings') renderSettings();
     if (name === 'recent') renderRecent();
     if (name === 'backup') renderBackupCard();
+    if (name === 'clean') renderClean();
   } else {
     app.hidden = true;
   }
@@ -276,6 +277,22 @@ function renderHome() {
   renderBackupCard();
 }
 
+function renderReminder() {
+  const box = $('#reminder'); if (!box) return;
+  const d = DB.load();
+  const last = (d.backups || []).slice(-1)[0];
+  if (!last) {
+    $('#reminder-text').textContent = 'ما سويت نسخة احتياطية بعد — خذ نسخة واحفظها برا الجوال.';
+    box.hidden = false; return;
+  }
+  const days = Math.floor((Date.now() - new Date(last.created_at).getTime()) / 86400000);
+  if (days >= 7) {
+    $('#reminder-text').textContent = 'مر ' + days + ' يوم على آخر نسخة. خذ نسخة جديدة.';
+    box.hidden = false; return;
+  }
+  box.hidden = true;
+}
+
 function renderBackupCard() {
   const d = DB.load();
   const last = (d.backups || []).slice(-1)[0];
@@ -284,6 +301,43 @@ function renderBackupCard() {
   set('#bk-size', last ? bytes(last.bytes) : '—');
   set('#bk-enc', last ? (last.encrypted ? 'نعم' : 'لا') : '—');
   set('#bk-last', last ? ('آخر نسخة: ' + when(last.created_at) + ' · ' + bytes(last.bytes)) : 'ما سويت نسخة بعد');
+}
+
+async function renderClean() {
+  const box = $('#clean-list'); if (!box) return;
+  box.innerHTML = '';
+  box.appendChild(el('div', 'empty', 'نفحص الملفات…'));
+  if (!NATIVE) { box.innerHTML = ''; box.appendChild(el('div', 'empty', 'تنظيف المساحة يشتغل في تطبيق الجوال فقط.')); return; }
+  let data = {};
+  try { data = JSON.parse(window.MMNative.scanStorage() || '{}'); } catch (e) { data = {}; }
+  box.innerHTML = '';
+  const big = data.big || [], dupes = data.dupes || [];
+  if (!big.length && !dupes.length) { box.appendChild(el('div', 'empty', 'ما لقينا ملفات كبيرة أو مكررة.')); return; }
+  if (big.length) {
+    box.appendChild(el('div', 'section-head', '<h4>أكبر الملفات</h4>'));
+    big.forEach(f => box.appendChild(cleanRow(f.path, bytes(f.size), 'حذف')));
+  }
+  if (dupes.length) {
+    box.appendChild(el('div', 'section-head', '<h4>ملفات مكررة</h4>'));
+    dupes.forEach(g => {
+      const paths = g.paths || [];
+      paths.slice(1).forEach(p => box.appendChild(cleanRow(p, bytes(g.size) + ' · مكرر', 'حذف المكرر')));
+    });
+  }
+}
+
+function cleanRow(path, sub, action) {
+  const row = el('div', 'clean-row', `<div><b>${esc(String(path).split('/').pop())}</b><div class="path">${esc(sub)}</div></div>`);
+  const b = el('button', 'chip danger', action);
+  b.onclick = async () => {
+    const ok = confirm('حذف هذا الملف نهائياً؟\n' + path);
+    if (!ok) return;
+    const done = window.MMNative.deleteFile(path);
+    toast(done ? 'انحذف' : 'ما انحذف', 3000);
+    if (done) renderClean();
+  };
+  row.appendChild(b);
+  return row;
 }
 
 function renderRecent() {
@@ -800,7 +854,7 @@ function renderSettings() {
   $('#me-name').textContent = (S.profile && S.profile.name) || 'عبدالله مصلح';
   const em = $('#me-email'); if (em) em.textContent = 'بياناتك محفوظة على هذا الجهاز';
   $('#me-avatar').textContent = ((S.profile && S.profile.name) || 'ذ').trim().charAt(0);
-  $('#btn-theme').textContent = (document.documentElement.dataset.theme === 'light') ? 'فاتح' : 'داكن';
+  $('#btn-theme').textContent = (document.documentElement.dataset.theme === 'dark') ? 'داكن' : 'فاتح';
   $('#sel-lock').value = String((S.profile && S.profile.auto_lock_min) || 0);
   $('#btn-lang').textContent = (S.lang === 'en') ? 'English' : 'العربية';
   $('#btn-pin').textContent = (S.profile && S.profile.pin_hash) ? 'تغيير' : 'إعداد';
@@ -1079,7 +1133,7 @@ function parseAuthHash() {
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   const m = document.querySelector('meta[name=theme-color]');
-  if (m) m.setAttribute('content', t === 'light' ? '#f4f6fc' : '#0a1122');
+  if (m) m.setAttribute('content', t === 'dark' ? '#0a1122' : '#ffffff');
   LS.set('mm_theme', t);
 }
 function wire() {
@@ -1128,7 +1182,7 @@ function wire() {
   $('#btn-clear-search').onclick = () => { $('#search').value = ''; S.query = ''; $('#btn-clear-search').hidden = true; refreshLists(); };
   $('#btn-lang').onclick = () => toggleLang();
   $('#btn-theme').onclick = async () => {
-    const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     applyTheme(t); renderSettings();
     try { await rest('profiles', { method: 'PATCH', filters: 'id=eq.' + S.user.id, body: { theme: t } }); S.profile.theme = t; saveCache(); } catch { }
   };
@@ -1153,6 +1207,9 @@ function wire() {
   $('#btn-vault-key').onclick = () => { $('#vk-pass').value = ''; openSheet('sheet-vaultkey'); $('#btn-vk-save').onclick = () => { S.vaultKey = $('#vk-pass').value; closeSheets(); toast('مفتاح الخزنة جاهز لهذه الجلسة'); }; $('#btn-vk-cancel').onclick = closeSheets; };
   const openBackup = () => { $('#bk-pass').value = ''; $('#bk-q').value = ''; $('#bk-a').value = ''; openSheet('sheet-backup'); };
   $('#btn-backup-main').onclick = openBackup;
+  $('#btn-reminder-backup').onclick = openBackup;
+  $('#btn-clean').onclick = () => show('clean');
+  $('#btn-clean-scan').onclick = () => renderClean();
   $('#btn-restore-main').onclick = () => startRestoreFlow();
   $('#btn-vault-folder').onclick = () => { S.kindFilter = 'secret'; show('recent'); };
   $('#btn-tags').onclick = () => { show('library'); };
@@ -1204,7 +1261,7 @@ function wire() {
 
 /* ---------------- boot ---------------- */
 async function boot() {
-  applyTheme(LS.get('mm_theme', 'dark'));
+  applyTheme(LS.get('mm_theme', 'light'));
   S.lang = LS.get('mm_lang', 'ar');
   if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
   const av = $('#app-version'); if (av) av.textContent = VERSION;
@@ -1236,6 +1293,12 @@ function blobToB64(blob) {
   });
 }
 
+function chosenRoots() {
+  const box = $('#bk-roots');
+  if (!box) return '';
+  return Array.from(box.querySelectorAll('input[type=checkbox]')).filter(c => c.checked).map(c => c.dataset.root).join(',');
+}
+
 async function startBackup(password, question, answer) {
   if (!NATIVE) return exportBackup(password);
   try {
@@ -1244,7 +1307,8 @@ async function startBackup(password, question, answer) {
     lastBackupEncrypted = !!password;
     progress(2, 'نجهز النسخة…');
     window.MMNative.startBackup(JSON.stringify({
-      password: password || '', question: question || '', answer: answer || '', app_data: appData
+      password: password || '', question: question || '', answer: answer || '', app_data: appData,
+      roots: chosenRoots()
     }));
   } catch (e) { progress(null); toast('ما بدت النسخة: ' + e.message, 6000); }
 }
