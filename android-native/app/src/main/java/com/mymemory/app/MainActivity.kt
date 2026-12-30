@@ -230,6 +230,15 @@ class MainActivity : AppCompatActivity() {
         web.postDelayed({ b.makePdf(arr.toString(), "مستند تجريبي.pdf") }, delay)
     }
 
+    /** The phone's back button: close a sheet or go home first, and only then leave the app. */
+    override fun onBackPressed() {
+        if (pageReady) {
+            web.evaluateJavascript("(function(){try{return (window.MM && MM.onBack) ? MM.onBack() : 'exit'}catch(e){return 'exit'}})()") { r ->
+                if (r != null && r.contains("exit")) finish()
+            }
+        } else super.onBackPressed()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -539,6 +548,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun askNotifications() {
             try { Reminders.ensureChannel(this@MainActivity) } catch (e: Exception) { }
         }
+
+        @JavascriptInterface fun finishApp() { runOnUiThread { finish() } }
 
         @JavascriptInterface fun appVersionCode(): Int {
             return try {
