@@ -904,9 +904,7 @@ async function importBackup(file) {
   } catch (e) { progress(null); toast('ما تمت الاستعادة: ' + e.message, 5000); }
 }
 
-/* ---------------- Google sign-in ---------------- */
-const OAUTH_REDIRECT = () => location.origin + location.pathname;
-
+/* ---------------- OAuth hash handling (no provider enabled) ---------------- */
 function parseAuthHash() {
   if (!location.hash || location.hash.length < 2) return null;
   const h = new URLSearchParams(location.hash.slice(1));
@@ -917,23 +915,6 @@ function parseAuthHash() {
   const expires = Number(h.get('expires_in') || 3600);
   history.replaceState(null, '', location.pathname + location.search);
   return { access_token: at, refresh_token: rt, expires_at: Date.now() + expires * 1000, user: { id: h.get('provider_token') ? null : null, email: null } };
-}
-
-async function googleSignIn() {
-  const url = API + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(OAUTH_REDIRECT());
-  location.href = url;
-}
-
-async function linkGoogle() {
-  try {
-    await ensureToken();
-    const r = await fetch(API + '/auth/v1/user/identities/authorize?provider=google&redirect_to=' + encodeURIComponent(OAUTH_REDIRECT()), {
-      headers: { apikey: KEY, Authorization: 'Bearer ' + S.session.access_token }
-    });
-    const d = await r.json();
-    if (!r.ok || !d.url) throw new Error(d.msg || d.message || 'تعذر بدء الربط');
-    location.href = d.url;
-  } catch (e) { toast('ما قدرنا نربط: ' + e.message, 4200); }
 }
 
 /* ---------------- auth UI ---------------- */
@@ -1034,8 +1015,6 @@ function wire() {
     if (!hits.length) rec.appendChild(el('div', 'empty', 'ما لقينا شيء بهذا البحث.'));
   });
   $('#btn-clear-search').onclick = () => { $('#search').value = ''; S.query = ''; $('#btn-clear-search').hidden = true; refreshLists(); };
-  $('#btn-google').onclick = googleSignIn;
-  $('#btn-link-google').onclick = linkGoogle;
   $('#btn-lang').onclick = () => toggleLang();
   $('#btn-theme').onclick = async () => {
     const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
