@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -88,38 +88,56 @@
     <button class="icon-btn" data-go="settings" aria-label="الإعدادات">⚙</button>
   </header>
 
-  <div class="searchbar">
-    <input id="search" type="search" placeholder="ابحث في كل شيء…" autocomplete="off">
-    <button class="icon-btn" id="btn-clear-search" hidden>×</button>
-  </div>
-
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
-      <div class="greet card glass">
-        <div>
-          <p class="muted small">أهلاً</p>
-          <h3 id="greet-name">—</h3>
-        </div>
-        <div class="greet-actions">
-          <button class="chip" id="btn-backup-quick">نسخة احتياطية</button>
-        </div>
+      <div class="hero">
+        <div class="hero-art"><span class="hero-glyph">ذ</span></div>
+        <h1 class="hero-title">ذاكرتي</h1>
+        <p class="hero-sub">مخزنك الخاص لكل ما يهمك</p>
       </div>
-      <div class="stats">
-        <div class="stat card glass"><b id="st-items">0</b><span>عنصر محفوظ</span></div>
-        <div class="stat card glass"><b id="st-files">0</b><span>ملف</span></div>
-        <div class="stat card glass"><b id="st-fav">0</b><span>مفضلة</span></div>
+      <div class="searchbar home-search">
+        <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
+        <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+        <button class="icon-btn" id="btn-filter" aria-label="تصفية">⚙</button>
+      </div>
+      <div class="cat-grid" id="cat-grid"></div>
+      <div class="mini-grid">
+        <button class="mini" data-tab="trash"><span class="mini-ico">🗑</span><b>المحذوفات</b><small id="m-trash">0 عنصر</small></button>
+        <button class="mini" id="btn-vault-folder"><span class="mini-ico">🔒</span><b>المحفوظات</b><small id="m-secrets">مجلد مشفّر</small></button>
+        <button class="mini" id="btn-tags"><span class="mini-ico">🏷</span><b>التصنيفات</b><small id="m-tags">0 تصنيف</small></button>
+        <button class="mini" data-tab="favorites"><span class="mini-ico">★</span><b>المفضلة</b><small id="m-fav">0 عنصر</small></button>
       </div>
       <div class="card glass storage-card">
-        <div class="row between"><span class="small muted">المساحة المستخدمة</span><span class="small" id="st-storage">0 / 1 GB</span></div>
+        <div class="row between"><span class="small muted">مساحة ذاكرتي</span><span class="small" id="st-storage">0</span></div>
         <div class="bar"><i id="st-bar"></i></div>
-        <div class="row between small muted"><span id="st-sync">آخر مزامنة: —</span><span>محفوظ على جهازك</span></div>
+        <div class="row between small muted"><span id="st-sync">محفوظ على جهازك</span><span id="st-count">0 عنصر</span></div>
       </div>
-      <div class="section-head"><h4>آخر الإضافات</h4><button class="link-btn" data-go="library">الكل</button></div>
+      <div class="section-head"><h4>آخر الإضافات</h4><button class="link-btn" data-tab="recent">الكل</button></div>
       <div class="list" id="home-recent"></div>
-      <div class="section-head"><h4>المفضلة</h4></div>
-      <div class="list" id="home-fav"></div>
-      <div class="section-head"><h4>سلة المحذوفات</h4><button class="link-btn" data-go="trash">فتح</button></div>
+    </section>
+
+    <!-- RECENT / FILTERED -->
+    <section class="screen tab" id="screen-recent" data-screen="recent" hidden>
+      <div class="section-head"><h4 id="recent-title">الحديثة</h4><button class="link-btn" id="recent-clear" hidden>إلغاء التصفية</button></div>
+      <div class="list" id="recent-list"></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="screen tab" id="screen-backup" data-screen="backup" hidden>
+      <div class="section-head"><h4>النسخ الاحتياطي</h4></div>
+      <div class="card glass">
+        <p class="small muted">نسخة واحدة فيها كل شيء: عناصرك ومجلداتك وملفاتك، وملفات جوالك (الصور والفيديو والتسجيلات والمستندات) في مكانها الأصلي.</p>
+        <button class="btn btn-gold wide" id="btn-backup-main">نسخ احتياطي</button>
+        <button class="btn btn-ghost wide" id="btn-restore-main">استعادة من ملف</button>
+        <p class="hint" id="bk-last">ما سويت نسخة بعد</p>
+      </div>
+      <div class="card glass">
+        <div class="row between small muted"><span>آخر نسخة</span><span id="bk-when">—</span></div>
+        <div class="row between small muted"><span>حجمها</span><span id="bk-size">—</span></div>
+        <div class="row between small muted"><span>مشفّرة</span><span id="bk-enc">—</span></div>
+      </div>
+      <p class="hint center">بياناتك على جوالك بس. خذ نسخة كل فترة واحفظها برا الجوال.</p>
     </section>
 
     <!-- LIBRARY -->
@@ -193,10 +211,10 @@
 
   <nav class="tabbar">
     <button class="tab-btn active" data-tab="home"><span>⌂</span>الرئيسية</button>
-    <button class="tab-btn" data-tab="library"><span>▤</span>المكتبة</button>
+    <button class="tab-btn" data-tab="recent"><span>◷</span>الحديثة</button>
     <button class="tab-add" id="btn-add" aria-label="إضافة">+</button>
-    <button class="tab-btn" data-tab="favorites"><span>★</span>المفضلة</button>
-    <button class="tab-btn" data-tab="settings"><span>⚙</span>الإعدادات</button>
+    <button class="tab-btn" data-tab="library"><span>▤</span>المجلدات</button>
+    <button class="tab-btn" data-tab="backup"><span>☁</span>النسخ الاحتياطي</button>
   </nav>
 </div>
 
@@ -286,7 +304,28 @@
   <h3>نسخة احتياطية</h3>
   <p class="hint">ينزل ملف واحد فيه كل شيء. لو حطيت كلمة سر، الملف يتشفّر ولا ينفتح إلا بها — ولو نسيتها ما فيه طريقة نرجعها.</p>
   <label class="field"><span>كلمة سر للنسخة (اختياري)</span><input id="bk-pass" type="password" placeholder="اتركها فاضية لو ما تبي تشفير"></label>
-  <div class="row gap"><button class="btn btn-gold wide" id="btn-backup-go">تنزيل النسخة</button><button class="btn btn-ghost" id="btn-backup-cancel">إلغاء</button></div>
+  <label class="field"><span>سؤال الأمان (لو نسيت كلمة السر)</span><input id="bk-q" type="text" placeholder="مثال: اسم أول مدرسة؟"></label>
+  <label class="field"><span>جواب السؤال</span><input id="bk-a" type="text" placeholder="شي ما يعرفه غيرك"></label>
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-bk-go">سوِّ النسخة</button><button class="btn btn-ghost" id="btn-backup-cancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="sheet-restore" hidden>
+  <div class="sheet-handle"></div>
+  <h3>استعادة من ملف</h3>
+  <p class="hint" id="rs-summary">—</p>
+  <label class="field" id="rs-pass-wrap"><span>كلمة السر</span><input id="rs-pass" type="password" placeholder="كلمة سر النسخة"></label>
+  <div id="rs-q-wrap" hidden>
+    <p class="small muted" id="rs-question"></p>
+    <label class="field"><span>جواب سؤال الأمان</span><input id="rs-answer" type="text" placeholder="الجواب"></label>
+  </div>
+  <label class="field"><span>لو الملف موجود عندك من قبل</span>
+    <select id="rs-policy" class="select">
+      <option value="skip">لا تلمس الموجود</option>
+      <option value="keepboth">احفظ الاثنين</option>
+      <option value="overwrite">استبدل الموجود</option>
+    </select>
+  </label>
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-rs-go">استعادة</button><button class="btn btn-ghost" id="btn-rs-cancel">إلغاء</button></div>
 </div>
 
 <div class="sheet" id="sheet-pass" hidden>
@@ -309,7 +348,7 @@
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=17"></script>
-<script src="app.js?v=19"></script>
+<script src="config.js?v=18"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
