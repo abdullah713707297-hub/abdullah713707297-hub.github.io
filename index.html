@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=25">
+<link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -147,6 +147,11 @@
       </div>
       <div class="card glass">
         <div class="set-row"><span>الملفات الكبيرة والمكررة</span><button class="chip" id="btn-clean-b" aria-label="تنظيف المساحة">فتح</button></div>
+      </div>
+      <div class="card glass">
+        <div class="set-row"><span>نسخة تلقائية كل أسبوع</span><button class="chip" id="btn-auto-bk" aria-label="النسخة التلقائية">تشغيل</button></div>
+        <p class="hint" id="auto-bk-info">تنزل في مجلد Download/ذاكرتي-نسخ، ونحتفظ بآخر نسختين بس.</p>
+        <p class="hint">هذي النسخة بدون كلمة سر (كلمة السر ما تنحفظ). خذها برا الجوال — هي النسخة اللي تنقذك لو ضاع الجوال.</p>
       </div>
       <div class="card glass">
         <div class="row between small muted"><span>آخر نسخة</span><span id="bk-when">—</span></div>
@@ -487,7 +492,7 @@
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
 <script src="config.js?v=23"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 
 <!-- ABOUT ME (opened by tapping the title) -->
 <div class="sheet" id="sheet-me" hidden>
