@@ -5,29 +5,42 @@ adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
 adb shell "mkdir -p /sdcard/DCIM/Camera /sdcard/Documents /sdcard/Download"
 adb shell "echo photo1 > /sdcard/DCIM/Camera/IMG_0001.jpg"
 adb shell "echo photo2 > /sdcard/DCIM/Camera/IMG_0002.jpg"
-adb shell "head -c 300000 /dev/urandom > /sdcard/Download/big_video.mp4"
+adb shell "head -c 400000 /dev/urandom > /sdcard/Download/big_video.mp4"
 adb shell "echo doc > /sdcard/Documents/report.txt"
 adb shell "cp /sdcard/Documents/report.txt /sdcard/Documents/report_copy.txt"
 adb shell am start -n com.mymemory.app/.MainActivity
+sleep 9
+adb exec-out screencap -p > shots/01-home-320.png
+
+tap() {  # tap <text> <dy>
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb shell cat /sdcard/ui.xml > /tmp/ui.xml
+  B=$(python3 tools/tap_text.py "$1" "$2")
+  echo "tap $1 dy=$2 -> $B"
+  [ -n "$B" ] && adb shell input tap $B
+  sleep 3
+}
+shot() { adb exec-out screencap -p > "shots/$1"; }
+
+tap "النسخ الاحتياطي" 0
+shot 02-backup.png
+tap "نسخ احتياطي" 0
+shot 03-backup-sheet.png
+tap "إلغاء" 0
+tap "الإعدادات" 0
+shot 04-settings.png
+tap "الملفات الكبيرة" 0
+sleep 5
+shot 05-clean.png
+
+# his phone is a Galaxy S25: check the layout at 412dp too
+adb shell wm size 412x915
+adb shell wm density 420
+sleep 3
+adb shell am force-stop com.mymemory.app
+adb shell am start -n com.mymemory.app/.MainActivity
 sleep 8
-adb exec-out screencap -p > shots/01-home.png
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-B=$(python3 tools/tap_text.py "النسخ الاحتياطي"); echo "tap1=$B"; [ -n "$B" ] && adb shell input tap $B; sleep 3
-adb exec-out screencap -p > shots/02-backup.png
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-B=$(python3 tools/tap_text.py "نسخ احتياطي"); echo "tap2=$B"; [ -n "$B" ] && adb shell input tap $B; sleep 3
-adb exec-out screencap -p > shots/03-backup-sheet.png
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-B=$(python3 tools/tap_text.py "إلغاء"); echo "tap3=$B"; [ -n "$B" ] && adb shell input tap $B; sleep 2
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-B=$(python3 tools/tap_text.py "الإعدادات"); echo "tap4=$B"; [ -n "$B" ] && adb shell input tap $B; sleep 3
-adb exec-out screencap -p > shots/04-settings.png
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-B=$(python3 tools/tap_text.py "الملفات الكبيرة"); echo "tap5=$B"; [ -n "$B" ] && adb shell input tap $B; sleep 6
-adb exec-out screencap -p > shots/05-clean.png
+shot 06-home-412.png
+tap "النسخ الاحتياطي" 0
+shot 07-backup-412.png
 ls -la shots
