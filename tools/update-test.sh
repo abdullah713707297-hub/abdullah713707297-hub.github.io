@@ -35,7 +35,11 @@ tapxy() {
 
 tap "القائمة" menu || tapxy 0.27 0.095
 adb exec-out screencap -p > shots/02-menu.png
-tap "تحديث" update || tapxy 0.5 0.62
+# the تحديث card sits below the fold at 320dp: scroll the page, then tap it
+adb shell input swipe 160 500 160 200 300
+sleep 2
+adb exec-out screencap -p > shots/02b-menu-scrolled.png
+tap "تحديث" update || tapxy 0.5 0.78 || tapxy 0.5 0.66
 sleep 8
 adb exec-out screencap -p > shots/03-checking.png
 sleep 18
