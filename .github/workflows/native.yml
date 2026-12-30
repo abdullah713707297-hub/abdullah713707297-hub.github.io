@@ -1,6 +1,11 @@
 name: build-native-apk
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish this build to the update channel (only after it is verified)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -34,6 +39,7 @@ jobs:
           name: mymemory-native
           path: android-native/app/build/outputs/apk/release/*.apk
       - name: Publish the APK to the update channel
+        if: ${{ inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
