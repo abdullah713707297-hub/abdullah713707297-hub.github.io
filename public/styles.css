@@ -545,3 +545,11 @@ html[data-theme="dark"] .qb.on{background:linear-gradient(180deg,rgba(127,240,21
 .am-about-txt{font-size:12px;line-height:2;color:var(--muted);margin:0}
 .am-rights{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.9;font-weight:700;color:#b08a3e}
 html[data-theme="dark"] .am-rights{color:#e9c983}
+
+/* هيدر على نمط أذكاري: شريط فاتح نظيف، دائرة ذهبية على اليمين، اسم كبير، زرين دائريين على اليسار */
+.topbar.app-top::before{background:radial-gradient(160px 80px at 90% 45%, rgba(217,183,106,.14), transparent 72%)}
+html[data-theme="dark"] .topbar.app-top::before{background:radial-gradient(160px 80px at 90% 45%, rgba(217,183,106,.12), transparent 72%)}
+.app-top .icon-btn{width:44px;height:44px;border-radius:50%;background:transparent;border:1.5px solid rgba(217,183,106,.55);color:#0f5c46;font-size:18px}
+html[data-theme="dark"] .app-top .icon-btn{color:#7ff0d2;border-color:rgba(217,183,106,.5)}
+.head-center h1{font-size:26px;font-weight:800}
+.head-center p{font-size:12px}
