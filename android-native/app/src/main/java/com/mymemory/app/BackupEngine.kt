@@ -21,6 +21,8 @@ class BackupEngine(private val ctx: Context) {
 
     class Entry(val path: String, val size: Long)
 
+    companion object { const val APP_PREFIX = "@app/" }
+
     fun collect(): List<Entry> {
         val base = Environment.getExternalStorageDirectory()
         val out = ArrayList<Entry>()
@@ -28,16 +30,24 @@ class BackupEngine(private val ctx: Context) {
             val d = File(base, r)
             if (d.isDirectory) walk(d, out)
         }
+        // in-app attachments live in the app's own storage
+        val app = File(ctx.filesDir, "app")
+        app.listFiles()?.forEach { if (it.isFile) out.add(Entry(APP_PREFIX + it.name, it.length())) }
         return out
     }
 
+    private fun readEntry(path: String): InputStream =
+        if (path.startsWith(APP_PREFIX)) FileInputStream(File(ctx.filesDir, "app/" + path.removePrefix(APP_PREFIX)))
+        else FileInputStream(File(path))
+
     private fun walk(dir: File, out: MutableList<Entry>) {
-        val kids = dir.listFiles() ?: return
+        val kids = try { dir.listFiles() } catch (e: Exception) { null } ?: return
         for (f in kids) {
             if (f.name.startsWith(".")) continue
             if (f.isDirectory) { walk(f, out); continue }
-            if (f.length() <= 0) continue
-            out.add(Entry(f.absolutePath, f.length()))
+            val len = try { f.length() } catch (e: Exception) { continue }
+            if (len <= 0) continue
+            out.add(Entry(f.absolutePath, len))
         }
     }
 
@@ -81,7 +91,7 @@ class BackupEngine(private val ctx: Context) {
                 progress(done, total, f.path)
                 var sent = 0L
                 try {
-                    FileInputStream(File(f.path)).use { input ->
+                    readEntry(f.path).use { input ->
                         w.writeFile(input) { n -> sent += n; done += n; progress(done, total, f.path) }
                     }
                 } catch (e: Exception) {
@@ -189,7 +199,8 @@ class BackupEngine(private val ctx: Context) {
                 val e = files.getJSONObject(i)
                 val path = e.getString("path")
                 val size = e.getLong("size")
-                val target = File(path)
+                val isApp = path.startsWith(APP_PREFIX)
+                val target = if (isApp) File(ctx.filesDir, "app/" + path.removePrefix(APP_PREFIX)) else File(path)
                 var dest: File? = target
                 if (target.exists()) {
                     dest = when (policy) {
