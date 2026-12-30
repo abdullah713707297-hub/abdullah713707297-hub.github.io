@@ -23,39 +23,9 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            set +e
-            mkdir -p shots
             gradle -p android-native assembleDebug --no-daemon || exit 1
             adb install -r android-native/app/build/outputs/apk/debug/app-debug.apk || exit 1
-            adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
-            adb shell "mkdir -p /sdcard/DCIM/Camera /sdcard/Documents /sdcard/Download"
-            adb shell "echo photo1 > /sdcard/DCIM/Camera/IMG_0001.jpg"
-            adb shell "echo photo2 > /sdcard/DCIM/Camera/IMG_0002.jpg"
-            adb shell "head -c 300000 /dev/urandom > /sdcard/Download/big_video.mp4"
-            adb shell "echo doc > /sdcard/Documents/report.txt"
-            adb shell "cp /sdcard/Documents/report.txt /sdcard/Documents/report_copy.txt"
-            adb shell am start -n com.mymemory.app/.MainActivity
-            sleep 8
-            adb exec-out screencap -p > shots/01-home.png
-            tap() {
-              adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-              adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-              B=$(python3 tools/tap_text.py "$1")
-              echo "tap $1 -> $B"
-              if [ -n "$B" ]; then adb shell input tap $B; fi
-              sleep 3
-            }
-            tap "النسخ الاحتياطي"
-            adb exec-out screencap -p > shots/02-backup.png
-            tap "نسخ احتياطي"
-            adb exec-out screencap -p > shots/03-backup-sheet.png
-            tap "إلغاء"
-            tap "الإعدادات"
-            adb exec-out screencap -p > shots/04-settings.png
-            tap "الملفات الكبيرة"
-            sleep 6
-            adb exec-out screencap -p > shots/05-clean.png
-            ls -la shots
+            sh tools/tour.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
