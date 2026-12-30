@@ -27,11 +27,12 @@ function progress(pct, text) {
 function when(iso) {
   if (!iso) return '';
   const d = new Date(iso), diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return 'قبل لحظات';
-  if (diff < 3600) return 'قبل ' + Math.floor(diff / 60) + ' دقيقة';
-  if (diff < 86400) return 'قبل ' + Math.floor(diff / 3600) + ' ساعة';
-  if (diff < 604800) return 'قبل ' + Math.floor(diff / 86400) + ' يوم';
-  return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+  const en = (window.S && S.lang === 'en');
+  if (diff < 60) return en ? 'just now' : 'قبل لحظات';
+  if (diff < 3600) return en ? Math.floor(diff / 60) + ' min ago' : 'قبل ' + Math.floor(diff / 60) + ' دقيقة';
+  if (diff < 86400) return en ? Math.floor(diff / 3600) + ' h ago' : 'قبل ' + Math.floor(diff / 3600) + ' ساعة';
+  if (diff < 604800) return en ? Math.floor(diff / 86400) + ' d ago' : 'قبل ' + Math.floor(diff / 86400) + ' يوم';
+  return d.toLocaleDateString(en ? 'en-GB' : 'ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 const KIND_ICON = { note: '📝', link: '🔗', file: '📎', image: '🖼️', video: '🎬', audio: '🎙️', pdf: '📕', doc: '📄', code: '💻', secret: '🔐' };
 const KIND_NAME = { note: 'ملاحظة', link: 'رابط', file: 'ملف', image: 'صورة', video: 'فيديو', audio: 'صوت', pdf: 'PDF', doc: 'مستند', code: 'كود', secret: 'كلمة سر' };
@@ -1080,7 +1081,21 @@ const EN = {
   'البريد الإلكتروني': 'Email', 'كلمة المرور': 'Password', 'تأكيد كلمة المرور': 'Confirm password',
   'الاسم': 'Name', 'نسيت كلمة المرور': 'Forgot password', 'إنشاء حساب جديد': 'Create a new account',
   'التطبيق مقفل': 'App locked', 'اكتب رمز PIN للمتابعة': 'Enter your PIN to continue',
-  'استخدم البصمة': 'Use fingerprint', 'رمز غلط': 'Wrong code', 'أهلاً ': 'Welcome '
+  'استخدم البصمة': 'Use fingerprint', 'رمز غلط': 'Wrong code', 'أهلاً ': 'Welcome ',
+  'مفضلة': 'favorites', 'آخر مزامنة: ': 'Last sync: ', 'المكتبة': 'Library',
+  'ما فيه مفضلة بعد.': 'No favorites yet.', 'ما فيه مفضلة بعد. اضغط ☆ على أي عنصر.': 'No favorites yet. Tap ☆ on any item.',
+  'هذا المجلد فاضي.': 'This folder is empty.', 'السلة فاضية.': 'Trash is empty.',
+  'تفريغ السلة': 'Empty trash', 'العناصر هنا تبقى ٣٠ يوماً ثم تُحذف نهائياً.': 'Items stay here for 30 days, then are deleted for good.',
+  'ذاكرتي — كل ما يهمك... محفوظ دائماً': 'My Memory — everything that matters, always kept',
+  'نسخة احتياطية كاملة': 'Full backup', 'آخر نسخة سحابية': 'Last cloud backup',
+  'اسم المجلد؟': 'Folder name?', 'الاسم الجديد؟': 'New name?', 'حذف نهائي؟ ما يرجع أبداً.': 'Delete permanently? This cannot be undone.',
+  'ما فيه شيء محفوظ بعد.\n': 'Nothing saved yet.', 'معطّل': 'Off', 'دقيقة': '1 minute', '٥ دقائق': '5 minutes', '١٥ دقيقة': '15 minutes', 'ساعة': '1 hour',
+  'نقل إلى': 'Move to', 'بدون مجلد': 'No folder', 'إضافة': 'Add', 'نسخة احتياطية': 'Backup',
+  'تجهيز النسخة…': 'Preparing backup…', 'تنزيل الملفات… ': 'Downloading files… ', 'تجميع الملف…': 'Packing…',
+  'قراءة الملف…': 'Reading file…', 'المجلدات…': 'Folders…', 'العناصر… ': 'Items… ',
+  'الأجهزة والدخول': 'Devices & sign-ins', 'سجل النشاط': 'Activity log', 'ما فيه أجهزة مسجلة.': 'No devices recorded.',
+  'ما فيه نشاط بعد.': 'No activity yet.', 'النسخ السابقة': 'Previous versions', 'ما فيه نسخ سابقة. أول نسخة تنحفظ لما تستبدل الملف.': 'No earlier versions yet. One is kept each time you replace the file.',
+  'إظهار': 'Show', 'نسخ': 'Copy', 'انكوبت': 'Copied', 'تم': 'Done', 'انحفظ': 'Saved', 'انحفظ في السحابة': 'Saved to the cloud'
 };
 const _orig = new WeakMap();
 function translateNode(node, on) {
@@ -1103,11 +1118,22 @@ function translateNode(node, on) {
 }
 function applyLang(lang, root) {
   const on = lang === 'en';
+  if (on) watchLang(); else if (_observer) { _observer.disconnect(); _observer = null; }
   document.documentElement.dir = on ? 'ltr' : 'rtl';
   document.documentElement.lang = on ? 'en' : 'ar';
   translateNode(root || document.body, on);
   LS.set('mm_lang', lang);
   S.lang = lang;
+}
+let _langTimer = null, _observer = null;
+function watchLang() {
+  if (_observer) _observer.disconnect();
+  _observer = new MutationObserver(() => {
+    if (S.lang !== 'en') return;
+    clearTimeout(_langTimer);
+    _langTimer = setTimeout(() => translateNode(document.body, true), 80);
+  });
+  _observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 function toggleLang() {
   const next = (S.lang === 'en') ? 'ar' : 'en';
