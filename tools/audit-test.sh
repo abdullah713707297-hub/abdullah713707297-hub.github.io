@@ -81,32 +81,33 @@ add_note audittwo bodytwo 03
 shot 04-home-two.png
 
 # recent list, favourite the top row
-tap "الحديثة" r1 || tapxy 0.72 0.9
+tap "الحديثة" r1 || tapxy 0.75 0.17
 sleep 2; shot 05-recent.png
 # back button must close an open item, not the app
 tapxy 0.5 0.30; sleep 2; shot 05b-item-open.png
 adb shell input keyevent 4; sleep 2; shot 05c-back-closed.png
 tapxy 0.23 0.30; sleep 2; shot 06-fav-on.png
-tap "الرئيسية" h1 || tapxy 0.9 0.9; sleep 2; shot 07-home-fav-count.png
+tap "الرئيسية" h1 || tapxy 0.92 0.17; sleep 2; shot 07-home-fav-count.png
 tap "المفضلة" f1 || tapxy 0.15 0.55; sleep 2; shot 08-favorites.png
 
 # delete one item from the recent list
-tap "الحديثة" r2 || tapxy 0.72 0.9; sleep 2
+tap "الحديثة" r2 || tapxy 0.75 0.17; sleep 2
 tapxy 0.13 0.30; sleep 2; shot 09-item-menu.png
 tap "حذف" d1 || tapxy 0.5 0.62; sleep 2; shot 10-delete-confirm.png
 tap "نعم" d2 || tap "حذف" d2 || tapxy 0.62 0.55; sleep 2; shot 11-after-delete.png
-tap "الرئيسية" h2 || tapxy 0.9 0.9; sleep 2; shot 12-home-after-delete.png
+tap "الرئيسية" h2 || tapxy 0.92 0.17; sleep 2; shot 12-home-after-delete.png
 tap "المحذوفات" t1 || tapxy 0.85 0.5; sleep 2; shot 13-trash.png
 tap "استعادة" u1 || tapxy 0.62 0.25; sleep 2; shot 14-restored.png
-tap "الرئيسية" h3 || tapxy 0.9 0.9; sleep 2; shot 15-home-count.png
+tap "الرئيسية" h3 || tapxy 0.92 0.17; sleep 2; shot 15-home-count.png
 
 # search
-tap "الحديثة" r3 || tapxy 0.72 0.9; sleep 2
-tapid search q1 || tapxy 0.5 0.16
+tap "الحديثة" r3 || tapxy 0.75 0.17; sleep 2
+tapxy 0.25 0.17; sleep 2
+tapid search q1 || tapxy 0.5 0.25
 sleep 1; adb shell input text "audit"; sleep 2; shot 16-search.png
 
 # menu, backup, settings, dark mode
-tap "الرئيسية" h4 || tapxy 0.9 0.9; sleep 2
+tap "الرئيسية" h4 || tapxy 0.92 0.17; sleep 2
 tapid btn-menu m1 || tapxy 0.2 0.08
 sleep 2; shot 17-menu.png
 tap "النسخ الاحتياطي" b1 || tapxy 0.5 0.34; sleep 3; shot 18-backup.png
@@ -121,7 +122,7 @@ tapid btn-theme th1 || tapxy 0.16 0.42; sleep 3; shot 20-dark.png
 tapid btn-theme th2 || tapxy 0.16 0.42; sleep 3; shot 21-light.png
 
 # new menu design: header card, boxed rows, changelog, about-me
-tap "الرئيسية" h5 || tapxy 0.9 0.9; sleep 2
+tap "الرئيسية" h5 || tapxy 0.92 0.17; sleep 2
 tapid btn-menu m3 || tapxy 0.2 0.08; sleep 3; shot 22-menu-new.png
 tapid menu-theme m4 || tapxy 0.5 0.13; sleep 3; shot 23-menu-dark.png
 tapid menu-theme m5 || tapxy 0.5 0.13; sleep 3
@@ -131,7 +132,7 @@ tapid menu-close m7 || tapxy 0.3 0.13; sleep 2; shot 26-menu-closed.png
 # restore the item that was in the trash (verify restore really works)
 tap "المحذوفات" t2 || tapxy 0.85 0.5; sleep 2; shot 27-trash-before-restore.png
 tapxy 0.19 0.37; sleep 3; shot 28-after-restore.png
-tap "الرئيسية" h6 || tapxy 0.9 0.9; sleep 2; shot 29-home-after-restore.png
+tap "الرئيسية" h6 || tapxy 0.92 0.17; sleep 2; shot 29-home-after-restore.png
 
 # (auto-backup test now runs right after the first home screen)
 
@@ -139,7 +140,7 @@ tap "الرئيسية" h6 || tapxy 0.9 0.9; sleep 2; shot 29-home-after-restore.
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
 
 # حساب من داخل التطبيق: الرئيسية -> القائمة -> تمرير -> الإعدادات -> «الحساب»
-tap "الرئيسية" acH || tapxy 0.9 0.9; sleep 2
+tap "الرئيسية" acH || tapxy 0.92 0.17; sleep 2
 tapid btn-menu acM || tapxy 0.2 0.08; sleep 2
 adb shell input swipe 160 500 160 300 250; sleep 2; shot 50-menu-scrolled.png
 tap "الإعدادات" ac0 || tapxy 0.5 0.77; sleep 3
@@ -165,7 +166,7 @@ adb logcat -d 2>/dev/null | grep "RESTORE_TEST" | tail -3 >> "$OUT/restore-test.
 cat "$OUT/restore-test.txt"
 
 # تسجيل الخروج من شاشة القفل: يرجّع للترحيب ولا يحذف بيانات
-tap "الرئيسية" loH || tapxy 0.9 0.9; sleep 2
+tap "الرئيسية" loH || tapxy 0.92 0.17; sleep 2
 tapid btn-menu loM || tapxy 0.2 0.08; sleep 2
 adb shell input swipe 160 500 160 300 250; sleep 2
 tap "الإعدادات" lo0 || tapxy 0.5 0.77; sleep 3
@@ -189,8 +190,8 @@ sleep 12
 adb logcat -d 2>/dev/null | grep "OCR_TEST" | tail -2 > "$OUT/ocr-test.txt"
 cat "$OUT/ocr-test.txt"
 
-# «تخطي الآن» on a clean install
+# الحساب إلزامي: ما فيه «تخطي» — نتأكد إن شاشة الترحيب ما فيها زر تخطي
 adb shell pm clear com.mymemory.app >/dev/null 2>&1
 adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
 sleep 8; shot 40-welcome-again.png
-tap "تخطي الآن" sk1 || tapxy 0.5 0.81; sleep 4; shot 41-after-skip.png
+shot 41-welcome-no-skip.png
