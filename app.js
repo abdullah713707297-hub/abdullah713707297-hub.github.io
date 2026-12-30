@@ -1094,7 +1094,7 @@ const EN = {
   'هذا المجلد فاضي.': 'This folder is empty.', 'السلة فاضية.': 'Trash is empty.',
   'تفريغ السلة': 'Empty trash', 'العناصر هنا تبقى ٣٠ يوماً ثم تُحذف نهائياً.': 'Items stay here for 30 days, then are deleted for good.',
   'ذاكرتي — كل ما يهمك... محفوظ دائماً': 'My Memory — everything that matters, always kept',
-  'نسخة احتياطية كاملة': 'Full backup', 'آخر نسخة سحابية': 'Last cloud backup',
+  'نسخة احتياطية كاملة': 'Full backup', 'آخر نسخة سحابية': 'Last cloud backup', 'آخر نسخة نزّلتها': 'Last export you downloaded',
   'اسم المجلد؟': 'Folder name?', 'الاسم الجديد؟': 'New name?', 'حذف نهائي؟ ما يرجع أبداً.': 'Delete permanently? This cannot be undone.',
   'ما فيه شيء محفوظ بعد.\n': 'Nothing saved yet.', 'معطّل': 'Off', 'دقيقة': '1 minute', '٥ دقائق': '5 minutes', '١٥ دقيقة': '15 minutes', 'ساعة': '1 hour',
   'نقل إلى': 'Move to', 'بدون مجلد': 'No folder', 'إضافة': 'Add', 'نسخة احتياطية': 'Backup',
