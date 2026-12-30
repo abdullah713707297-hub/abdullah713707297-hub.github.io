@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -55,10 +55,6 @@
       <p class="hint" id="auth-hint"></p>
       <button class="btn btn-gold wide" type="submit" id="auth-submit">دخول</button>
     </form>
-    <div class="or-sep"><span>أو</span></div>
-    <button class="btn btn-ghost wide google-btn" id="btn-google" type="button">
-      <span class="gicon">G</span> الدخول بحساب Google
-    </button>
     <div class="auth-alt">
       <button class="link-btn" id="auth-switch">إنشاء حساب جديد</button>
       <button class="link-btn" id="auth-forgot">نسيت كلمة المرور</button>
@@ -187,7 +183,6 @@
         <div class="set-row"><span>آخر نسخة نزّلتها</span><span class="small muted" id="last-backup">—</span></div>
       </div>
       <div class="card glass">
-        <div class="set-row"><span>ربط حساب Google</span><button class="chip" id="btn-link-google">ربط</button></div>
         <div class="set-row"><span>الأجهزة والدخول</span><button class="chip" id="btn-devices">عرض</button></div>
         <div class="set-row"><span>سجل النشاط</span><button class="chip" id="btn-activity">عرض</button></div>
         <div class="set-row"><span>النسخة</span><span class="small muted" id="app-version">—</span></div>
@@ -290,7 +285,7 @@
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=15"></script>
-<script src="app.js?v=16"></script>
+<script src="config.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
