@@ -1,5 +1,6 @@
 package com.mymemory.app
 
+import android.os.Environment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -8,6 +9,7 @@ import androidx.test.uiautomator.Until
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /** Drives the real screens: open the app, tap النسخ الاحتياطي, tap the backup
  *  button, confirm the system save dialog, and look for the file it produced. */
