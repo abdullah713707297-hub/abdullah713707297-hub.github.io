@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -144,12 +144,12 @@
         <p class="hint" id="bk-last">ما سويت نسخة بعد</p>
       </div>
       <div class="card glass">
+        <div class="set-row"><span>الملفات الكبيرة والمكررة</span><button class="chip" id="btn-clean-b" aria-label="تنظيف المساحة">فتح</button></div>
+      </div>
+      <div class="card glass">
         <div class="row between small muted"><span>آخر نسخة</span><span id="bk-when">—</span></div>
         <div class="row between small muted"><span>حجمها</span><span id="bk-size">—</span></div>
         <div class="row between small muted"><span>مشفّرة</span><span id="bk-enc">—</span></div>
-      </div>
-      <div class="card glass">
-        <div class="set-row"><span>الملفات الكبيرة والمكررة</span><button class="chip" id="btn-clean-b" aria-label="تنظيف المساحة">فتح</button></div>
       </div>
       <p class="hint center">بياناتك على جوالك بس. خذ نسخة كل فترة واحفظها برا الجوال.</p>
     </section>
@@ -206,7 +206,7 @@
           </select>
         </div>
         <div class="set-row"><span>رمز PIN</span><button class="chip" id="btn-pin">إعداد</button></div>
-        <div class="set-row"><span>فتح بالبصمة</span><button class="chip" id="btn-bio">إعداد</button></div>
+        <div class="set-row"><span>فتح بالبصمة</span><button class="chip" id="btn-bio" aria-label="فتح بالبصمة">إعداد</button></div>
         <div class="set-row"><span>كلمة مرور الخزنة السرية</span><button class="chip" id="btn-vault-key">إعداد</button></div>
       </div>
       <div class="card glass">
@@ -374,7 +374,7 @@
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=19"></script>
-<script src="app.js?v=24"></script>
+<script src="config.js?v=20"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
