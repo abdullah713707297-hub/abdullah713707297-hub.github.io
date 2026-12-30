@@ -36,6 +36,10 @@ class MainActivity : AppCompatActivity() {
                 val n = engine.writeBackup(out, req.optString("password").ifEmpty { null },
                     req.optString("question").ifEmpty { null }, req.optString("answer").ifEmpty { null },
                     req.optString("app_data", "{}")) { done, total, path -> js("MM.onProgress($done,$total,${JSONObject.quote(path)})") }
+                val stamp = JSONObject().put("uri", uri.toString()).put("files", n)
+                    .put("at", System.currentTimeMillis()).put("size", try { contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L } catch (e: Exception) { -1L })
+                File(filesDir, "last_backup.json").writeText(stamp.toString())
+                android.util.Log.i("MyMemory", "backup done: $stamp")
                 js("MM.onBackupDone($n,${JSONObject.quote(uri.toString())})")
             } catch (e: Exception) {
                 js("MM.onError(${JSONObject.quote(e.message ?: "فشل النسخ")})")
