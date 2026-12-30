@@ -1094,6 +1094,11 @@ const EN = {
   'الاسم': 'Name', 'نسيت كلمة المرور': 'Forgot password', 'إنشاء حساب جديد': 'Create a new account',
   'التطبيق مقفل': 'App locked', 'اكتب رمز PIN للمتابعة': 'Enter your PIN to continue',
   'استخدم البصمة': 'Use fingerprint', 'رمز غلط': 'Wrong code', 'أهلاً ': 'Welcome ',
+  'بياناتك محفوظة في السحابة، ترجع لك حتى بعد حذف التطبيق.': 'Your data lives in the cloud and comes back even after you delete the app.',
+  '٨ أحرف على الأقل. مافيه تأكيد بريد — الحساب يشتغل فوراً.': 'At least 8 characters. No email confirmation — the account works right away.',
+  'إنشاء الحساب': 'Create account', 'إنشاء حساب': 'Create account', 'عندي حساب — دخول': 'I have an account',
+  'نسيت كلمة المرور': 'Forgot password', 'تأكيد كلمة المرور': 'Confirm password', 'الاسم': 'Name',
+  'البريد الإلكتروني': 'Email', 'كلمة المرور': 'Password', 'دخول': 'Sign in', 'رجوع': 'Back',
   'مفضلة': 'favorites', 'آخر مزامنة: ': 'Last sync: ', 'المكتبة': 'Library',
   'ما فيه مفضلة بعد.': 'No favorites yet.', 'ما فيه مفضلة بعد. اضغط ☆ على أي عنصر.': 'No favorites yet. Tap ☆ on any item.',
   'هذا المجلد فاضي.': 'This folder is empty.', 'السلة فاضية.': 'Trash is empty.',
@@ -1110,12 +1115,15 @@ const EN = {
   'إظهار': 'Show', 'نسخ': 'Copy', 'انكوبت': 'Copied', 'تم': 'Done', 'انحفظ': 'Saved', 'انحفظ في السحابة': 'Saved to the cloud'
 };
 const _orig = new WeakMap();
+const normKey = (t) => t.replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
+const EN_NORM = {};
 function translateNode(node, on) {
   if (node.nodeType === 3) {
-    const raw = node.nodeValue, key = raw.trim();
+    const raw = node.nodeValue, key = normKey(raw);
     if (!key) return;
     if (on) {
-      if (EN[key]) { if (!_orig.has(node)) _orig.set(node, raw); node.nodeValue = raw.replace(key, EN[key]); }
+      const val = EN[key] || EN_NORM[key];
+      if (val) { if (!_orig.has(node)) _orig.set(node, raw); node.nodeValue = val; }
     } else if (_orig.has(node)) { node.nodeValue = _orig.get(node); }
     return;
   }
