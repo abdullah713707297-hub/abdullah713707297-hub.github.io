@@ -138,6 +138,15 @@ tap "الرئيسية" h6 || tapxy 0.9 0.9; sleep 2; shot 29-home-after-restore.
 
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
 
+# حساب من داخل التطبيق: الإعدادات -> «الحساب» -> شاشة الترحيب -> تعديل الاسم -> الرئيسية
+tap "الإعدادات" ac0 || tapxy 0.5 0.6; sleep 3; shot 50-settings-account.png
+tapid btn-account ac1 || tapxy 0.86 0.12; sleep 3; shot 51-account-screen.png
+tapid wc-create ac2 || tapxy 0.5 0.58; sleep 2
+tapid wc-first ac3 || tapxy 0.5 0.48; adb shell input text "Abdullah2"; sleep 1
+adb shell input keyevent 4; sleep 1
+tapid wc-create-go ac4 || tapxy 0.46 0.878; sleep 3; shot 52-home-new-name.png
+tap "المحذوفات" ac5 || tapxy 0.85 0.5; sleep 2; shot 53-trash-after-account.png
+
 # «تخطي الآن» on a clean install
 adb shell pm clear com.mymemory.app >/dev/null 2>&1
 adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
