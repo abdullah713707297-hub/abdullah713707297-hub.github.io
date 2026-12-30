@@ -1,0 +1,219 @@
+package com.mymemory.app
+
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import android.util.Base64
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
+
+/** Streams the phone's own photos, videos, recordings and documents into the
+ *  backup file, and puts them back at their original paths on restore. */
+class BackupEngine(private val ctx: Context) {
+
+    private val roots = listOf("DCIM", "Pictures", "Movies", "Music", "Download", "Documents",
+        "Recordings", "Podcasts", "Alarms", "Ringtones", "Notifications")
+
+    class Entry(val path: String, val size: Long)
+
+    fun collect(): List<Entry> {
+        val base = Environment.getExternalStorageDirectory()
+        val out = ArrayList<Entry>()
+        for (r in roots) {
+            val d = File(base, r)
+            if (d.isDirectory) walk(d, out)
+        }
+        return out
+    }
+
+    private fun walk(dir: File, out: MutableList<Entry>) {
+        val kids = dir.listFiles() ?: return
+        for (f in kids) {
+            if (f.name.startsWith(".")) continue
+            if (f.isDirectory) { walk(f, out); continue }
+            if (f.length() <= 0) continue
+            out.add(Entry(f.absolutePath, f.length()))
+        }
+    }
+
+    private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
+
+    private fun wrapEntry(type: String, kek: ByteArray, key: ByteArray): JSONObject {
+        val (iv, ct) = Crypto.wrap(key, kek)
+        return JSONObject().put("type", type).put("iv", b64(iv)).put("ct", b64(ct)).put("iters", 210000)
+    }
+
+    /** Writes the whole backup. Returns the number of phone files included. */
+    fun writeBackup(target: OutputStream, password: String?, question: String?, answer: String?,
+                    appData: String, progress: (Long, Long, String) -> Unit): Int {
+        val files = collect()
+        val total = files.sumOf { it.size }
+        val key = Crypto.random(32)
+        val header = JSONObject().apply {
+            put("app", "mymemory"); put("format", 3)
+            put("created_at", System.currentTimeMillis())
+            put("app_data", JSONObject(appData))
+            put("total_bytes", total)
+            val man = JSONArray()
+            files.forEach { man.put(JSONObject().put("path", it.path).put("size", it.size)) }
+            put("files", man)
+            val wraps = JSONArray()
+            if (!password.isNullOrEmpty()) {
+                val salt = Crypto.random(16)
+                val w = wrapEntry("password", Crypto.pbkdf2(password, salt), key)
+                w.put("salt", b64(salt)); wraps.put(w)
+            }
+            if (!question.isNullOrEmpty() && !answer.isNullOrEmpty()) {
+                val salt = Crypto.random(16)
+                val w = wrapEntry("answer", Crypto.pbkdf2(Crypto.normalizeAnswer(answer), salt), key)
+                w.put("salt", b64(salt)); w.put("question", question); wraps.put(w)
+            }
+            put("wraps", wraps)
+        }
+        ArchiveWriter(target, header.toString(), key).use { w ->
+            var done = 0L
+            for (f in files) {
+                progress(done, total, f.path)
+                var sent = 0L
+                try {
+                    FileInputStream(File(f.path)).use { input ->
+                        w.writeFile(input) { n -> sent += n; done += n; progress(done, total, f.path) }
+                    }
+                } catch (e: Exception) {
+                    // unreadable file: keep the stream aligned with the manifest
+                }
+                if (sent < f.size) {
+                    val pad = ByteArray(Archive.CHUNK)
+                    var left = f.size - sent
+                    val dummy = java.io.ByteArrayInputStream(ByteArray(0))
+                    while (left > 0) {
+                        val n = minOf(left, Archive.CHUNK.toLong()).toInt()
+                        w.writeFile(java.io.ByteArrayInputStream(pad, 0, n)) { }
+                        left -= n; done += n
+                    }
+                    progress(done, total, f.path)
+                }
+            }
+            progress(total, total, "")
+        }
+        return files.size
+    }
+
+    fun keyFrom(header: JSONObject, password: String?, answer: String?): ByteArray? {
+        val wraps = header.optJSONArray("wraps") ?: return null
+        for (i in 0 until wraps.length()) {
+            val w = wraps.getJSONObject(i)
+            val type = w.optString("type")
+            val secret = when (type) {
+                "password" -> password
+                "answer" -> answer?.let { Crypto.normalizeAnswer(it) }
+                else -> null
+            } ?: continue
+            if (secret.isEmpty()) continue
+            val salt = Base64.decode(w.getString("salt"), Base64.NO_WRAP)
+            val iv = Base64.decode(w.getString("iv"), Base64.NO_WRAP)
+            val ct = Base64.decode(w.getString("ct"), Base64.NO_WRAP)
+            val kek = Crypto.pbkdf2(secret, salt, w.optInt("iters", 210000))
+            Crypto.unwrap(iv, ct, kek)?.let { return it }
+        }
+        return null
+    }
+
+    fun question(header: JSONObject): String? {
+        val wraps = header.optJSONArray("wraps") ?: return null
+        for (i in 0 until wraps.length()) {
+            val w = wraps.getJSONObject(i)
+            if (w.optString("type") == "answer") return w.optString("question")
+        }
+        return null
+    }
+
+    private fun uniqueName(f: File): File {
+        val dot = f.name.lastIndexOf('.')
+        val stem = if (dot > 0) f.name.substring(0, dot) else f.name
+        val ext = if (dot > 0) f.name.substring(dot) else ""
+        var i = 1
+        while (true) {
+            val cand = File(f.parentFile, "$stem ($i)$ext")
+            if (!cand.exists()) return cand
+            i++
+        }
+    }
+
+    private fun copyExactly(src: InputStream, out: OutputStream, size: Long, onBytes: (Long) -> Unit) {
+        val buf = ByteArray(Archive.CHUNK)
+        var left = size
+        while (left > 0) {
+            val n = src.read(buf, 0, minOf(left, Archive.CHUNK.toLong()).toInt())
+            if (n < 0) break
+            out.write(buf, 0, n); left -= n; onBytes(n.toLong())
+        }
+    }
+
+    private fun skipExactly(src: InputStream, size: Long) {
+        val buf = ByteArray(Archive.CHUNK)
+        var left = size
+        while (left > 0) {
+            val n = src.read(buf, 0, minOf(left, Archive.CHUNK.toLong()).toInt())
+            if (n < 0) break
+            left -= n
+        }
+    }
+
+    /** Restores into original paths. policy: "skip" | "overwrite" | "keepboth". */
+    fun restore(uri: Uri, password: String?, answer: String?, policy: String,
+                progress: (Long, Long, String) -> Unit): JSONObject {
+        val tmp = File(ctx.cacheDir, "restore.mmbak")
+        ctx.contentResolver.openInputStream(uri).use { input ->
+            if (input == null) throw IllegalStateException("ما قدرنا نقرأ الملف")
+            FileOutputStream(tmp).use { o -> input.copyTo(o, Archive.CHUNK) }
+        }
+        val reader = ArchiveReader(tmp)
+        val header = reader.readHeader()
+        val key = keyFrom(header, password, answer) ?: throw IllegalStateException("كلمة السر أو الجواب غلط")
+        if (!reader.verify(key)) throw IllegalStateException("الملف تالف — ما نلمس شي")
+        val files = header.getJSONArray("files")
+        val total = header.optLong("total_bytes", 0L)
+        var written = 0
+        var skipped = 0
+        var failed = 0
+        var done = 0L
+        val appData = header.optJSONObject("app_data")
+        reader.openBody(key).use { body ->
+            for (i in 0 until files.length()) {
+                val e = files.getJSONObject(i)
+                val path = e.getString("path")
+                val size = e.getLong("size")
+                val target = File(path)
+                var dest: File? = target
+                if (target.exists()) {
+                    dest = when (policy) {
+                        "overwrite" -> target
+                        "keepboth" -> uniqueName(target)
+                        else -> null
+                    }
+                }
+                try {
+                    if (dest != null) {
+                        dest.parentFile?.mkdirs()
+                        FileOutputStream(dest).use { out -> copyExactly(body, out, size) { n -> done += n; progress(done, total, path) } }
+                        written++
+                    } else {
+                        skipExactly(body, size); done += size; skipped++
+                    }
+                } catch (e2: Exception) {
+                    failed++; skipExactly(body, size); done += size
+                }
+            }
+        }
+        tmp.delete()
+        return JSONObject().put("written", written).put("skipped", skipped)
+            .put("failed", failed).put("app_data", appData ?: JSONObject())
+            .put("files", files.length())
+    }
+}
