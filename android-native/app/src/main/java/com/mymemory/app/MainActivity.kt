@@ -59,7 +59,8 @@ class MainActivity : AppCompatActivity() {
                 if (out == null) throw IllegalStateException("ما قدرنا نكتب الملف")
                 val n = engine.writeBackup(out, req.optString("password").ifEmpty { null },
                     req.optString("question").ifEmpty { null }, req.optString("answer").ifEmpty { null },
-                    req.optString("app_data", "{}"), req.optString("roots", "")) { done, total, path -> js("MM.onProgress($done,$total,${JSONObject.quote(path)})") }
+                    req.optString("app_data", "{}"), req.optString("roots", ""),
+                    req.optString("account_email", "")) { done, total, path -> js("MM.onProgress($done,$total,${JSONObject.quote(path)})") }
                 var dispName = ""
                 try {
                     contentResolver.query(uri, null, null, null, null)?.use { c ->
@@ -342,7 +343,8 @@ class MainActivity : AppCompatActivity() {
             io.execute {
                 try {
                     val r = engine.restore(Uri.parse(uri), req.optString("password").ifEmpty { null },
-                        req.optString("answer").ifEmpty { null }, req.optString("policy", "skip")) { done, total, path ->
+                        req.optString("answer").ifEmpty { null }, req.optString("policy", "skip"),
+                        req.optString("account_email", "")) { done, total, path ->
                         js("MM.onProgress($done,$total,${JSONObject.quote(path)})")
                     }
                     File(filesDir, "last_restore.json").writeText(r.toString())
