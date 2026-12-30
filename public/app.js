@@ -1788,7 +1788,7 @@ function wire() {
     const policy = $('#rs-policy').value;
     closeSheets();
     progress(3, 'نستعيد…');
-    try { window.MMNative.startRestore(JSON.stringify({ password: pass || '', answer: ans || '', policy, account_email: (typeof cur !== 'undefined' && cur && cur.email) ? cur.email : '' }), pendingRestoreUri); }
+    try { window.MMNative.startRestore(JSON.stringify({ password: pass || '', answer: ans || '', policy, account_email: ((currentAccount() || {}).email || '') }), pendingRestoreUri); }
     catch (e) { progress(null); toast('ما بدت الاستعادة: ' + e.message); }
   };
   $('#btn-export').onclick = openBackup;
@@ -1873,7 +1873,7 @@ async function startBackup(password, question, answer) {
     progress(2, 'نجهز النسخة…');
     window.MMNative.startBackup(JSON.stringify({
       password: password || '', question: question || '', answer: answer || '', app_data: appData,
-      account_email: (typeof cur !== 'undefined' && cur && cur.email) ? cur.email : '',
+      account_email: ((currentAccount() || {}).email || ''),
       roots: chosenRoots()
     }));
   } catch (e) { progress(null); toast('ما بدت النسخة: ' + e.message, 6000); }
