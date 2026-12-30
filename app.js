@@ -1023,9 +1023,7 @@ function wire() {
     const go = e.target.closest('[data-go]');
     if (go) {
       const dest = go.dataset.go;
-      if (dest === 'signup') setAuthMode('signup');
-      else if (dest === 'signin') setAuthMode('signin');
-      else if (dest === 'welcome') show('welcome');
+      if (dest === 'welcome') show('welcome');
       else if (dest === 'settings') show('settings');
       else if (dest === 'library') show('library');
       else if (dest === 'trash') show('trash');
@@ -1038,14 +1036,6 @@ function wire() {
   });
   $('#btn-add').onclick = () => openSheet('sheet-add');
   $('#sheet-backdrop').onclick = closeSheets;
-  if ($('#auth-form')) $('#auth-form').addEventListener('submit', doAuth);
-  if ($('#auth-switch')) $('#auth-switch').onclick = () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
-  if ($('#auth-forgot')) $('#auth-forgot').onclick = async () => {
-    const email = $('#in-email').value.trim();
-    if (!email) return toast('اكتب بريدك أولاً');
-    try { await api('/auth/v1/recover', { method: 'POST', auth: false, body: { email } }); toast('أرسلنا رابط الاستعادة على بريدك', 4000); }
-    catch (e) { toast('ما قدرنا نرسل: ' + e.message, 4000); }
-  };
 
   $('#edit-form').addEventListener('submit', saveItem);
   $('#btn-edit-cancel').onclick = closeSheets;
