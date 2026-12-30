@@ -155,6 +155,8 @@ tapid wc-create-go ac4 || tapxy 0.40 0.89; sleep 3; shot 52-home-new-name.png
 tap "المحذوفات" ac5 || tapxy 0.85 0.5; sleep 2; shot 53-trash-after-account.png
 
 # استعادة من ملف النسخة التلقائية: نمرر المسار للمحرك ونقرأ النتيجة من السجل
+adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver >/dev/null 2>&1
+sleep 9
 BK=$(adb shell 'find /sdcard/Download -name "*.mmbackup" | sort | tail -1' | tr -d '\r')
 echo "BACKUP FILE: $BK" > "$OUT/restore-test.txt"
 adb shell am broadcast -a com.mymemory.app.RESTORETEST -n com.mymemory.app/.RestoreTestReceiver --es path "$BK" >/dev/null 2>&1
@@ -176,8 +178,9 @@ adb shell input keyevent 4; sleep 1
 tapid btn-pin-save lo3 || tapxy 0.5 0.78; sleep 2; shot 62-pin-set.png
 adb shell am force-stop com.mymemory.app; sleep 1
 adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8; shot 63-lock.png
-tap "تسجيل الخروج" lo4 || tapxy 0.5 0.92; sleep 3; shot 64-after-logout.png
-tap "تخطي الآن" lo5 || tapxy 0.5 0.81; sleep 3; shot 65-home-after-logout.png
+tap "تسجيل الخروج" lo4 || tapxy 0.5 0.70; sleep 3; shot 64-after-logout.png
+tap "إغلاق" lo5 || tapxy 0.47 0.10; sleep 3; shot 65-home-after-logout.png
+tap "المحذوفات" lo6 || tapxy 0.85 0.5; sleep 2; shot 66-trash-after-logout.png
 
 # «تخطي الآن» on a clean install
 adb shell pm clear com.mymemory.app >/dev/null 2>&1
