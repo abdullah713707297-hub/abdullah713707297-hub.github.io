@@ -1,0 +1,33 @@
+plugins { id("com.android.application"); kotlin("android") }
+android {
+    namespace = "com.mymemory.app"
+    compileSdk = 34
+    defaultConfig {
+        applicationId = "com.mymemory.app"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 30
+        versionName = "3.0.0-native"
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("KS_PATH") ?: "android.keystore")
+            storePassword = System.getenv("KS_PASS") ?: ""
+            keyAlias = System.getenv("KS_ALIAS") ?: "mymemory"
+            keyPassword = System.getenv("KS_PASS") ?: ""
+        }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
+}
+dependencies {
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.webkit:webkit:1.11.0")
+    implementation("androidx.activity:activity-ktx:1.9.2")
+}
