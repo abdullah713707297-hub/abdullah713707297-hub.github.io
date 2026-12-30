@@ -448,6 +448,7 @@ async function captureDone(kind, key, name, size) {
     const mime = kind === 'voice' ? 'audio/mp4' : 'image/jpeg';
     const file = new File([blob], name || key, { type: mime });
     await quickAdd({ kind: kind === 'voice' ? 'audio' : 'image', title: name || KIND_NAME[kind], file });
+    closeSheets();
   } catch (e) { toast('ما انحفظ: ' + e.message, 4000); }
   setCaptureBusy(false);
 }
