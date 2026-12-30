@@ -1,3 +1,43 @@
+# ذاكرتي — HANDOFF (latest state: 2026-12-30 22:35)
+
+## LIVE NOW
+- Update channel: https://abdullah713707297-hub.github.io/version.json → **3.6.3 / apk_version_code 42** (published, verified). Release asset mymemory.apk = 2,783,123 bytes, versionName 3.6.3-native.
+- Repo `abdullah713707297-hub/abdullah713707297-hub.github.io`; deploy with `/tmp/upd.py path=path ...` (first upload of a NEW path prints 404 then succeeds); token `/workspace/mymemory/.gh_token`. Upload every web file to BOTH root and `public/`, and to `android-native/app/src/main/assets/www/` (the APK bundles that copy).
+- version.json must be bumped only after the APK is verified; `apk_version_code` must equal the APK's versionCode.
+
+## IN FLIGHT — 3.6.4 (built, NOT published, NOT yet verified)
+- versionCode 43 / versionName 3.6.4-native.
+- Weekly automatic backup: `android-native/app/src/main/java/com/mymemory/app/AutoBackup.kt` (alarm every 7 days, writes Download/ذاكرتي-نسخ/نسخة-YYYY-MM-DD_HHmm.mmbackup, no password, keeps newest 2 via prune(), notifies on success/failure). Receiver `AutoBackupReceiver` registered in AndroidManifest. Scheduled from MainActivity.onCreate.
+- JS hands the native side a data snapshot: `pushSnapshot()` inside `saveCache()` → `MMNative.putAppFile('snapshot.json', base64)` (debounced 1.2s). The weekly job reads filesDir/snapshot.json; if missing it notifies "افتح ذاكرتي مرة".
+- Backup screen has a «نسخة تلقائية كل أسبوع» row (#btn-auto-bk, تشغيل/إيقاف) + #auto-bk-info line (last run + count). Bridge: autoBackupEnabled / setAutoBackup / autoBackupInfo / runAutoBackupNow.
+- Bottom tab bar restyled: floating rounded card, mint pill for the active tab, raised gold + FAB, `.app` bottom padding 104px + inset.
+- CHANGELOG['3.6.4'] is already written; the menu's سجل التغييرات shows the current version's list.
+
+## NEXT STEPS (in order)
+1. Look at the audit run screenshots (menu, backup screen, backup sheet 18c/18d, tab bar in-app). Fix anything ugly before publishing 3.6.4.
+2. Verify auto-backup for real on the emulator: open app (creates snapshot) → `adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver` → check `adb shell ls /sdcard/Download/ذاكرتي-نسخ` and the notification. Then run it 3 times and confirm only 2 files remain (prune works).
+3. Publish 3.6.4 (native.yml -f publish=true), verify asset size + versionName, bump version.json to 3.6.4 / 43.
+4. Arabic OCR (search text inside images): tesseract4android (Apache-2.0) + ara.traineddata bundled, on-device only; extract text when an image is added, index it, search finds it. Report measured accuracy, not promises.
+
+## STILL UNVERIFIED (do not claim)
+- Restore from المحذوفات: the automated tap hits the trash-can (permanent delete) instead of the ↺ restore arrow at ~x=95/320, y=237/640 on the trash screen. Use exact coordinates, never the word «حذف».
+- Camera capture, sharing the backup file to Drive/another phone, biometric unlock, the system file picker, anything on his real phone.
+
+## HIS DESIGN DIRECTION (from tonight, 10:12–10:33 PM)
+- Menu = أذكاري's layout: dark emerald header card (badge + title + tagline + theme/close circles), then each item its own rounded card with icon tile, bold title, one-line subtitle, chevron. Title must never slide under the theme button.
+- «سجل التغييرات» box above the update button.
+- Designed artwork behind the top «ذ» circle (medallion: gold ring + glow + sunburst; topbar gets a faint lattice band).
+- Tapping «ذاكرتي» in the header opens «من أنا» — content copied verbatim from the athkar-app repo (`app/src/com/abughaith/athkar/proto/L10n.java` + MainActivity): عبدالله مصلح / من صنعاء، اليمن · صانع محتوى تقني / مهتم بأدوات الذكاء الاصطناعي والتطوير والتكنولوجيا / للتواصل 0535264774 / قصتي / رسالتي / التعليم واللغة / «تطوير وبرمجة — عبدالله مصلح».
+- Backup dialog: even 2×4 tile grid (7 roots + an always-on «ملفات ذاكرتي» tile), grouped sections with «اختياري» pills, pinned footer buttons.
+- Bottom tab bar: floating rounded card, elegant, same language as the boxes.
+
+## USEFUL FACTS
+- Version display now comes from the device (`MMNative.appVersionName()`, "-native" stripped) — never hardcode MM_VERSION again (config.js only holds a fallback).
+- WebView exposes no accessibility nodes on this emulator → taps must be coordinate/fraction based and verified by comparing screenshots. Prefer a headless-Chrome render of the real CSS/markup (`google-chrome --headless --screenshot`) for fast visual checks of layout work; still confirm once in-app.
+- Fast visual check recipe: extract the section markup from index.html + link styles.css via file:// + screenshot at 360x760.
+
+---
+
 # ذاكرتي — handoff (run 1, 2026-12-29 22:10)
 
 ## Live
