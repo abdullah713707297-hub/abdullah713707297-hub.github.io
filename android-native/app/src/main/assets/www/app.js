@@ -1508,6 +1508,10 @@ function wire() {
   const mtitle = $('#menu-title'); if (mtitle) mtitle.onclick = () => openSheet('sheet-me');
   const mePhone = $('#me-phone'); if (mePhone) mePhone.onclick = () => { try { location.href = 'tel:+966535264774'; } catch (e) { } };
   renderChangelog();
+  document.querySelectorAll('#bk-roots input[data-root]').forEach(i => {
+    const set = () => i.parentElement.classList.toggle('on', i.checked);
+    i.addEventListener('change', set); set();
+  });
   $('#sel-lock').onchange = async (e) => {
     const v = Number(e.target.value);
     try { await rest('profiles', { method: 'PATCH', filters: 'id=eq.' + S.user.id, body: { auto_lock_min: v } }); S.profile.auto_lock_min = v; saveCache(); toast('انحفظ'); }
