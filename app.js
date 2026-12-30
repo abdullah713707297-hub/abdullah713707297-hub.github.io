@@ -13,7 +13,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const bytes = (n) => { n = Number(n || 0); if (n < 1024) return n + ' B'; if (n < 1048576) return (n / 1024).toFixed(0) + ' KB'; if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB'; return (n / 1073741824).toFixed(2) + ' GB'; };
+const bytes = (n) => { n = Number(n || 0); let t; if (n < 1024) t = n + ' B'; else if (n < 1048576) t = (n / 1024).toFixed(0) + ' KB'; else if (n < 1073741824) t = (n / 1048576).toFixed(1) + ' MB'; else t = (n / 1073741824).toFixed(2) + ' GB'; return '\u2066' + t + '\u2069'; };
 const nowISO = () => new Date().toISOString();
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function toast(msg, ms = 2600) {
@@ -181,7 +181,7 @@ async function signOut() { /* no accounts in this version */ }
 function show(name) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   const app = $('#app');
-  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean'].includes(name)) {
+  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean', 'menu', 'about'].includes(name)) {
     app.hidden = false;
     $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== name; });
     $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -194,6 +194,8 @@ function show(name) {
     if (name === 'recent') renderRecent();
     if (name === 'backup') renderBackupCard();
     if (name === 'clean') renderClean();
+    if (name === 'menu') renderMenu();
+    if (name === 'about') renderAbout();
   } else {
     app.hidden = true;
   }
@@ -339,6 +341,64 @@ function cleanRow(path, sub, action) {
   };
   row.appendChild(b);
   return row;
+}
+
+function renderMenu() {
+  const mv = $('#menu-version'); if (mv) mv.textContent = VERSION;
+  const dot = $('#bell-dot');
+  if (dot) dot.hidden = !reminderDue();
+}
+
+function reminderDue() {
+  const d = DB.load();
+  const last = (d.backups || []).slice(-1)[0];
+  if (!last) return true;
+  const days = (Date.now() - new Date(last.created_at).getTime()) / 86400000;
+  return days >= 7;
+}
+
+function renderAbout() {
+  const av = $('#about-version'); if (av) av.textContent = VERSION;
+}
+
+/* ---------------- update ---------------- */
+const UPDATE_URL = 'https://abdullah713707297-hub.github.io/version.json';
+
+function localCode() {
+  try { if (NATIVE && window.MMNative.appVersionCode) return Number(window.MMNative.appVersionCode()) || 0; } catch (e) { }
+  return 0;
+}
+
+async function checkUpdate(manual) {
+  const hint = $('#update-hint');
+  const say = (t) => { if (hint) hint.textContent = t; };
+  say('نتأكد من التحديثات…');
+  let info = null;
+  try {
+    const r = await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    info = await r.json();
+  } catch (e) { info = null; }
+  if (!info || !info.apk_version_code) { say('ما قدرنا نوصل لخادم التحديث. جرّب بعد شوي.'); return; }
+  const have = localCode();
+  if (!have) { say('التحديث يشتغل في تطبيق الجوال بس.'); return; }
+  if (Number(info.apk_version_code) <= have) {
+    say('عندك آخر نسخة (' + VERSION + ').');
+    if (manual) toast('ما فيه تحديث — عندك آخر نسخة', 3000);
+    return;
+  }
+  say('فيه نسخة أحدث (' + (info.version || '') + '). بننزّلها ونثبّتها فوق نسختك، وبياناتك تبقى.');
+  toast('فيه تحديث جديد', 3000);
+  if (manual) startUpdate(info.apk);
+}
+
+function startUpdate(url) {
+  const hint = $('#update-hint');
+  if (hint) hint.textContent = 'بننزّل النسخة الجديدة…';
+  try {
+    window.MMNative.installUpdate(url);
+  } catch (e) {
+    if (hint) hint.textContent = 'ما قدرنا نبدأ التحديث.';
+  }
 }
 
 function renderRecent() {
@@ -1160,6 +1220,14 @@ function wire() {
     if (add) { openAdd(add.dataset.add); return; }
   });
   $('#btn-add').onclick = () => openSheet('sheet-add');
+  $('#btn-menu').onclick = () => show('menu');
+  $('#btn-bell').onclick = () => {
+    if (reminderDue()) { toast('ما سويت نسخة احتياطية من فترة — خلنا نسويها الحين', 4000); $('#bk-pass').value = ''; $('#bk-q').value = ''; $('#bk-a').value = ''; openSheet('sheet-backup'); }
+    else { const d = DB.load(); const last = (d.backups || []).slice(-1)[0]; toast('آخر نسخة: ' + when(last.created_at), 3500); }
+  };
+  $('#menu-clean').onclick = () => show('clean');
+  $('#menu-tags').onclick = () => show('library');
+  $('#btn-check-update').onclick = () => checkUpdate(true);
   $('#sheet-backdrop').onclick = closeSheets;
 
   $('#edit-form').addEventListener('submit', saveItem);
@@ -1348,6 +1416,12 @@ window.MM = {
     progress(pct, 'نجهز النسخة… ' + Math.round(pct) + '%' + (name ? ' · ' + name : ''));
   },
   onCancel() { progress(null); },
+  onUpdate(state) {
+    const hint = $('#update-hint');
+    if (state === 'installer') { if (hint) hint.textContent = 'نزّلنا النسخة الجديدة. أكمل التثبيت من النافذة اللي ظهرت.'; return; }
+    if (state === 'bad') { if (hint) hint.textContent = 'ملف التحديث ما نزل صح. جرّب مرة ثانية.'; return; }
+    if (hint) hint.textContent = 'ما قدرنا ننزّل التحديث. تأكد من الاتصال وجرّب مرة ثانية.';
+  },
   onError(msg) { progress(null); try { window.MMNative.recordError(msg); } catch (e) { } toast('ما تم: ' + msg, 8000); },
   onBackupDone(n) {
     progress(null);
