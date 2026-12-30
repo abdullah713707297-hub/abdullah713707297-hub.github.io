@@ -13,6 +13,21 @@
 - Bottom tab bar restyled: floating rounded card, mint pill for the active tab, raised gold + FAB, `.app` bottom padding 104px + inset.
 - CHANGELOG['3.6.4'] is already written; the menu's سجل التغييرات shows the current version's list.
 
+## NEW ASSIGNMENT (main 10:35–10:36 PM, deadline 12:30 AM, report by 12:20 AM)
+Priority order: (1) welcome/entry screen, (2) bottom bar [DONE in CSS, needs in-app shot], (3) weekly auto-backup [code written, needs verification], then (4) try Arabic image search tonight.
+
+### Welcome screen spec (his voice note 315237255 + «بشي يفتح النفس» 315249177)
+- First-run entry screen, bright and cheerful (cream → mint → soft gold, light rays, hand-crafted feel, NOT a generic AI gradient card). Big «ذاكرتي» wordmark + medallion, warm Arabic tagline.
+- Two actions: «إنشاء حساب» → الاسم الأول + اللقب (Arabic) + البريد, nothing else, no verification; and «لدي حساب» → البريد only.
+- Local only: no server, no cost, no password. Store accounts in localStorage (`mm_accounts`), current one in `mm_account`. Main already told him plainly it is not real protection and that the real protection is the biometric/PIN lock.
+- ANTI-LOCKOUT (must): data stays attached to the device, the account is only a label. Rules:
+  * If data already exists on the phone and no account is set → skip the welcome screen entirely (existing users are already signed in).
+  * An unknown email on «لدي حساب» signs in locally instead of erroring (no way to be locked out by a typo).
+  * Never clear items when the email changes; never tie the data store to the email string.
+  * Keep a visible «تخطي» / continue-as-guest path.
+- PIN/biometric lock must keep working exactly as now (lock screen stays after the welcome screen; the welcome screen never replaces the lock).
+- Verify on the emulator: fresh install shows welcome → create account with Arabic name → home shows the name; «لدي حساب» with a typo'd email still shows the same items; existing-data upgrade path skips welcome.
+
 ## NEXT STEPS (in order)
 1. Look at the audit run screenshots (menu, backup screen, backup sheet 18c/18d, tab bar in-app). Fix anything ugly before publishing 3.6.4.
 2. Verify auto-backup for real on the emulator: open app (creates snapshot) → `adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver` → check `adb shell ls /sdcard/Download/ذاكرتي-نسخ` and the notification. Then run it 3 times and confirm only 2 files remain (prune works).
