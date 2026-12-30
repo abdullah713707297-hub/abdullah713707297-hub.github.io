@@ -1,0 +1,48 @@
+package com.mymemory.app
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Drives the real screens: open the app, tap النسخ الاحتياطي, tap the backup
+ *  button, confirm the system save dialog, and look for the file it produced. */
+@RunWith(AndroidJUnit4::class)
+class UiBackupFlowTest {
+
+    private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun backupButtonProducesAFileFromTheUi() {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        ctx.startActivity(ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)!!
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+
+        // bottom bar tab
+        assertTrue("backup tab visible", device.wait(Until.hasObject(By.text("النسخ الاحتياطي")), 30_000))
+        device.findObject(By.text("النسخ الاحتياطي")).click()
+        assertTrue("backup screen button", device.wait(Until.hasObject(By.text("نسخ احتياطي")), 10_000))
+        device.findObject(By.text("نسخ احتياطي")).click()
+
+        // the in-app sheet asks for an optional password; confirm with the gold button
+        assertTrue("backup sheet", device.wait(Until.hasObject(By.text("سوِّ النسخة")), 10_000))
+        device.findObject(By.text("سوِّ النسخة")).click()
+
+        // system "create document" dialog: accept the suggested name
+        val saved = device.wait(Until.hasObject(By.text("SAVE")), 20_000) ||
+            device.wait(Until.hasObject(By.text("Save")), 5_000) ||
+            device.wait(Until.hasObject(By.text("حفظ")), 5_000)
+        assertTrue("save dialog appeared", saved)
+        val btn = device.findObject(By.text("SAVE")) ?: device.findObject(By.text("Save")) ?: device.findObject(By.text("حفظ"))
+        btn.click()
+
+        // wait for the app to report and for the file to exist
+        Thread.sleep(8000)
+        val out = device.executeShellCommand("find /sdcard -name '*.mmbackup' -newermt '-5 minutes' 2>/dev/null")
+        assertTrue("a .mmbackup file was produced: $out", out.contains(".mmbackup"))
+    }
+}
