@@ -367,6 +367,12 @@ function kindFromMime(mime, name) {
   return 'file';
 }
 
+function pushItemFront(row) {
+  if (!row) return;
+  const i = S.items.findIndex(x => x && x.id === row.id);
+  if (i >= 0) S.items.splice(i, 1);
+  S.items.unshift(row);
+}
 async function quickAdd(o) {
   const id = uuid();
   const row = {
@@ -379,7 +385,7 @@ async function quickAdd(o) {
   }
   if (o.remind_at) row.remind_at = o.remind_at;
   await rest('items', { method: 'POST', body: row });
-  S.items.unshift(row);
+  pushItemFront(row);
   saveCache(); refreshLists();
   if (row.remind_at) scheduleNoteReminder(row);
   toast('انحفظ في ذاكرتي');
@@ -928,7 +934,7 @@ async function saveItem(ev) {
         row.secret_cipher = enc.c; row.secret_iv = enc.iv; row.secret_hint = $('#e-hint').value.trim() || null;
       }
       const ins = await rest('items', { method: 'POST', body: row });
-      S.items.unshift((ins && ins[0]) || row);
+      pushItemFront((ins && ins[0]) || row);
       if (row.remind_at) scheduleNoteReminder(row);
       progress(null); saveCache(); refreshLists(); closeSheets(); toast('انحفظ على جهازك');
       logActivity('إضافة', KIND_NAME[kind] + ': ' + (row.title || ''));
