@@ -19,16 +19,12 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: echo "$KEYSTORE_B64" | base64 -d > android-native/android.keystore
-      - name: Build the release APK (not published)
+      - name: Build the debug APK (never published)
         working-directory: android-native
-        env:
-          KS_PASS: ${{ secrets.KS_PASS }}
-          KS_PATH: ${{ github.workspace }}/android-native/android.keystore
-          KS_ALIAS: mymemory
         run: |
           set -e
-          gradle assembleRelease --no-daemon --stacktrace
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/app-release.apk"
+          gradle assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app-release.apk"
       - name: Feature tour on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
