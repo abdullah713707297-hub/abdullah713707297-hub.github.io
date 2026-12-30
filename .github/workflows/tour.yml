@@ -54,22 +54,9 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            set +e
-            mkdir -p shots412
             gradle -p android-native assembleDebug --no-daemon || exit 1
             adb install -r android-native/app/build/outputs/apk/debug/app-debug.apk || exit 1
-            adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
-            adb shell "mkdir -p /sdcard/DCIM/Camera /sdcard/Documents"
-            adb shell "echo p1 > /sdcard/DCIM/Camera/IMG_1.jpg"
-            adb shell "echo p2 > /sdcard/DCIM/Camera/IMG_2.jpg"
-            adb shell am start -n com.mymemory.app/.MainActivity
-            sleep 10
-            adb shell wm size
-            adb exec-out screencap -p > shots412/01-home-412.png
-            adb shell input tap 41 860
-            sleep 3
-            adb exec-out screencap -p > shots412/02-backup-412.png
-            adb logcat -d | grep -iE "chromium|WebView|MyMemory" | tail -40 > shots412/logcat.txt
+            sh tools/tour.sh shots412
       - uses: actions/upload-artifact@v4
         if: always()
         with:
