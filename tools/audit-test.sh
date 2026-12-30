@@ -50,46 +50,39 @@ add_note() {  # $1 title  $2 body  $3 shot tag
 }
 
 add_note auditone bodyone 02
-shot 03-home-one.png
-add_note audittwo bodytwo 04
-shot 05-home-two.png
+add_note audittwo bodytwo 03
+shot 04-home-two.png
 
-# recent list
+# recent list, favourite the top row
 tap "الحديثة" r1 || tapxy 0.72 0.9
-sleep 2; shot 06-recent.png
-tapxy 0.5 0.22; sleep 2; shot 07-item-open.png
-adb shell input keyevent 4; sleep 2; shot 08-item-closed.png
+sleep 2; shot 05-recent.png
+tapxy 0.86 0.30; sleep 2; shot 06-fav-on.png
+tap "الرئيسية" h1 || tapxy 0.9 0.9; sleep 2; shot 07-home-fav-count.png
+tap "المفضلة" f1 || tapxy 0.15 0.55; sleep 2; shot 08-favorites.png
 
-# favourite the top item then open the favourites screen
-tapxy 0.86 0.30; sleep 1; shot 09-fav-toggle.png
-tap "الرئيسية" h1 || tapxy 0.9 0.9; sleep 2
-tap "المفضلة" f1 || tapxy 0.15 0.55; sleep 2; shot 10-favorites.png
-
-# delete one item -> trash should hold exactly one -> restore
-tap "الرئيسية" h2 || tapxy 0.9 0.9; sleep 1
+# delete one item from the recent list
 tap "الحديثة" r2 || tapxy 0.72 0.9; sleep 2
-tapxy 0.90 0.22; sleep 1; shot 11-item-menu.png
-tap "حذف" d1 || tapxy 0.5 0.62; sleep 1; shot 12-delete-confirm.png
-tap "حذف" d2 || tapxy 0.62 0.62; sleep 2; shot 13-after-delete.png
-tap "الرئيسية" h3 || tapxy 0.9 0.9; sleep 1
-tap "المحذوفات" t1 || tapxy 0.85 0.5; sleep 2; shot 14-trash.png
-tap "استعادة" u1 || tapxy 0.62 0.25; sleep 2; shot 15-restored.png
-tap "الرئيسية" h4 || tapxy 0.9 0.9; sleep 1; shot 16-home-count.png
+tapxy 0.90 0.22; sleep 2; shot 09-item-menu.png
+tap "حذف" d1 || tapxy 0.5 0.62; sleep 2; shot 10-delete-confirm.png
+tap "نعم" d2 || tap "حذف" d2 || tapxy 0.62 0.55; sleep 2; shot 11-after-delete.png
+tap "الرئيسية" h2 || tapxy 0.9 0.9; sleep 2; shot 12-home-after-delete.png
+tap "المحذوفات" t1 || tapxy 0.85 0.5; sleep 2; shot 13-trash.png
+tap "استعادة" u1 || tapxy 0.62 0.25; sleep 2; shot 14-restored.png
+tap "الرئيسية" h3 || tapxy 0.9 0.9; sleep 2; shot 15-home-count.png
 
 # search
 tap "الحديثة" r3 || tapxy 0.72 0.9; sleep 2
 tapid search q1 || tapxy 0.5 0.16
-sleep 1; adb shell input text "audit"; sleep 2; shot 17-search.png
-adb shell input keyevent 4; sleep 1
+sleep 1; adb shell input text "audit"; sleep 2; shot 16-search.png
 
-# menu / backup / settings / dark mode
-tap "الرئيسية" h5 || tapxy 0.9 0.9; sleep 1
+# menu, backup, settings, dark mode
+tap "الرئيسية" h4 || tapxy 0.9 0.9; sleep 2
 tapid btn-menu m1 || tapxy 0.2 0.08
-sleep 2; shot 18-menu.png
-tap "النسخ الاحتياطي" b1 || tapxy 0.5 0.2; sleep 2; shot 19-backup.png
+sleep 2; shot 17-menu.png
+tap "النسخ الاحتياطي" b1 || tapxy 0.5 0.2; sleep 2; shot 18-backup.png
 tapid btn-menu m2 || tapxy 0.2 0.08; sleep 1
-tap "الإعدادات" g1 || tapxy 0.5 0.6; sleep 2; shot 20-settings.png
-tap "داكن" th1 || tapxy 0.5 0.3; sleep 2; shot 21-dark.png
-tap "فاتح" th2 || tapxy 0.5 0.3; sleep 2; shot 22-light.png
+tap "الإعدادات" g1 || tapxy 0.5 0.6; sleep 2; shot 19-settings.png
+tap "داكن" th1 || tapxy 0.5 0.3; sleep 2; shot 20-dark.png
+tap "فاتح" th2 || tapxy 0.5 0.3; sleep 2; shot 21-light.png
 
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
