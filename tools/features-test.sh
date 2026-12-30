@@ -31,9 +31,7 @@ sleep 9
 shot 01-home.png
 
 # 1) share sheet: text
-adb shell am start -a android.intent.action.SEND -t text/plain \
-  --es android.intent.extra.TEXT "فكرة من تطبيق ثاني: نشتري قهوة" \
-  -n com.mymemory.app/.MainActivity
+adb shell "am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'فكرة من تطبيق ثاني: نشتري قهوة' -n com.mymemory.app/.MainActivity"
 sleep 6
 shot 02-shared-text.png
 
