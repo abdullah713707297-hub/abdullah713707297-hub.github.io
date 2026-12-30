@@ -33,7 +33,14 @@ adb shell pm grant com.mymemory.app android.permission.CAMERA
 adb shell am force-stop com.mymemory.app
 adb shell am start -n com.mymemory.app/.MainActivity
 sleep 9
-shot 01-home.png
+# first run: welcome screen + local account
+shot 00-welcome.png
+tap "إنشاء حساب" w1 || tapxy 0.5 0.62; sleep 3; shot 00b-create-sheet.png
+tapid wc-first f1 || tapxy 0.5 0.30; adb shell input text "Abdullah"; sleep 1
+tapid wc-last f2 || tapxy 0.5 0.38; adb shell input text "Musleh"; sleep 1
+tapid wc-email f3 || tapxy 0.5 0.46; adb shell input text "abdullah@test.com"; sleep 1
+adb shell input keyevent 111; sleep 1; shot 00c-create-filled.png
+tap "ابدأ" w2 || tapxy 0.78 0.92; sleep 3; shot 01-home.png
 
 add_note() {  # $1 title  $2 body  $3 shot tag
   tapid btn-add a$3 || tapxy 0.5 0.885
@@ -105,5 +112,16 @@ tapid menu-close m7 || tapxy 0.3 0.13; sleep 2; shot 26-menu-closed.png
 tap "المحذوفات" t2 || tapxy 0.85 0.5; sleep 2; shot 27-trash-before-restore.png
 tapxy 0.19 0.37; sleep 3; shot 28-after-restore.png
 tap "الرئيسية" h6 || tapxy 0.9 0.9; sleep 2; shot 29-home-after-restore.png
+
+# weekly automatic backup: fire the receiver 3 times, check the folder and the prune
+for n in 1 2 3; do
+  adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver >/dev/null 2>&1
+  sleep 7
+  adb shell ls -l "/sdcard/Download/ذاكرتي-نسخ" > "$OUT/autobk-$n.txt" 2>&1
+done
+adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "نسختك|auto backup" | head -5 > "$OUT/autobk-notif.txt"
+shot 30-after-autobackup.png
+adb shell du -h "/sdcard/Download/ذاكرتي-نسخ"/* 2>/dev/null > "$OUT/autobk-sizes.txt"
+cat "$OUT/autobk-3.txt" "$OUT/autobk-notif.txt"
 
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
