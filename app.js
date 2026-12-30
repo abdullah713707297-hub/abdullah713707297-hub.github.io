@@ -27,7 +27,7 @@ function progress(pct, text) {
 function when(iso) {
   if (!iso) return '';
   const d = new Date(iso), diff = (Date.now() - d.getTime()) / 1000;
-  const en = (window.S && S.lang === 'en');
+  const en = (typeof S !== 'undefined' && S.lang === 'en');
   if (diff < 60) return en ? 'just now' : 'قبل لحظات';
   if (diff < 3600) return en ? Math.floor(diff / 60) + ' min ago' : 'قبل ' + Math.floor(diff / 60) + ' دقيقة';
   if (diff < 86400) return en ? Math.floor(diff / 3600) + ' h ago' : 'قبل ' + Math.floor(diff / 3600) + ' ساعة';
