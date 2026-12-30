@@ -98,7 +98,18 @@ class UiRestoreFlowTest {
             val bos = java.io.ByteArrayOutputStream(); device.dumpWindowHierarchy(bos)
             throw AssertionError("restore sheet did not appear after picking the file: " + bos.toString("UTF-8").take(2500))
         }
-        device.findObject(By.textContains("ابدأ الاستعادة")).click()
+        // the sheet can be taller than a small screen: scroll it, then tap
+        device.swipe(160, 520, 160, 320, 20)
+        Thread.sleep(800)
+        val goBtn = device.findObject(By.textContains("ابدأ الاستعادة"))
+        if (goBtn == null) {
+            val bos = java.io.ByteArrayOutputStream(); device.dumpWindowHierarchy(bos)
+            throw AssertionError("restore button vanished after scroll: " + bos.toString("UTF-8").take(2000))
+        }
+        goBtn.click()
+        Thread.sleep(2500)
+        val err = File(ctx.filesDir, "last_error.json")
+        if (err.exists()) throw AssertionError("the app reported: " + err.readText())
 
         var restored = false
         for (i in 0 until 60) { if (photo.exists() && photo.readText() == content) { restored = true; break }; Thread.sleep(1000) }
