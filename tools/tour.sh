@@ -43,15 +43,37 @@ tapxy() {
   sleep 3
 }
 
+
+dp2px() {  # dp2px <xdp> <ydp>
+  D=$(adb shell wm density | sed 's/.*: //' | tr -d '\r')
+  python3 -c "print(int($1*$D/160), int($2*$D/160))"
+}
+
+# tap the header menu button: try the plausible dp positions until the screen changes
+tap_menu() {
+  adb exec-out screencap -p > /tmp/base.png
+  for y in 30 40 50 60 70; do
+    for x in 70 80 90; do
+      P=$(dp2px $x $y)
+      adb shell input tap $P
+      sleep 1
+      adb exec-out screencap -p > /tmp/s.png
+      if ! cmp -s /tmp/s.png /tmp/base.png; then echo "MENU opened with tap $P"; sleep 1; return 0; fi
+    done
+  done
+  echo "MENU not opened"
+  return 1
+}
+
 shot 01-home.png
-tap "القائمة" || tapxy 0.27 0.095
+tap_menu
 shot 02-menu.png
 tap "حول التطبيق" || true
 shot 03-about.png
-tap "القائمة" || tapxy 0.27 0.095
+tap_menu
 tap "النسخ الاحتياطي والاستعادة" || tapxy 0.5 0.28
 shot 04-backup.png
-tap "القائمة" || tapxy 0.27 0.095
+tap_menu
 tap "تنظيف المساحة" || tapxy 0.5 0.38
 sleep 6
 shot 05-clean.png
