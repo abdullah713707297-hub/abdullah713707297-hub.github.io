@@ -28,7 +28,7 @@ class UiBackupFlowTest {
             val bos = java.io.ByteArrayOutputStream()
             device.dumpWindowHierarchy(bos)
             val focus = device.executeShellCommand("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'")
-            throw AssertionError("backup tab visible? no. focus=[$focus] hierarchy=" + bos.toString("UTF-8").take(3000))
+            throw AssertionError("backup tab visible? no. focus=[$focus] hierarchy=" + bos.toString("UTF-8").take(20000))
         }
         device.findObject(By.text("النسخ الاحتياطي")).click()
         assertTrue("backup screen button", device.wait(Until.hasObject(By.text("نسخ احتياطي")), 10_000))
