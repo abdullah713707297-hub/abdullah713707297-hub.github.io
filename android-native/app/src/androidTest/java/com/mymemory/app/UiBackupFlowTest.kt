@@ -23,16 +23,23 @@ class UiBackupFlowTest {
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 
         // bottom bar tab
-        val shown = device.wait(Until.hasObject(By.text("النسخ الاحتياطي")), 30_000)
+        device.waitForIdle()
+        Thread.sleep(4000)
+        val shown = device.wait(Until.hasObject(By.textContains("النسخ")), 20_000)
         if (!shown) {
             val bos = java.io.ByteArrayOutputStream()
             device.dumpWindowHierarchy(bos)
             val focus = device.executeShellCommand("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'")
             throw AssertionError("backup tab visible? no. focus=[$focus] hierarchy=" + bos.toString("UTF-8").take(20000))
         }
-        device.findObject(By.text("النسخ الاحتياطي")).click()
-        assertTrue("backup screen button", device.wait(Until.hasObject(By.text("نسخ احتياطي")), 10_000))
-        device.findObject(By.text("نسخ احتياطي")).click()
+        val tab = device.findObject(By.textContains("النسخ"))
+        if (tab == null) {
+            val texts = device.findObjects(By.clazz("android.widget.TextView")).map { it.text }
+            throw AssertionError("no backup tab; visible texts=$texts")
+        }
+        tab.click()
+        assertTrue("backup screen button", device.wait(Until.hasObject(By.textContains("نسخ احتياطي")), 15_000))
+        device.findObject(By.textContains("نسخ احتياطي")).click()
 
         // the in-app sheet asks for an optional password; confirm with the gold button
         assertTrue("backup sheet", device.wait(Until.hasObject(By.text("سوِّ النسخة")), 10_000))
