@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=29">
+<link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
@@ -149,6 +149,14 @@
     </div>
   </header>
 
+  <div class="quickbar" id="quickbar">
+    <button class="qb on" data-tab="home" aria-label="الرئيسية"><span>⌂</span></button>
+    <button class="qb" data-tab="recent" aria-label="الحديثة"><span>◷</span></button>
+    <button class="qb" data-tab="library" aria-label="المجلدات"><span>▤</span></button>
+    <button class="qb" data-tab="backup" aria-label="النسخ الاحتياطي"><span>☁</span></button>
+    <button class="qb" id="btn-search-top" aria-label="البحث"><span>⌕</span></button>
+    <button class="qb qb-add" id="btn-add-top" aria-label="إضافة"><span>+</span></button>
+  </div>
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
@@ -548,7 +556,7 @@
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
 <script src="config.js?v=23"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 
 <!-- ABOUT ME (opened by tapping the title) -->
 <div class="sheet" id="sheet-me" hidden>
