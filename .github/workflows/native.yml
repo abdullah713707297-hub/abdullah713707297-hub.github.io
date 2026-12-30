@@ -31,3 +31,13 @@ jobs:
         with:
           name: mymemory-native
           path: android-native/app/build/outputs/apk/release/*.apk
+      - name: Publish the APK to the update channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          cp android-native/app/build/outputs/apk/release/app-release.apk mymemory.apk
+          ls -l mymemory.apk
+          # stable download URL the app checks: /releases/download/apk/mymemory.apk
+          gh release view apk --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||             gh release create apk --repo "$GITHUB_REPOSITORY" --title "تحديث ذاكرتي" --notes "أحدث نسخة من تطبيق ذاكرتي" 
+          gh release upload apk mymemory.apk --repo "$GITHUB_REPOSITORY" --clobber
