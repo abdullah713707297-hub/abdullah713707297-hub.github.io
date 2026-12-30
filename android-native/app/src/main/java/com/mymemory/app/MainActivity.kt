@@ -436,6 +436,40 @@ class MainActivity : AppCompatActivity() {
         }
 
         /** Shares a file we own (backup archive or an app attachment) to Drive / another phone. */
+        /** «مسح مستند»: يجمع صور الكاميرا في ملف PDF واحد داخل الجوال. */
+        @JavascriptInterface fun makePdf(keysJson: String, name: String) {
+            Thread {
+                try {
+                    val arr = org.json.JSONArray(keysJson)
+                    val doc = android.graphics.pdf.PdfDocument()
+                    val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+                    var page = 0
+                    for (k in 0 until arr.length()) {
+                        val f = File(cacheDir, arr.getString(k))
+                        val bmp = android.graphics.BitmapFactory.decodeFile(f.absolutePath) ?: continue
+                        page++
+                        val info = android.graphics.pdf.PdfDocument.PageInfo.Builder(1240, 1754, page).create()
+                        val pg = doc.startPage(info)
+                        val c = pg.canvas
+                        c.drawColor(android.graphics.Color.WHITE)
+                        val sc = minOf(1240f / bmp.width, 1754f / bmp.height)
+                        val dw = bmp.width * sc; val dh = bmp.height * sc
+                        val left = (1240 - dw) / 2f; val top = (1754 - dh) / 2f
+                        c.drawBitmap(bmp, null, android.graphics.RectF(left, top, left + dw, top + dh), paint)
+                        doc.finishPage(pg)
+                        bmp.recycle()
+                    }
+                    if (page == 0) throw IllegalStateException("ما فيه صور")
+                    val out = File(filesDir, "app/scan_" + System.currentTimeMillis() + ".pdf")
+                    out.parentFile?.mkdirs()
+                    out.outputStream().use { o -> doc.writeTo(o) }
+                    doc.close()
+                    android.util.Log.i("MyMemory", "pdf made " + out.name + " " + out.length() + " pages=" + page)
+                    js("MM.onPdf(" + JSONObject.quote(out.name) + "," + JSONObject.quote(name) + "," + out.length() + ")")
+                } catch (e: Exception) { writeErr("pdf", e); js("MM.onPdf('','',0)") }
+            }.start()
+        }
+
         @JavascriptInterface fun shareOut(key: String, name: String, mime: String) {
             runOnUiThread {
                 try {
