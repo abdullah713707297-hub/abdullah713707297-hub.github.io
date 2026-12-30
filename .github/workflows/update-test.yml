@@ -38,39 +38,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            set +e
-            mkdir -p shots
-            adb install -r old.apk
-            adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow
-            adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
-            adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" | head -3
-            adb shell am start -n com.mymemory.app/.MainActivity
-            sleep 10
-            adb exec-out screencap -p > shots/01-before.png
-            # menu -> update
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-            B=$(python3 tools/tap_text.py "القائمة" 2>/dev/null); echo "menu -> $B"
-            [ -n "$B" ] && adb shell input tap $B || adb shell input tap 885 210
-            sleep 3
-            adb exec-out screencap -p > shots/02-menu.png
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-            B=$(python3 tools/tap_text.py "تحديث" 2>/dev/null); echo "update -> $B"
-            [ -n "$B" ] && adb shell input tap $B || adb shell input tap 540 1500
-            sleep 20
-            adb exec-out screencap -p > shots/03-after-check.png
-            adb logcat -d | grep -iE "MyMemory|update" | tail -20 > shots/logcat.txt
-            # the system installer prompt
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-            B=$(python3 tools/tap_text.py "تثبيت" 2>/dev/null); echo "install -> $B"
-            [ -n "$B" ] && adb shell input tap $B || true
-            sleep 12
-            adb exec-out screencap -p > shots/04-after-install.png
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-            B=$(python3 tools/tap_text.py "فتح" 2>/dev/null); echo "open -> $B"
-            [ -n "$B" ] && adb shell input tap $B || true
-            sleep 8
-            adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" | head -3 | tee shots/version.txt
-            adb exec-out screencap -p > shots/05-after-open.png
+            sh tools/update-test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
