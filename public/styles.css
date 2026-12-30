@@ -504,7 +504,7 @@ html[data-theme="dark"] .wc-name{color:#7ff0d2}
 
 /* شعار الاسم: «ذاكرتي» داخل الدائرة بدل الحرف */
 .emblem-word{display:block;width:88%;height:auto;fill:currentColor;color:inherit}
-.emblem-ring .emblem-word,.mm-badge .emblem-word{width:92%}
+.emblem-ring .emblem-word,.mm-badge .emblem-word{width:84%}
 .wc-emblem .emblem-word{width:84%}
 .emblem.small .emblem-word{width:86%}
 .emblem-ring{width:56px;height:56px;flex:0 0 56px}
