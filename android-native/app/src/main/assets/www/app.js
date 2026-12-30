@@ -1507,6 +1507,12 @@ async function boot() {
   setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 350);
   try { await loadAll(); } catch (e) { }
   setTimeout(() => { try { scheduleBackupNudge(); } catch (e) { } }, 2500);
+  setTimeout(() => {
+    try {
+      const s = window.MMNative && window.MMNative.takePendingShare ? window.MMNative.takePendingShare() : '';
+      if (s) MM.onShare(s);
+    } catch (e) { }
+  }, 600);
   if (hasLock()) lockApp(); else show('home');
 }
 document.addEventListener('DOMContentLoaded', boot);
