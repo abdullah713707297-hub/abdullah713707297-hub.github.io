@@ -84,10 +84,12 @@ class UiRestoreFlowTest {
         device.findObject(By.textContains("mmbackup")).click()
 
         // restore sheet -> go
-        assertTrue("restore sheet", device.wait(Until.hasObject(By.textContains("استعادة")), 20_000))
-        val go: UiObject2? = device.findObjects(By.textContains("استعادة"))
-            .filter { it.text == "استعادة" }.firstOrNull()
-        (go ?: device.findObject(By.textContains("استعادة"))).click()
+        val sheetUp = device.wait(Until.hasObject(By.textContains("ابدأ الاستعادة")), 25_000)
+        if (!sheetUp) {
+            val bos = java.io.ByteArrayOutputStream(); device.dumpWindowHierarchy(bos)
+            throw AssertionError("restore sheet did not appear after picking the file: " + bos.toString("UTF-8").take(2500))
+        }
+        device.findObject(By.textContains("ابدأ الاستعادة")).click()
 
         var restored = false
         for (i in 0 until 60) { if (photo.exists() && photo.readText() == content) { restored = true; break }; Thread.sleep(1000) }
