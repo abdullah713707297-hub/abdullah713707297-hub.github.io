@@ -551,6 +551,26 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface fun finishApp() { runOnUiThread { finish() } }
 
+        /** Real installed versionName (e.g. 3.6.2-native) so the UI never shows a stale hardcoded number. */
+        @JavascriptInterface fun appVersionName(): String {
+            return try {
+                val pi = packageManager.getPackageInfo(packageName, 0)
+                (pi.versionName ?: "").replace("-native", "")
+            } catch (e: Exception) { "" }
+        }
+
+        /** Bottom system inset in dp, so the web UI pads exactly once instead of guessing 26px. */
+        @JavascriptInterface fun bottomInsetDp(): Int {
+            return try {
+                val v = window.decorView
+                val insets = androidx.core.view.ViewCompat.getRootWindowInsets(v)
+                if (insets == null) 0 else {
+                    val px = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom
+                    (px / resources.displayMetrics.density).toInt()
+                }
+            } catch (e: Exception) { 0 }
+        }
+
         @JavascriptInterface fun appVersionCode(): Int {
             return try {
                 val pi = packageManager.getPackageInfo(packageName, 0)
