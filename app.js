@@ -191,6 +191,7 @@ function show(name) {
     app.hidden = true;
   }
   window.scrollTo(0, 0);
+  if (S.lang === 'en') setTimeout(() => translateNode(document.body, true), 60);
 }
 function openSheet(id) { $('#sheet-backdrop').hidden = false; $('#' + id).hidden = false; }
 function closeSheets() {
@@ -1033,6 +1034,7 @@ function wire() {
 async function boot() {
   applyTheme(LS.get('mm_theme', 'dark'));
   S.lang = LS.get('mm_lang', 'ar');
+  if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
   $('#app-version') && ($('#app-version').textContent = VERSION);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   wire();
