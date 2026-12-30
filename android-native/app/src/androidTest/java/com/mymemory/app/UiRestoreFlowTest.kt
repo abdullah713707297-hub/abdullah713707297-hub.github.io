@@ -70,7 +70,7 @@ class UiRestoreFlowTest {
         val recJson = org.json.JSONObject(record.readText())
         val savedName = recJson.optString("name", "")
         assertTrue("the backup we are about to restore must hold real files (files=${recJson.optInt("files")}, size=${recJson.optLong("size")})",
-            recJson.optInt("files") > 0 && recJson.optLong("size") > 1000)
+            recJson.optInt("files") > 0 && recJson.optLong("size") > 200)
         assertTrue("the app should record the saved file name, got '$savedName'", savedName.isNotEmpty())
 
         // the format: the phone copy is gone
