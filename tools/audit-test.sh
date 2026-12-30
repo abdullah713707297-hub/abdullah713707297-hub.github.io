@@ -35,9 +35,16 @@ adb shell am start -n com.mymemory.app/.MainActivity
 sleep 9
 # first run: welcome screen + local account
 shot 00-welcome.png
+# 1) «لدي حساب» ببريد غير مسجّل: لازم يدخل والبيانات تبقى (ما أحد ينقفل برا بياناته)
 tap "لدي حساب" w0 || tapxy 0.5 0.71; sleep 3; shot 00d-signin-sheet.png
-tapid wc-signin-cancel w0c || tapxy 0.8 0.90; sleep 2
-tapid wc-create w1 || tapxy 0.5 0.60; sleep 3; shot 00b-create-sheet.png
+tapid wc-si-email f0 || tapxy 0.5 0.58; adb shell input text "abdullah@test.com"; sleep 1
+adb shell input keyevent 4; sleep 1
+tapid wc-si-go w0g || tapxy 0.46 0.878; sleep 4; shot 00e-after-signin.png
+# 2) تثبيت نظيف: «إنشاء حساب» باسم ولقب وبريد
+adb shell pm clear com.mymemory.app >/dev/null 2>&1
+adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
+sleep 9; shot 00f-welcome-fresh.png
+tapid wc-create w1 || tapxy 0.5 0.58; sleep 3; shot 00b-create-sheet.png
 tapid wc-first f1 || tapxy 0.5 0.48; adb shell input text "Abdullah"; sleep 1
 tapid wc-last f2 || tapxy 0.5 0.57; adb shell input text "Musleh"; sleep 1
 tapid wc-email f3 || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; sleep 1
