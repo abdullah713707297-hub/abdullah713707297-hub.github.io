@@ -203,7 +203,8 @@ class MainActivity : AppCompatActivity() {
         val bridgeRef = Bridge()
         web.addJavascriptInterface(bridgeRef, "MMNative")
         // debug builds only: let the test harness exercise the PDF maker without a camera
-        if (BuildConfig.DEBUG) {
+        val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (dbg) {
             val t = intent?.getStringExtra("mmtest_pdf")
             if (!t.isNullOrEmpty()) {
                 val arr = org.json.JSONArray()
