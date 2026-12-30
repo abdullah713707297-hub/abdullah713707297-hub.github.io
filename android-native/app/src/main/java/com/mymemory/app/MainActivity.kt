@@ -362,6 +362,13 @@ class MainActivity : AppCompatActivity() {
             return true
         }
 
+        /** The page asks for a share that arrived before it finished loading. */
+        @JavascriptInterface fun takePendingShare(): String {
+            val s = pendingShare ?: return ""
+            pendingShare = null
+            return s.toString()
+        }
+
         @JavascriptInterface fun startVoice() {
             if (androidx.core.content.ContextCompat.checkSelfPermission(this@MainActivity,
                     android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
