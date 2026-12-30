@@ -229,7 +229,7 @@ function itemRow(it, opts = {}) {
   const sub = it.kind === 'secret' ? (it.secret_hint || 'كلمة سر مشفّرة')
     : it.kind === 'link' ? (it.url || '')
       : it.kind === 'file' || it.kind === 'image' || it.kind === 'video' || it.kind === 'audio' || it.kind === 'pdf' || it.kind === 'doc'
-        ? (it.file_name || '') + (it.file_size ? ' · ' + bytes(it.file_size) : '')
+        ? [(it.file_name && it.file_name !== it.title) ? it.file_name : '', it.file_size ? bytes(it.file_size) : ''].filter(Boolean).join(' · ')
         : (it.body || '').slice(0, 70);
   row.innerHTML = `
     <div class="ico">${KIND_ICON[it.kind] || '📄'}</div>
@@ -447,7 +447,9 @@ async function captureDone(kind, key, name, size) {
     const blob = b64ToBlob(b64);
     const mime = kind === 'voice' ? 'audio/mp4' : 'image/jpeg';
     const file = new File([blob], name || key, { type: mime });
-    await quickAdd({ kind: kind === 'voice' ? 'audio' : 'image', title: name || KIND_NAME[kind], file });
+    const t = new Date(), p2 = (n) => String(n).padStart(2, '0');
+    const stamp = p2(t.getDate()) + '-' + p2(t.getMonth() + 1) + ' ' + p2(t.getHours()) + ':' + p2(t.getMinutes());
+    await quickAdd({ kind: kind === 'voice' ? 'audio' : 'image', title: (kind === 'voice' ? 'تسجيل صوتي · ' : 'صورة · ') + stamp, file });
     closeSheets();
   } catch (e) { toast('ما انحفظ: ' + e.message, 4000); }
   setCaptureBusy(false);
