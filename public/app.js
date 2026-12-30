@@ -1788,7 +1788,7 @@ function wire() {
     const policy = $('#rs-policy').value;
     closeSheets();
     progress(3, 'نستعيد…');
-    try { window.MMNative.startRestore(JSON.stringify({ password: pass || '', answer: ans || '', policy }), pendingRestoreUri); }
+    try { window.MMNative.startRestore(JSON.stringify({ password: pass || '', answer: ans || '', policy, account_email: (typeof cur !== 'undefined' && cur && cur.email) ? cur.email : '' }), pendingRestoreUri); }
     catch (e) { progress(null); toast('ما بدت الاستعادة: ' + e.message); }
   };
   $('#btn-export').onclick = openBackup;
@@ -1873,6 +1873,7 @@ async function startBackup(password, question, answer) {
     progress(2, 'نجهز النسخة…');
     window.MMNative.startBackup(JSON.stringify({
       password: password || '', question: question || '', answer: answer || '', app_data: appData,
+      account_email: (typeof cur !== 'undefined' && cur && cur.email) ? cur.email : '',
       roots: chosenRoots()
     }));
   } catch (e) { progress(null); toast('ما بدت النسخة: ' + e.message, 6000); }
@@ -1917,6 +1918,11 @@ window.MM = Object.assign({
   onRestoreDone(json) {
     progress(null);
     let r = {}; try { r = JSON.parse(json); } catch (e) { }
+    if (r.account_mismatch) {
+      const masked = r.backup_email_masked || '***';
+      toast('هذي النسخة لحساب ثاني (' + masked + '). سجّل الدخول بنفس الحساب ثم أعد الاستعادة — ما تغيّر شي عندك.', 8000);
+      return;
+    }
     const data = r.app_data || {};
     if (data.items || data.folders) {
       const d = DB.load();
