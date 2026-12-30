@@ -304,3 +304,8 @@ html[data-theme="light"] .hero-glyph{color:var(--gold)}
 #btn-voice{background:rgba(15,122,90,.08);border-color:rgba(15,122,90,.25);color:var(--emerald)}
 #btn-camera{background:rgba(217,183,106,.10);border-color:rgba(217,183,106,.35);color:#8a6416}
 .remind-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--gold);margin-top:4px}
+
+/* never let long links or file names push the layout wider than the screen */
+html,body{overflow-x:hidden;max-width:100%}
+.screens,.list,.card,.item,.menu-row,.clean-row{min-width:0}
+.item b,.item .meta,.list,.path,.iv-head h3{overflow-wrap:anywhere;word-break:break-word}
