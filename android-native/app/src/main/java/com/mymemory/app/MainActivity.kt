@@ -263,10 +263,10 @@ class MainActivity : AppCompatActivity() {
                 val obj = JSONObject().put("kind", "file").put("key", dest.name).put("name", name)
                     .put("mime", mime).put("size", dest.length()).put("text", text)
                 android.util.Log.i("MyMemory", "share in: " + obj)
-                pendingShare = obj
                 i.action = null
                 i.removeExtra(Intent.EXTRA_STREAM)
-                js("MM.onShare(" + JSONObject.quote(obj.toString()) + ")")
+                if (pageReady) js("MM.onShare(" + JSONObject.quote(obj.toString()) + ")")
+                else pendingShare = obj
             } catch (e: Exception) { writeErr("share-in", e) }
         }
     }
