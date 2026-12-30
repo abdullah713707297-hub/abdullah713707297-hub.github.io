@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -84,7 +84,7 @@
 <div class="app" id="app" hidden>
   <header class="topbar app-top">
     <div class="brand-mini"><span class="emblem tiny"><span class="emblem-glyph">ذ</span></span><span>ذاكرتي</span></div>
-    <div class="sync" id="sync-dot" title="حالة المزامنة"><i></i><span id="sync-text">متزامن</span></div>
+    <div class="sync" id="sync-dot" title="حالة المزامنة"><i></i><span id="sync-text">محفوظ على جهازك</span></div>
     <button class="icon-btn" data-go="settings" aria-label="الإعدادات">⚙</button>
   </header>
 
@@ -113,7 +113,7 @@
       <div class="card glass storage-card">
         <div class="row between"><span class="small muted">المساحة المستخدمة</span><span class="small" id="st-storage">0 / 1 GB</span></div>
         <div class="bar"><i id="st-bar"></i></div>
-        <div class="row between small muted"><span id="st-sync">آخر مزامنة: —</span><span>الحد المجاني 1 GB</span></div>
+        <div class="row between small muted"><span id="st-sync">آخر مزامنة: —</span><span>محفوظ على جهازك</span></div>
       </div>
       <div class="section-head"><h4>آخر الإضافات</h4><button class="link-btn" data-go="library">الكل</button></div>
       <div class="list" id="home-recent"></div>
@@ -178,16 +178,15 @@
         <div class="set-row"><span>كلمة مرور الخزنة السرية</span><button class="chip" id="btn-vault-key">إعداد</button></div>
       </div>
       <div class="card glass">
-        <div class="set-row"><span>نسخة احتياطية كاملة</span><button class="chip" id="btn-export">تنزيل</button></div>
-        <div class="set-row"><span>استعادة من نسخة</span><button class="chip" id="btn-import">اختيار ملف</button></div>
-        <div class="set-row"><span>آخر نسخة نزّلتها</span><span class="small muted" id="last-backup">—</span></div>
+        <div class="set-row"><span>نسخة احتياطية (ملف)</span><button class="chip" id="btn-export">تنزيل</button></div>
+        <div class="set-row"><span>استعادة من ملف</span><button class="chip" id="btn-import">اختيار ملف</button></div>
+        <div class="set-row"><span>آخر نسخة سويتها</span><span class="small muted" id="last-backup">ما فيه</span></div>
       </div>
       <div class="card glass">
-        <div class="set-row"><span>الأجهزة والدخول</span><button class="chip" id="btn-devices">عرض</button></div>
+        <div class="set-row"><span>استيراد بياناتك القديمة من السحابة</span><button class="chip" id="btn-cloud-import">استيراد</button></div>
         <div class="set-row"><span>سجل النشاط</span><button class="chip" id="btn-activity">عرض</button></div>
         <div class="set-row"><span>النسخة</span><span class="small muted" id="app-version">—</span></div>
       </div>
-      <button class="btn btn-ghost wide danger" id="btn-signout">تسجيل الخروج</button>
       <p class="hint center">ذاكرتي — كل ما يهمك... محفوظ دائماً</p>
     </section>
   </main>
@@ -282,10 +281,35 @@
   <button class="btn btn-ghost wide" id="btn-recovery-done">حفظته، متابعة</button>
 </div>
 
+<div class="sheet" id="sheet-backup" hidden>
+  <div class="sheet-handle"></div>
+  <h3>نسخة احتياطية</h3>
+  <p class="hint">ينزل ملف واحد فيه كل شيء. لو حطيت كلمة سر، الملف يتشفّر ولا ينفتح إلا بها — ولو نسيتها ما فيه طريقة نرجعها.</p>
+  <label class="field"><span>كلمة سر للنسخة (اختياري)</span><input id="bk-pass" type="password" placeholder="اتركها فاضية لو ما تبي تشفير"></label>
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-backup-go">تنزيل النسخة</button><button class="btn btn-ghost" id="btn-backup-cancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="sheet-pass" hidden>
+  <div class="sheet-handle"></div>
+  <h3 id="pass-title">كلمة السر</h3>
+  <p class="hint" id="pass-hint"></p>
+  <input id="pass-input" class="pin-input" type="password" placeholder="كلمة السر">
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-pass-ok">متابعة</button><button class="btn btn-ghost" id="btn-pass-cancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="sheet-cloud" hidden>
+  <div class="sheet-handle"></div>
+  <h3>استيراد من السحابة</h3>
+  <p class="hint">للمرة الواحدة فقط: يدخل بحسابك القديم وينزّل كل اللي محفوظ هناك إلى هذا الجهاز.</p>
+  <label class="field"><span>البريد</span><input id="ci-email" type="email" placeholder="you@example.com"></label>
+  <label class="field"><span>كلمة المرور</span><input id="ci-pass" type="password" placeholder="••••••••"></label>
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-ci-go">استيراد</button><button class="btn btn-ghost" id="btn-ci-cancel">إلغاء</button></div>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=16"></script>
-<script src="app.js?v=17"></script>
+<script src="config.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
