@@ -171,6 +171,11 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 val p = pendingOpen
                 if (p != null) { pendingOpen = null; view.postDelayed({ handlePickedFile(Uri.parse(p)) }, 1500) }
+                val sh = pendingShare
+                if (sh != null) {
+                    pendingShare = null
+                    view.postDelayed({ js("MM.onShare(" + JSONObject.quote(sh.toString()) + ")") }, 2000)
+                }
             }
         }
         web.webChromeClient = object : WebChromeClient() {
