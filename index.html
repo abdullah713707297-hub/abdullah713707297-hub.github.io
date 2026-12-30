@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -139,14 +139,17 @@
       <div class="section-head"><h4>النسخ الاحتياطي</h4></div>
       <div class="card glass">
         <p class="small muted">نسخة واحدة فيها كل شيء: عناصرك ومجلداتك وملفاتك، وملفات جوالك (الصور والفيديو والتسجيلات والمستندات) في مكانها الأصلي.</p>
-        <button class="btn btn-gold wide" id="btn-backup-main">نسخ احتياطي</button>
-        <button class="btn btn-ghost wide" id="btn-restore-main">استعادة من ملف</button>
+        <button class="btn btn-gold wide" id="btn-backup-main" aria-label="نسخ احتياطي">نسخ احتياطي</button>
+        <button class="btn btn-ghost wide" id="btn-restore-main" aria-label="استعادة من ملف">استعادة من ملف</button>
         <p class="hint" id="bk-last">ما سويت نسخة بعد</p>
       </div>
       <div class="card glass">
         <div class="row between small muted"><span>آخر نسخة</span><span id="bk-when">—</span></div>
         <div class="row between small muted"><span>حجمها</span><span id="bk-size">—</span></div>
         <div class="row between small muted"><span>مشفّرة</span><span id="bk-enc">—</span></div>
+      </div>
+      <div class="card glass">
+        <div class="set-row"><span>الملفات الكبيرة والمكررة</span><button class="chip" id="btn-clean-b" aria-label="تنظيف المساحة">فتح</button></div>
       </div>
       <p class="hint center">بياناتك على جوالك بس. خذ نسخة كل فترة واحفظها برا الجوال.</p>
     </section>
@@ -222,11 +225,11 @@
   </main>
 
   <nav class="tabbar">
-    <button class="tab-btn active" data-tab="home"><span>⌂</span>الرئيسية</button>
-    <button class="tab-btn" data-tab="recent"><span>◷</span>الحديثة</button>
+    <button class="tab-btn active" data-tab="home" aria-label="الرئيسية"><span>⌂</span>الرئيسية</button>
+    <button class="tab-btn" data-tab="recent" aria-label="الحديثة"><span>◷</span>الحديثة</button>
     <button class="tab-add" id="btn-add" aria-label="إضافة">+</button>
-    <button class="tab-btn" data-tab="library"><span>▤</span>المجلدات</button>
-    <button class="tab-btn" data-tab="backup"><span>☁</span>النسخ الاحتياطي</button>
+    <button class="tab-btn" data-tab="library" aria-label="المجلدات"><span>▤</span>المجلدات</button>
+    <button class="tab-btn" data-tab="backup" aria-label="النسخ الاحتياطي"><span>☁</span>النسخ الاحتياطي</button>
   </nav>
 </div>
 
@@ -371,7 +374,7 @@
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=18"></script>
-<script src="app.js?v=23"></script>
+<script src="config.js?v=19"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
