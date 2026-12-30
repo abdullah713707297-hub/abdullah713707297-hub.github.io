@@ -1500,6 +1500,7 @@ function renderAutoBackup() {
   try { info = JSON.parse(window.MMNative.autoBackupInfo()); } catch (e) { }
   btn.textContent = info.enabled ? 'شغالة' : 'مقفلة';
   btn.classList.toggle('chip-on', !!info.enabled);
+  const nowBtn = $('#btn-auto-bk-now'); if (nowBtn) nowBtn.hidden = !info.enabled;
   const box = $('#auto-bk-info');
   if (box) {
     const n = Number(info.count || 0);
@@ -1625,9 +1626,17 @@ function wire() {
     try {
       const on = !window.MMNative.autoBackupEnabled();
       window.MMNative.setAutoBackup(on);
-      toast(on ? 'النسخة التلقائية شغالة' : 'وقفت النسخة التلقائية');
+      if (on) {
+        let r = ''; try { r = window.MMNative.runAutoBackupNow() || ''; } catch (e) { r = ''; }
+        toast(r.indexOf('نسخة') >= 0 ? 'شغالة، وسوّيت لك نسخة الحين' : 'النسخة التلقائية شغالة', 3000);
+      } else { toast('وقفت النسخة التلقائية'); }
       renderAutoBackup();
     } catch (e) { toast('ما تغيّر'); }
+  };
+  const abkNow = $('#btn-auto-bk-now'); if (abkNow) abkNow.onclick = () => {
+    let r = ''; try { r = window.MMNative.runAutoBackupNow() || ''; } catch (e) { r = ''; }
+    toast(r && r.indexOf('نسخة') >= 0 ? 'انحفظت نسخة جديدة' : 'ما قدرت أسوي نسخة', 3000);
+    renderAutoBackup();
   };
   document.querySelectorAll('#bk-roots input[data-root]').forEach(i => {
     const set = () => i.parentElement.classList.toggle('on', i.checked);
