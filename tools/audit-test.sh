@@ -154,6 +154,31 @@ adb shell input keyevent 4; sleep 2; shot 51b-account-filled.png
 tapid wc-create-go ac4 || tapxy 0.40 0.89; sleep 3; shot 52-home-new-name.png
 tap "المحذوفات" ac5 || tapxy 0.85 0.5; sleep 2; shot 53-trash-after-account.png
 
+# استعادة من ملف النسخة التلقائية: نمرر المسار للمحرك ونقرأ النتيجة من السجل
+BK=$(adb shell 'find /sdcard/Download -name "*.mmbackup" | sort | tail -1' | tr -d '\r')
+echo "BACKUP FILE: $BK" > "$OUT/restore-test.txt"
+adb shell am broadcast -a com.mymemory.app.RESTORETEST -n com.mymemory.app/.RestoreTestReceiver --es path "$BK" >/dev/null 2>&1
+sleep 8
+adb logcat -d 2>/dev/null | grep "RESTORE_TEST" | tail -3 >> "$OUT/restore-test.txt"
+cat "$OUT/restore-test.txt"
+
+# تسجيل الخروج من شاشة القفل: يرجّع للترحيب ولا يحذف بيانات
+tap "الرئيسية" loH || tapxy 0.9 0.9; sleep 2
+tapid btn-menu loM || tapxy 0.2 0.08; sleep 2
+adb shell input swipe 160 500 160 300 250; sleep 2
+tap "الإعدادات" lo0 || tapxy 0.5 0.77; sleep 3
+adb shell input swipe 160 200 160 600 250; sleep 1
+adb shell input swipe 160 200 160 600 250; sleep 1
+shot 60-settings-for-pin.png
+tapid btn-pin lo1 || tapxy 0.15 0.57; sleep 2; shot 61-pin-sheet.png
+tapid pin-new lo2 || tapxy 0.5 0.55; adb shell input text "1234"; sleep 1
+adb shell input keyevent 4; sleep 1
+tapid btn-pin-save lo3 || tapxy 0.5 0.78; sleep 2; shot 62-pin-set.png
+adb shell am force-stop com.mymemory.app; sleep 1
+adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8; shot 63-lock.png
+tap "تسجيل الخروج" lo4 || tapxy 0.5 0.92; sleep 3; shot 64-after-logout.png
+tap "تخطي الآن" lo5 || tapxy 0.5 0.81; sleep 3; shot 65-home-after-logout.png
+
 # «تخطي الآن» on a clean install
 adb shell pm clear com.mymemory.app >/dev/null 2>&1
 adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
