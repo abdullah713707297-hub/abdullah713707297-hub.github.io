@@ -23,7 +23,13 @@ class UiBackupFlowTest {
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 
         // bottom bar tab
-        assertTrue("backup tab visible", device.wait(Until.hasObject(By.text("النسخ الاحتياطي")), 30_000))
+        val shown = device.wait(Until.hasObject(By.text("النسخ الاحتياطي")), 30_000)
+        if (!shown) {
+            val bos = java.io.ByteArrayOutputStream()
+            device.dumpWindowHierarchy(bos)
+            val focus = device.executeShellCommand("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'")
+            throw AssertionError("backup tab visible? no. focus=[$focus] hierarchy=" + bos.toString("UTF-8").take(3000))
+        }
         device.findObject(By.text("النسخ الاحتياطي")).click()
         assertTrue("backup screen button", device.wait(Until.hasObject(By.text("نسخ احتياطي")), 10_000))
         device.findObject(By.text("نسخ احتياطي")).click()
