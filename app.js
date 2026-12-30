@@ -149,11 +149,16 @@ function saveCache() {
   if (!S.user) return;
   LS.set(cacheKey(S.user.id, 'data'), { profile: S.profile, folders: S.folders, items: S.items, at: S.syncedAt });
 }
+function syncLabel() {
+  const en = (S.lang === 'en');
+  const stamp = S.syncedAt ? when(S.syncedAt) : '—';
+  return (en ? 'Last sync: ' : 'آخر مزامنة: ') + stamp;
+}
 function setSync(state, text) {
   const d = $('#sync-dot'); if (!d) return;
   d.className = 'sync ' + (state === 'ok' ? '' : state);
   $('#sync-text').textContent = text;
-  if (state === 'ok') { const st = $('#st-sync'); if (st) st.textContent = 'آخر مزامنة: ' + when(S.syncedAt); }
+  if (state === 'ok') { const st = $('#st-sync'); if (st) st.textContent = syncLabel(); }
 }
 
 async function registerDevice() {
@@ -240,7 +245,7 @@ function renderHome() {
   const used = live.reduce((a, i) => a + Number(i.file_size || 0), 0);
   $('#st-storage').textContent = bytes(used) + ' / 1 GB';
   $('#st-bar').style.width = Math.min(100, used / (1024 * 1024 * 1024) * 100) + '%';
-  const st = $('#st-sync'); if (st) st.textContent = 'آخر مزامنة: ' + (S.syncedAt ? when(S.syncedAt) : '—');
+  const st = $('#st-sync'); if (st) st.textContent = syncLabel();
   const recent = $('#home-recent'); recent.innerHTML = '';
   live.slice(0, 6).forEach(i => recent.appendChild(itemRow(i)));
   if (!live.length) recent.appendChild(el('div', 'empty', 'ما فيه شيء محفوظ بعد.<br>اضغط + وأضف أول شيء.'));
