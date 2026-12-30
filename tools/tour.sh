@@ -44,14 +44,14 @@ tapxy() {
 }
 
 shot 01-home.png
-tap "القائمة" || tapxy 0.82 0.09
+tap "القائمة" || tapxy 0.27 0.095
 shot 02-menu.png
 tap "حول التطبيق" || true
 shot 03-about.png
-tap "القائمة" || tapxy 0.82 0.09
+tap "القائمة" || tapxy 0.27 0.095
 tap "النسخ الاحتياطي والاستعادة" || tapxy 0.5 0.28
 shot 04-backup.png
-tap "القائمة" || tapxy 0.82 0.09
+tap "القائمة" || tapxy 0.27 0.095
 tap "تنظيف المساحة" || tapxy 0.5 0.38
 sleep 6
 shot 05-clean.png
