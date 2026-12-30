@@ -411,7 +411,15 @@ async function importSharedFile(j) {
   await quickAdd({ kind, title: j.name || KIND_NAME[kind], body: j.text || '', file });
 }
 
+function mmBack() {
+  const open = document.querySelector('.sheet:not([hidden])');
+  if (open) { closeSheets(); return 'sheet'; }
+  if (S.route && S.route !== 'home') { show('home'); return 'home'; }
+  return 'exit';
+}
+
 const MM_EXTRA = {
+  onBack() { return mmBack(); },
   onShare(json) {
     let j = {};
     try { j = JSON.parse(json); } catch (e) { console.log('onShare parse fail ' + e); return; }
