@@ -355,6 +355,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** يقرأ النص العربي من صورة (base64) على الجهاز. يرجّع نص فاضي لو ما فيه نص. */
+        @JavascriptInterface fun ocrImage(b64: String): String {
+            return try {
+                val bytes = Base64.decode(b64, Base64.NO_WRAP)
+                val t = Ocr.text(this@MainActivity, bytes)
+                if (t.length > 6000) t.substring(0, 6000) else t
+            } catch (e: Throwable) {
+                android.util.Log.i("MyMemory", "ocrImage failed $e")
+                ""
+            }
+        }
+
         @JavascriptInterface fun putAppFile(name: String, b64: String) {
             File(filesDir, "app").mkdirs()
             File(filesDir, "app/" + name.replace("/", "_")).writeBytes(Base64.decode(b64, Base64.NO_WRAP))
