@@ -1565,11 +1565,20 @@ function wire() {
       return;
     }
     const tab = e.target.closest('[data-tab]');
-    if (tab) { show(tab.dataset.tab); return; }
+    if (tab) { show(tab.dataset.tab);
+      document.querySelectorAll('#quickbar .qb').forEach(b => b.classList.toggle('on', !!b.dataset.tab && b.dataset.tab === tab.dataset.tab));
+      return; }
     const add = e.target.closest('[data-add]');
     if (add) { openAdd(add.dataset.add); return; }
   });
   $('#btn-add').onclick = () => openSheet('sheet-add');
+  const addTop = $('#btn-add-top'); if (addTop) addTop.onclick = () => openSheet('sheet-add');
+  const searchTop = $('#btn-search-top');
+  if (searchTop) searchTop.onclick = () => {
+    const sb = $('.searchbar.home-search'); if (!sb) return;
+    const open = sb.classList.toggle('on');
+    if (open) $('#search').focus();
+  };
   $('#btn-menu').onclick = () => show('menu');
   $('#btn-voice').onclick = () => toggleVoice();
   $('#btn-camera').onclick = () => { closeSheets(); shootPhoto(); };
