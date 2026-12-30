@@ -82,7 +82,9 @@ sleep 1; adb shell input text "audit"; sleep 2; shot 16-search.png
 tap "الرئيسية" h4 || tapxy 0.9 0.9; sleep 2
 tapid btn-menu m1 || tapxy 0.2 0.08
 sleep 2; shot 17-menu.png
-tap "النسخ الاحتياطي" b1 || tapxy 0.5 0.2; sleep 2; shot 18-backup.png
+tap "النسخ الاحتياطي" b1 || tapxy 0.5 0.34; sleep 3; shot 18-backup.png
+adb shell input swipe 160 520 160 220 300; sleep 1; shot 18b-backup-scrolled.png
+adb shell input keyevent 4; sleep 2
 tapid btn-menu m2 || tapxy 0.2 0.08; sleep 1
 tap "الإعدادات" g1 || tapxy 0.5 0.6; sleep 2; shot 19-settings.png
 tapid btn-theme th1 || tapxy 0.16 0.42; sleep 3; shot 20-dark.png
