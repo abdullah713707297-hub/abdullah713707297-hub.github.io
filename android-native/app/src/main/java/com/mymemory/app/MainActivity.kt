@@ -1,0 +1,154 @@
+package com.mymemory.app
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.Executors
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var web: WebView
+    private val engine by lazy { BackupEngine(this) }
+    private val io = Executors.newSingleThreadExecutor()
+    private var pendingBackup: JSONObject? = null
+
+    private val createDoc = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+        val req = pendingBackup
+        pendingBackup = null
+        if (uri == null || req == null) { js("MM.onCancel()"); return@registerForActivityResult }
+        io.execute {
+            try {
+                val out = contentResolver.openOutputStream(uri)
+                if (out == null) throw IllegalStateException("ما قدرنا نكتب الملف")
+                val n = engine.writeBackup(out, req.optString("password").ifEmpty { null },
+                    req.optString("question").ifEmpty { null }, req.optString("answer").ifEmpty { null },
+                    req.optString("app_data", "{}")) { done, total, path -> js("MM.onProgress($done,$total,${JSONObject.quote(path)})") }
+                js("MM.onBackupDone($n,${JSONObject.quote(uri.toString())})")
+            } catch (e: Exception) {
+                js("MM.onError(${JSONObject.quote(e.message ?: "فشل النسخ")})")
+            }
+        }
+    }
+
+    private val openDoc = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) { js("MM.onCancel()"); return@registerForActivityResult }
+        io.execute {
+            try {
+                val tmp = File(cacheDir, "inspect.mmbak")
+                contentResolver.openInputStream(uri).use { input ->
+                    if (input == null) throw IllegalStateException("ما قدرنا نقرأ الملف")
+                    tmp.outputStream().use { o -> input.copyTo(o, Archive.CHUNK) }
+                }
+                val reader = ArchiveReader(tmp)
+                val header = reader.readHeader()
+                val q = engine.question(header)
+                val hasPass = (header.optJSONArray("wraps") ?: org.json.JSONArray()).let { w ->
+                    (0 until w.length()).any { w.getJSONObject(it).optString("type") == "password" }
+                }
+                val info = JSONObject().put("question", q ?: JSONObject.NULL).put("has_password", hasPass)
+                    .put("files", header.optJSONArray("files")?.length() ?: 0)
+                    .put("bytes", header.optLong("total_bytes", 0L))
+                    .put("created_at", header.optLong("created_at", 0L))
+                js("MM.onFileInfo(${JSONObject.quote(info.toString())},${JSONObject.quote(uri.toString())})")
+            } catch (e: Exception) {
+                js("MM.onError(${JSONObject.quote(e.message ?: "الملف غير صالح")})")
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this)
+        setContentView(web)
+        WebView.setWebContentsDebuggingEnabled(true)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = true
+        web.settings.mediaPlaybackRequiresUserGesture = false
+        val loader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: android.webkit.WebResourceRequest) =
+                loader.shouldInterceptRequest(request.url)
+        }
+        web.webChromeClient = WebChromeClient()
+        web.addJavascriptInterface(Bridge(), "MMNative")
+        web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+    }
+
+    private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+
+    private fun needAllFiles() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:$packageName")))
+            } catch (e: Exception) {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            }
+        }
+    }
+
+    inner class Bridge {
+        @JavascriptInterface fun hasAllFiles(): Boolean =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
+
+        @JavascriptInterface fun requestAllFiles() = needAllFiles()
+
+        @JavascriptInterface fun startBackup(json: String) {
+            pendingBackup = JSONObject(json)
+            runOnUiThread { createDoc.launch("عبدالله مصلح.mmbackup") }
+        }
+
+        @JavascriptInterface fun chooseBackupFile() {
+            runOnUiThread { openDoc.launch(arrayOf("*/*")) }
+        }
+
+        @JavascriptInterface fun startRestore(json: String, uri: String) {
+            val req = JSONObject(json)
+            io.execute {
+                try {
+                    val r = engine.restore(Uri.parse(uri), req.optString("password").ifEmpty { null },
+                        req.optString("answer").ifEmpty { null }, req.optString("policy", "skip")) { done, total, path ->
+                        js("MM.onProgress($done,$total,${JSONObject.quote(path)})")
+                    }
+                    js("MM.onRestoreDone(${JSONObject.quote(r.toString())})")
+                } catch (e: Exception) {
+                    js("MM.onError(${JSONObject.quote(e.message ?: "فشل الاستعادة")})")
+                }
+            }
+        }
+
+        @JavascriptInterface fun putAppFile(name: String, b64: String) {
+            File(filesDir, "app").mkdirs()
+            File(filesDir, "app/" + name.replace("/", "_")).writeBytes(Base64.decode(b64, Base64.NO_WRAP))
+        }
+
+        @JavascriptInterface fun getAppFile(name: String): String {
+            val f = File(filesDir, "app/" + name.replace("/", "_"))
+            if (!f.exists()) return ""
+            return Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+        }
+
+        @JavascriptInterface fun listAppFiles(): String {
+            val d = File(filesDir, "app")
+            val arr = org.json.JSONArray()
+            d.listFiles()?.forEach { arr.put(it.name) }
+            return arr.toString()
+        }
+    }
+}
