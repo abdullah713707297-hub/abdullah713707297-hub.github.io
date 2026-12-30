@@ -240,6 +240,8 @@ class MainActivity : AppCompatActivity() {
             pendingShare = JSONObject().put("kind", if (text.trim().startsWith("http")) "link" else "text")
                 .put("text", text).put("title", subj)
             android.util.Log.i("MyMemory", "share in (text): " + text.take(60))
+            i.action = null
+            i.removeExtra(Intent.EXTRA_TEXT)
             return
         }
         io.execute {
@@ -262,6 +264,8 @@ class MainActivity : AppCompatActivity() {
                     .put("mime", mime).put("size", dest.length()).put("text", text)
                 android.util.Log.i("MyMemory", "share in: " + obj)
                 pendingShare = obj
+                i.action = null
+                i.removeExtra(Intent.EXTRA_STREAM)
                 js("MM.onShare(" + JSONObject.quote(obj.toString()) + ")")
             } catch (e: Exception) { writeErr("share-in", e) }
         }
