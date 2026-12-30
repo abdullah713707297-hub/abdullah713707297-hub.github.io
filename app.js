@@ -247,9 +247,34 @@ function signInLocal(email) {
   return createLocalAccount(e.split('@')[0], '', e);
 }
 function skipWelcome() {
+  const cur = currentAccount();
+  if (cur && !cur.guest) return cur;   /* فيه حساب مسجّل: لا نمسحه */
   const acc = { first: '', last: '', email: '', guest: true, at: nowISO() };
   setCurrentAccount(acc);
   return acc;
+}
+/** فتح شاشة الحساب من داخل التطبيق (تعديل الاسم أو تبديل الحساب) — البيانات والقفل ما ينلمسون. */
+let accountFromApp = false;
+function openAccountScreen() {
+  accountFromApp = true;
+  const cur = currentAccount();
+  if (cur && !cur.guest) {
+    const f = document.querySelector('#wc-first'), l = document.querySelector('#wc-last'), e = document.querySelector('#wc-email');
+    if (f) f.value = cur.first || ''; if (l) l.value = cur.last || ''; if (e) e.value = cur.email || '';
+  }
+  const x = document.querySelector('#wc-close'); if (x) x.hidden = false;
+  show('welcome');
+}
+function closeAccountScreen() {
+  accountFromApp = false;
+  const x = document.querySelector('#wc-close'); if (x) x.hidden = true;
+  show('home'); renderHome();
+}
+function accountLabel() {
+  const cur = currentAccount();
+  if (!cur || cur.guest) return 'بدون حساب';
+  const full = [cur.first, cur.last].filter(Boolean).join(' ').trim();
+  return full || cur.email || 'بدون حساب';
 }
 
 function show(name) {
@@ -1602,7 +1627,22 @@ function wire() {
     openSheet('sheet-wc-create');
   };
   if (wcHave) wcHave.onclick = () => { $('#wc-si-email').value = ''; openSheet('sheet-wc-signin'); };
-  if (wcSkip) wcSkip.onclick = () => { skipWelcome(); show('home'); toast('تقدر تنشئ حساب لاحقاً'); };
+  if (wcSkip) wcSkip.onclick = () => {
+    if (accountFromApp) return closeAccountScreen();
+    skipWelcome(); show('home'); toast('تقدر تنشئ حساب لاحقاً');
+  };
+  const wcClose = $('#wc-close'); if (wcClose) wcClose.onclick = closeAccountScreen;
+  const accChip = $('#btn-account');
+  if (accChip) accChip.onclick = openAccountScreen;
+  const lockOut = $('#btn-lock-out');
+  if (lockOut) lockOut.onclick = () => {
+    /* خروج من الحساب فقط: البيانات والقفل يبقون زي ما هم */
+    try { LS.set(ACCCUR, 'null'); } catch (e) { }
+    accountFromApp = true;
+    const x = document.querySelector('#wc-close'); if (x) x.hidden = false;
+    show('welcome');
+    toast('خرجت من الحساب — بياناتك باقية', 3000);
+  };
   const wcc = $('#wc-create-cancel'); if (wcc) wcc.onclick = closeSheets;
   const wsc = $('#wc-si-cancel'); if (wsc) wsc.onclick = closeSheets;
   const wcgo = $('#wc-create-go');
@@ -1611,6 +1651,7 @@ function wire() {
     if (!f) return toast('اكتب اسمك الأول');
     if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('اكتب بريد صحيح');
     createLocalAccount(f, l, e);
+    accountFromApp = false; const wcx = document.querySelector('#wc-close'); if (wcx) wcx.hidden = true;
     closeSheets(); show('home'); renderHome();
     toast('أهلاً ' + f + ' 👋', 3000);
   };
@@ -1619,6 +1660,7 @@ function wire() {
     const e = $('#wc-si-email').value.trim();
     if (!e) return toast('اكتب بريدك');
     const acc = signInLocal(e);
+    accountFromApp = false; const wcx2 = document.querySelector('#wc-close'); if (wcx2) wcx2.hidden = true;
     closeSheets(); show('home'); renderHome();
     toast(acc.first ? ('أهلاً ' + acc.first) : 'دخلت', 2500);
   };
