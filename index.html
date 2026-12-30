@@ -8,14 +8,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body>
-<div class="bg-art" aria-hidden="true">
-  <i class="bg-glow"></i><i class="bg-lattice"></i>
-  <span class="bg-word">ذاكرتي</span>
-  <span class="bg-word small">ذاكرتي</span>
-</div>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="emblem-name" viewBox="0 0 120 56">
+    <text x="60" y="32" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="-0.8">ذاكرتي</text>
+    <path d="M34 42H86" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".5" fill="none"/>
+    <path d="M60 47.6l3.2 3.2-3.2 3.2-3.2-3.2z" opacity=".75"/>
+  </symbol>
+  <symbol id="emblem-name-min" viewBox="0 0 120 40">
+    <text x="60" y="32" text-anchor="middle" font-size="34" font-weight="800" letter-spacing="-1">ذاكرتي</text>
+  </symbol>
+</svg>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
 
 <!-- ============ AUTH ============ -->
@@ -60,7 +65,7 @@
 <!-- ============ LOCK ============ -->
 <section class="screen lock" id="screen-lock" data-screen="lock" hidden>
   <div class="lock-wrap">
-    <div class="emblem small"><span class="emblem-glyph">ذ</span></div>
+    <div class="emblem small"><svg class="emblem-word" aria-hidden="true"><use href="#emblem-name"/></svg></div>
     <h2>التطبيق مقفل</h2>
     <p class="hint" id="lock-sub">اكتب رمز PIN للمتابعة</p>
     <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
@@ -75,7 +80,7 @@
   <button class="icon-btn wc-close" id="wc-close" hidden aria-label="إغلاق">✕</button>
   <div class="wc-art"><i></i><i></i><i></i></div>
   <div class="wc-wrap">
-    <div class="wc-emblem"><span>ذ</span></div>
+    <div class="wc-emblem"><svg class="emblem-word" aria-hidden="true"><use href="#emblem-name"/></svg></div>
     <h1 class="wc-name">ذاكرتي</h1>
     <p class="wc-line">كل شي يهمك… في مكان واحد</p>
     <p class="wc-sub">محفوظ على جوالك بس، ما يطلع لأي مكان</p>
@@ -133,7 +138,7 @@
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app" hidden>
   <header class="topbar app-top">
-    <div class="emblem-ring"><span class="emblem-glyph">ذ</span></div>
+    <div class="emblem-ring"><svg class="emblem-word" aria-hidden="true"><use href="#emblem-name-min"/></svg></div>
     <div class="head-center">
       <h1>ذاكرتي</h1>
       <p>مخزنك الخاص لكل ما يهمك</p>
@@ -291,7 +296,7 @@
           <button class="mm-title" id="menu-title" aria-label="من أنا">ذاكرتي</button>
           <p class="mm-tag">— كل ما يهمك، محفوظ دائماً —</p>
         </div>
-        <div class="mm-badge">ذ</div>
+        <div class="mm-badge"><svg class="emblem-word" aria-hidden="true"><use href="#emblem-name-min"/></svg></div>
       </div>
 
       <div class="mm-list">
@@ -347,7 +352,7 @@
     <section class="screen tab" id="screen-about" data-screen="about" hidden>
       <div class="section-head"><h4>حول التطبيق</h4></div>
       <div class="card glass about">
-        <div class="emblem small"><span class="emblem-glyph">ذ</span></div>
+        <div class="emblem small"><svg class="emblem-word" aria-hidden="true"><use href="#emblem-name"/></svg></div>
         <h3>ذاكرتي</h3>
         <p class="small muted">مخزنك الخاص لكل ما يهمك: ملاحظات، ملفات، صور، وروابط — على جوالك، ومعك نسخة احتياطية تحفظها برا الجوال.</p>
         <div class="set-row"><span>الإصدار</span><span class="small muted" id="about-version">—</span></div>
