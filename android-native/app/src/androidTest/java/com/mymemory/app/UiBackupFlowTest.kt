@@ -65,8 +65,17 @@ class UiBackupFlowTest {
         }
         assertTrue("the app never recorded a finished backup", json != null)
         val uri = json!!.getString("uri")
-        val size = json.optLong("size", -1)
-        assertTrue("recorded uri should point at the backup: $uri", uri.contains(".mmbackup"))
-        assertTrue("the file on disk must not be empty (size=$size, uri=$uri)", size > 0)
+        var name = ""
+        var size = json.optLong("size", -1)
+        ctx.contentResolver.query(android.net.Uri.parse(uri), null, null, null, null)?.use { c ->
+            if (c.moveToFirst()) {
+                val ni = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                val si = c.getColumnIndex(android.provider.OpenableColumns.SIZE)
+                if (ni >= 0) name = c.getString(ni) ?: ""
+                if (si >= 0 && size <= 0) size = c.getLong(si)
+            }
+        }
+        assertTrue("the saved document should be a .mmbackup (name=$name uri=$uri)", name.endsWith(".mmbackup"))
+        assertTrue("the saved backup must not be empty (size=$size name=$name)", size > 0)
     }
 }
