@@ -284,6 +284,7 @@ html[data-theme="light"] .hero-glyph{color:var(--gold)}
 .round-btn{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;
   background:var(--glass);border:1px solid var(--line);color:var(--ink)}
 .round-btn:active{transform:scale(.96)}
+.round-btn:focus,.tab-btn:focus,.menu-row:focus{outline:none}
 .bell-dot{position:absolute;top:7px;inset-inline-end:9px;width:8px;height:8px;border-radius:50%;background:var(--gold);
   box-shadow:0 0 0 2px #fff}
 
