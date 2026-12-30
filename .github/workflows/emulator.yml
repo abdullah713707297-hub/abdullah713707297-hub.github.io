@@ -23,10 +23,9 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            cd android-native
-            gradle assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            gradle -p android-native assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace
+            adb install -r android-native/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r android-native/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
             adb shell am instrument -w -e class com.mymemory.app.BackupEngineTest com.mymemory.app.test/androidx.test.runner.AndroidJUnitRunner
       - uses: actions/upload-artifact@v4
