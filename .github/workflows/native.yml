@@ -24,7 +24,9 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
           KS_PATH: ${{ github.workspace }}/android-native/android.keystore
           KS_ALIAS: mymemory
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: |
+          gradle testDebugUnitTest --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: mymemory-native
