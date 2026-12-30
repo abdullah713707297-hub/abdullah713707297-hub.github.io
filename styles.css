@@ -206,9 +206,11 @@ html[data-theme="light"] .sheet{background:linear-gradient(180deg,#fff,#f6f8ff)}
 .hero-sub{margin:4px 0 0;color:var(--muted);font-size:13px}
 .home-search{margin:14px 0 6px}
 .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.cat{position:relative;border-radius:18px;padding:12px 14px;padding-inline-end:62px;border:1px solid rgba(255,255,255,.08);
-  text-align:right;color:#fff;display:flex;flex-direction:column;gap:6px;min-height:92px}
-.cat .cat-ico{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);font-size:26px}
+.cat{position:relative;border-radius:18px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);
+  text-align:start;color:#fff;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-height:86px}
+.cat .cat-ico{flex:0 0 auto;font-size:24px;line-height:1}
+.cat .cat-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat b{font-size:16px}
 .cat small{color:rgba(255,255,255,.85);font-size:12px}
 .cat.purple{background:linear-gradient(140deg,#3a1f6b,#221346)}
@@ -253,3 +255,8 @@ html[data-theme="light"] .hero-glyph{color:var(--gold)}
 .card .row.between{align-items:center;gap:12px}
 .card .row.between > span:first-child{white-space:nowrap;flex:0 0 auto}
 .card .row.between > span:last-child{flex:1 1 auto;text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.profile-card{gap:14px}
+.profile-card > div{min-width:0}
+.topbar .brand-mini{gap:10px}
+.brand-mini > span:last-child{margin-inline-start:2px}
