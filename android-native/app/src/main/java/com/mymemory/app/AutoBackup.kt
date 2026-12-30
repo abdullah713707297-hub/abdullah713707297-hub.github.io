@@ -73,7 +73,8 @@ object AutoBackup {
             val json = String(snap.readBytes(), Charsets.UTF_8)
             FileOutputStream(out).use { fos ->
                 BackupEngine(c).writeBackup(fos, null, null, null, json, null,
-                    Regex("\"email\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.get(1) ?: "") { _, _, _ -> }
+                    (Regex("\"account_email\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.get(1)
+                        ?: Regex("\"email\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.get(1) ?: "")) { _, _, _ -> }
             }
             prune()
             c.getSharedPreferences("mm", Context.MODE_PRIVATE).edit().putLong("auto_bk_at", System.currentTimeMillis()).apply()
