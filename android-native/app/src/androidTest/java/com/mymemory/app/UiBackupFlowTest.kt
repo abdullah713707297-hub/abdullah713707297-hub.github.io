@@ -77,5 +77,8 @@ class UiBackupFlowTest {
         }
         assertTrue("the saved document should be a .mmbackup (name=$name uri=$uri)", name.endsWith(".mmbackup"))
         assertTrue("the saved backup must not be empty (size=$size name=$name)", size > 0)
+        // leave nothing behind for the restore test to pick by mistake
+        File(Environment.getExternalStorageDirectory(), "Download").listFiles()
+            ?.filter { it.name.endsWith(".mmbackup") }?.forEach { it.delete() }
     }
 }
