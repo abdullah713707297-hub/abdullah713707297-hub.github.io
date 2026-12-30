@@ -56,13 +56,16 @@ shot 04-home-two.png
 # recent list, favourite the top row
 tap "الحديثة" r1 || tapxy 0.72 0.9
 sleep 2; shot 05-recent.png
-tapxy 0.86 0.30; sleep 2; shot 06-fav-on.png
+# back button must close an open item, not the app
+tapxy 0.5 0.30; sleep 2; shot 05b-item-open.png
+adb shell input keyevent 4; sleep 2; shot 05c-back-closed.png
+tapxy 0.23 0.30; sleep 2; shot 06-fav-on.png
 tap "الرئيسية" h1 || tapxy 0.9 0.9; sleep 2; shot 07-home-fav-count.png
 tap "المفضلة" f1 || tapxy 0.15 0.55; sleep 2; shot 08-favorites.png
 
 # delete one item from the recent list
 tap "الحديثة" r2 || tapxy 0.72 0.9; sleep 2
-tapxy 0.90 0.22; sleep 2; shot 09-item-menu.png
+tapxy 0.13 0.30; sleep 2; shot 09-item-menu.png
 tap "حذف" d1 || tapxy 0.5 0.62; sleep 2; shot 10-delete-confirm.png
 tap "نعم" d2 || tap "حذف" d2 || tapxy 0.62 0.55; sleep 2; shot 11-after-delete.png
 tap "الرئيسية" h2 || tapxy 0.9 0.9; sleep 2; shot 12-home-after-delete.png
