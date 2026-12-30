@@ -61,6 +61,15 @@ class UiRestoreFlowTest {
         var ok = false
         for (i in 0 until 40) { if (record.exists() && record.length() > 0) { ok = true; break }; Thread.sleep(1000) }
         assertTrue("a backup was recorded before restore", ok)
+        val recJson = org.json.JSONObject(record.readText())
+        var savedName = ""
+        ctx.contentResolver.query(android.net.Uri.parse(recJson.getString("uri")), null, null, null, null)?.use { c ->
+            if (c.moveToFirst()) {
+                val ni = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                if (ni >= 0) savedName = c.getString(ni) ?: ""
+            }
+        }
+        assertTrue("could not read the saved name", savedName.isNotEmpty())
 
         // the format: the phone copy is gone
         photo.delete()
@@ -70,18 +79,18 @@ class UiRestoreFlowTest {
         assertTrue("restore button", tap("استعادة من ملف", 15_000))
 
         // system file picker: find the archive (Recent, else Downloads)
-        var picked = device.wait(Until.hasObject(By.textContains("mmbackup")), 15_000)
+        var picked = device.wait(Until.hasObject(By.text(savedName)), 15_000)
         if (!picked) {
             device.findObject(By.desc("Show roots"))?.click()
             device.wait(Until.hasObject(By.textContains("Downloads")), 8_000)
             device.findObject(By.textContains("Downloads"))?.click()
-            picked = device.wait(Until.hasObject(By.textContains("mmbackup")), 12_000)
+            picked = device.wait(Until.hasObject(By.text(savedName)), 12_000)
         }
         if (!picked) {
             val bos = java.io.ByteArrayOutputStream(); device.dumpWindowHierarchy(bos)
             throw AssertionError("archive not visible in the picker: " + bos.toString("UTF-8").take(2500))
         }
-        device.findObject(By.textContains("mmbackup")).click()
+        device.findObject(By.text(savedName)).click()
 
         // restore sheet -> go
         val sheetUp = device.wait(Until.hasObject(By.textContains("ابدأ الاستعادة")), 25_000)
