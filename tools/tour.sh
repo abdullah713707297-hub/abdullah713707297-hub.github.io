@@ -44,24 +44,30 @@ tapxy() {
 }
 
 shot 01-home.png
-tap "النسخ الاحتياطي" || tapxy 0.125 0.9
-shot 02-backup.png
-tap "تنظيف المساحة" || tapxy 0.15 0.72
+tap "القائمة" || tapxy 0.82 0.09
+shot 02-menu.png
+tap "حول التطبيق" || true
+shot 03-about.png
+tap "القائمة" || tapxy 0.82 0.09
+tap "النسخ الاحتياطي والاستعادة" || tapxy 0.5 0.28
+shot 04-backup.png
+tap "القائمة" || tapxy 0.82 0.09
+tap "تنظيف المساحة" || tapxy 0.5 0.38
 sleep 6
-shot 03-clean.png
+shot 05-clean.png
 tap "الإعدادات" || true
-shot 04-settings.png
+shot 06-settings.png
 tap "فتح بالبصمة" || true
 sleep 4
-shot 05-biometric-settings.png
+shot 07-biometric-settings.png
 adb shell input keyevent 4
 sleep 3
-shot 06-settings-back.png
+shot 08-settings-back.png
 tapxy 0.875 0.9
-shot 07-home-again.png
+shot 09-home-again.png
 tapxy 0.125 0.9
 tap "نسخ احتياطي" || true
-shot 08-backup-sheet.png
+shot 10-backup-sheet.png
 
 adb logcat -d | grep -iE "chromium|WebView|MyMemory|AndroidRuntime" | tail -60 > "$OUT/logcat.txt"
 ls -la "$OUT"
