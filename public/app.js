@@ -473,6 +473,7 @@ async function quickAdd(o) {
     row.file_path = path; row.file_name = o.file.name; row.file_mime = o.file.type || 'application/octet-stream'; row.file_size = o.file.size;
   }
   if (o.remind_at) row.remind_at = o.remind_at;
+  if (o.ocr) row.ocr = o.ocr;
   await rest('items', { method: 'POST', body: row });
   pushItemFront(row);
   saveCache(); refreshLists();
@@ -582,7 +583,11 @@ async function captureDone(kind, key, name, size) {
     const file = new File([blob], name || key, { type: mime });
     const t = new Date(), p2 = (n) => String(n).padStart(2, '0');
     const stamp = p2(t.getDate()) + '-' + p2(t.getMonth() + 1) + ' ' + p2(t.getHours()) + ':' + p2(t.getMinutes());
-    await quickAdd({ kind: kind === 'voice' ? 'audio' : 'image', title: (kind === 'voice' ? 'تسجيل صوتي · ' : 'صورة · ') + stamp, file });
+    let ocr = '';
+    if (kind !== 'voice' && NATIVE) {
+      try { toast('نقرأ النص من الصورة…', 2000); ocr = window.MMNative.ocrImage(b64) || ''; } catch (e) { ocr = ''; }
+    }
+    await quickAdd({ kind: kind === 'voice' ? 'audio' : 'image', title: (kind === 'voice' ? 'تسجيل صوتي · ' : 'صورة · ') + stamp, file, ocr });
     closeSheets();
   } catch (e) { toast('ما انحفظ: ' + e.message, 4000); }
   setCaptureBusy(false);
@@ -690,6 +695,7 @@ function renderRecent() {
     const q = S.query.toLowerCase();
     list = list.filter(i => (i.title || '').toLowerCase().includes(q) || (i.body || '').toLowerCase().includes(q) ||
       (i.url || '').toLowerCase().includes(q) || (i.file_name || '').toLowerCase().includes(q) ||
+      (i.ocr || '').toLowerCase().includes(q) ||
       (i.tags || []).join(' ').toLowerCase().includes(q));
   }
   const cat = CATS.find(c => c.kind === S.kindFilter);
@@ -1492,6 +1498,10 @@ function applyTheme(t) {
   LS.set('mm_theme', t);
 }
 const CHANGELOG = {
+  '3.6.6': [
+    'البحث العربي داخل الصور: لما تصوّر صورة فيها نص عربي، التطبيق يقرأ النص ويحفظه معها، وتلقاه بالبحث',
+    'القراءة على جهازك فقط — بدون إنترنت وبدون أي تكلفة'
+  ],
   '3.6.5': [
     'زر «الحساب» في الإعدادات: يفتح شاشة الحساب وتعدّل اسمك ولقبك وبريدك في أي وقت',
     '«تسجيل الخروج» صار يشتغل: يرجّعك لشاشة الترحيب وبياناتك تبقى مكانها',
