@@ -55,9 +55,10 @@ adb shell rm -rf "/sdcard/Download/ذاكرتي-نسخ" 2>/dev/null
 for n in 1 2 3; do
   adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver >/dev/null 2>&1
   sleep 9
-  adb shell ls -l "/sdcard/Download/ذاكرتي-نسخ" > "$OUT/autobk-$n.txt" 2>&1
+  adb shell 'find /sdcard/Download -name "*.mmbackup" -printf "%f %s bytes\n" | sort' > "$OUT/autobk-$n.txt" 2>&1
 done
-adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "نسختك|نسخة" | head -4 > "$OUT/autobk-notif.txt"
+adb shell dumpsys notification --noredact 2>/dev/null | grep -c "نسختك الأسبوعية جاهزة" > "$OUT/autobk-notif.txt" 2>&1
+adb logcat -d 2>/dev/null | grep "auto backup wrote" | tail -5 > "$OUT/autobk-log.txt"
 adb shell dumpsys alarm 2>/dev/null | grep -i mymemory | head -6 > "$OUT/autobk-alarm.txt"
 cat "$OUT/autobk-3.txt"
 
