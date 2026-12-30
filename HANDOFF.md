@@ -356,3 +356,38 @@ NEXT: read the feature screenshots, fix, then publish with `gh workflow run nati
 - Also fixed this round: item titles clamp to 2 lines; file subtitle no longer repeats the name; capture titles are Arabic with date+time; label uses no parentheses (bidi).
 - Published: asset 2,779,451 bytes, versionName 3.6.0-native; version.json 3.6.0 / 39 on root + public.
 - Remaining for the four: weekly auto-backup, on-device Arabic OCR (heavy), plus the full screen/flow audit.
+
+## 2026-12-31 01:30 — 3.6.6 work in progress (NOT published)
+
+Live channel is still **3.6.5 / versionCode 44**. 3.6.6 (versionCode 45) is built in the repo but not released.
+
+What 3.6.6 contains, and where:
+- **Arabic OCR**: `android-native/app/src/main/assets/tessdata/ara.traineddata`, `Ocr.kt`, `MainActivity.ocrImage()`, `app.js` (`captureDone` → `row.ocr`, search includes `i.ocr`). JitPack repo added in `settings.gradle.kts`, `tesseract4android:4.9.0` in `build.gradle.kts`. CI builds the debug APK fine (run 52851454791 step 7 success); the emulator OCR accuracy test is still running.
+- **Emblem**: «ذاكرتي» inside the circle instead of «ذ». SVG symbols `#emblem-name` (full, with rule + diamond) and `#emblem-name-min` (header/small) at the top of `index.html`; `.emblem-word` CSS; header ring widened 46 → 56px. Used in welcome, lock, header, menu badge, account screen. The earlier page watermark `.bg-art` was removed (he meant the circle, not the page).
+- **Top icon row**: `#quickbar` under the header (＋ / بحث / النسخ / المجلدات / الحديثة / الرئيسية); bottom `.tabbar` hidden; big home search bar hidden and opened by the بحث icon; `app.js` syncs `.on` state and wires `#btn-add-top`, `#btn-search-top`.
+- **من أنا page**: `#screen-aboutme` (`data-screen="aboutme"`, added to the `show()` whitelist), menu row `data-tab="aboutme"`, photo `me.webp` (copied from athkar `app/res/drawable-nodpi/avatar.webp`), texts copied verbatim from athkar `MainActivity.java` about-me overlay, «عن التطبيق» written truthfully about ذاكرتي, rights line.
+
+Web files uploaded to root + `public/` + `assets/www` (index.html, styles.css, app.js, me.webp). Versions in HTML: styles.css?v=34, app.js?v=37.
+
+Next, in order:
+1. Read OCR test result from audit run 52851454791 (`ocr-test.txt` artifact) — report the measured number honestly.
+2. Verify emblem + top row + من أنا inside the emulator (not just the browser) and screenshot.
+3. Publish 3.6.6 (gradle 45 → `native.yml -f publish=true` → check versionName inside APK → version.json 3.6.6/45 to root + public → curl verify).
+4. **Mandatory sign-in**: remove «تخطي الآن» and require create/sign-in before entering, including for users with existing data. Must test that an existing local account/data set still opens and that no path locks the user out of his data. Do not ship untested.
+
+### Account-bound restore (added 01:31, built but NOT tested)
+- `BackupEngine.writeBackup(..., accountEmail)` writes `account_email` into the archive header (normalized lowercase).
+- `BackupEngine.restore(..., expectedEmail)` compares it before writing anything; on mismatch returns `{account_mismatch:true, backup_email_masked:"ab***@gmail.com", written:0,...}` and deletes the temp copy. Backups with an empty/missing `account_email` (older ones) restore normally.
+- `AutoBackup` passes the email parsed out of `files/app/snapshot.json`; `MainActivity` passes `account_email` from the JS request in both directions.
+- `app.js` sends `account_email: currentAccount().email` on backup and restore, and `MM.onRestoreDone` shows «هذي النسخة لحساب ثاني (ab***@…)… ما تغيّر شي عندك» and returns without applying data.
+- Test both paths before publishing: same email restores; different email is refused with the masked hint; an old backup with no email restores.
+
+## 2026-12-31 02:45 — نشر 3.6.6 (APK 45)
+- نُشرت نسخة 3.6.6 (versionCode 45) على قناة التحديث: APK على release `apk` (32.4MB، بُني من مصدر الريبو بعد كل تعديلات الويب) + version.json في الجذر و public/.
+- متحقَّق منه بصريًا من شاشات إيميوليتر بحجم 320 و390: الشعار الدائري فيه «ذاكرتي» كامل بدون قص (z1/z2)، الشريط العلوي بأيقوناته وتسمياته، الرأس الجديد، شاشة الترحيب بدون «تخطي الآن».
+- صفحة «من أنا» متحقَّقة بحجم جوال 390x844 على النسخة الحيّة (سكرين شوت بعد تجاوز الكاش): الصورة والاسم والوسوم وقصتي/رسالتي/التعليم.
+- غير متحقَّق بعد: ربط الاستعادة بالحساب نهاية-لنهاية. اختبار RESTORETEST على إيميوليتر أثبت أن ملف النسخة **التلقائية الأسبوعية** يخرج بـ account_email فاضي، لأن snapshot.json ما فيه إيميل الحساب (الregex في AutoBackup.runNow ما يلقى "email"). النسخ اليدوية من داخل التطبيق تمرر الإيميل (app.js:1876 → MainActivity:347 → BackupEngine.writeBackup)، لكن ما اختُبرت نهاية-لنهاية.
+- أُصلح: snapshot.json صار يحمل `account_email` (app.js pushSnapshot) وAutoBackup.runNow يقرأه ثم يرجع لregex القديم.
+- **متحقَّق نهاية-لنهاية (تشغيل 52864713909، ملف النسخة التلقائية 5099 بايت):** نفس الإيميل → ok، 3 ملفات مكتوبة. إيميل ثاني (other@test.com) → `mismatch masked=ab***@test.com written=0` (ولا ملف انكتب). ونسخة بلا إيميل (تشغيل 52862456382، account_email فاضي) → رجعت عادي 3 ملفات. الحالات الثلاث كلها مُثبتة.
+- المتبقي: بناء ونشر 3.6.7 (versionCode 46) لأن 3.6.6 المنشورة ما فيها إصلاح الإيميل، + CHANGELOG['3.6.7'].
+- OCR: «ذاكرتي تحفظ كل شيء» (السطر الأول) ما تُقرأ، والأرقام العربية الهندية تنعكس (١٠ ← ٠١).
