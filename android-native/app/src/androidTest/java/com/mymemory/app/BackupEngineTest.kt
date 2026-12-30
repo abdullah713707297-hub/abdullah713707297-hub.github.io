@@ -101,11 +101,13 @@ class BackupEngineTest {
     @Test
     fun withoutPermissionItReportsNoFilesInsteadOfClaimingSuccess() {
         appops("deny")
-        seed()
         val backup = File(ctx.cacheDir, "noperm.mmbak")
         val engine = BackupEngine(ctx)
+        val collected = try { engine.collect().size } catch (e: Exception) { -1 }
+        assertTrue("without the permission nothing is collected (got $collected)", collected == 0)
         val n = try { engine.writeBackup(FileOutputStream(backup), null, null, null, "{}") { _, _, _ -> } } catch (e: Exception) { -1 }
-        assertTrue("without the permission nothing is collected", n <= 0 || n == 0)
+        assertTrue("backup must not claim files it could not read (got $n)", n == 0)
         appops("allow")
+        assertTrue("permission restored", try { engine.collect().size } catch (e: Exception) { -1 } >= 0)
     }
 }
