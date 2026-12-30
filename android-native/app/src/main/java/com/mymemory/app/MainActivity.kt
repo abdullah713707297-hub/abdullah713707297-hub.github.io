@@ -106,6 +106,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
+    /** «عبدالله مصلح» plus a timestamp, so two backups never collide in Downloads. */
+    private fun backupFileName(): String {
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd HH-mm", java.util.Locale.US)
+        return "عبدالله مصلح " + f.format(java.util.Date()) + ".mmbackup"
+    }
+
     private fun writeErr(stage: String, e: Throwable) {
         try {
             File(filesDir, "last_error.json").writeText(JSONObject()
@@ -134,7 +140,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface fun startBackup(json: String) {
             pendingBackup = JSONObject(json)
-            runOnUiThread { createDoc.launch("عبدالله مصلح.mmbackup") }
+            runOnUiThread { createDoc.launch(backupFileName()) }
         }
 
         @JavascriptInterface fun chooseBackupFile() {
