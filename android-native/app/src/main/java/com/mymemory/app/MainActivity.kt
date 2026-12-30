@@ -91,6 +91,44 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun prefs() = getSharedPreferences("mm", MODE_PRIVATE)
+    private fun biometricAvailable(): Boolean {
+        val bm = androidx.biometric.BiometricManager.from(this)
+        return bm.canAuthenticate(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
+            androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+    /** Fingerprint / face gate. Called at launch and when coming back after a while. */
+    private fun promptBiometric(onFail: () -> Unit = {}) {
+        if (!biometricAvailable()) { onFail(); return }
+        val executor = androidx.core.content.ContextCompat.getMainExecutor(this)
+        val prompt = androidx.biometric.BiometricPrompt(this, executor,
+            object : androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: androidx.biometric.BiometricPrompt.AuthenticationResult) {
+                    android.util.Log.i("MyMemory", "biometric ok")
+                }
+                override fun onAuthenticationError(code: Int, msg: CharSequence) { onFail() }
+                override fun onAuthenticationFailed() { }
+            })
+        prompt.authenticate(androidx.biometric.BiometricPrompt.PromptInfo.Builder()
+            .setTitle("ذاكرتي")
+            .setSubtitle("افتح بالبصمة")
+            .setNegativeButtonText("إلغاء")
+            .setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            .build())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val enabled = prefs().getBoolean("bio_lock", false)
+        if (enabled && System.currentTimeMillis() - prefs().getLong("paused_at", 0) > 60_000) promptBiometric()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        prefs().edit().putLong("paused_at", System.currentTimeMillis()).apply()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this)
@@ -202,6 +240,17 @@ class MainActivity : AppCompatActivity() {
             val f = File(filesDir, "app/" + name.replace("/", "_"))
             if (!f.exists()) return ""
             return Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+        }
+
+        @JavascriptInterface fun hasBiometric(): Boolean = biometricAvailable()
+
+        @JavascriptInterface fun biometricEnabled(): Boolean = prefs().getBoolean("bio_lock", false)
+
+        @JavascriptInterface fun setBiometric(on: Boolean): Boolean {
+            if (on && !biometricAvailable()) return false
+            prefs().edit().putBoolean("bio_lock", on).apply()
+            if (on) runOnUiThread { promptBiometric() }
+            return true
         }
 
         @JavascriptInterface fun scanStorage(): String {
