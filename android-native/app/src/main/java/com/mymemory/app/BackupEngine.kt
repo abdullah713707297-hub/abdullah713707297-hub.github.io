@@ -207,6 +207,7 @@ class BackupEngine(private val ctx: Context) {
                 val size = e.getLong("size")
                 val isApp = path.startsWith(APP_PREFIX)
                 val target = if (isApp) File(ctx.filesDir, "app/" + path.removePrefix(APP_PREFIX)) else File(path)
+                if (details.length() < 30) details.put(JSONObject().put("path", path).put("existed", target.exists()).put("policy", policy))
                 var dest: File? = target
                 if (target.exists()) {
                     dest = when (policy) {
