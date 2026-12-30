@@ -8,7 +8,7 @@ mkdir -p shots
 adb install -r old.apk || exit 1
 adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow
 adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
-adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" | head -2 | tee shots/00-version-before.txt
+adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime" | head -4 | tee shots/00-version-before.txt
 adb shell am start -n com.mymemory.app/.MainActivity
 sleep 10
 adb exec-out screencap -p > shots/01-before.png
@@ -47,10 +47,10 @@ adb exec-out screencap -p > shots/04-after-download.png
 adb logcat -d | grep -iE "MyMemory|installer|packageinstaller" | tail -30 > shots/logcat-download.txt
 
 # the system installer sheet
-tap "تثبيت" install1 || tap "Install" install1b || true
+tap "تثبيت" install1 || tap "INSTALL" install1b || true
 sleep 15
 adb exec-out screencap -p > shots/05-after-install.png
 tap "فتح" open || true
 sleep 8
-adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" | head -2 | tee shots/06-version-after.txt
+adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime" | head -4 | tee shots/06-version-after.txt
 adb exec-out screencap -p > shots/07-after-open.png
