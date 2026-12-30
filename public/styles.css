@@ -81,7 +81,7 @@ textarea{resize:vertical;line-height:1.7}
   background:linear-gradient(180deg,rgba(8,14,28,.92),rgba(8,14,28,.6));backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 html[data-theme="light"] .topbar{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.7))}
 .topbar h2{font-size:17px;font-weight:700}
-.brand-mini{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px}
+.brand-mini{display:flex;align-items:center;gap:14px;font-weight:800;font-size:17px}
 .pad{padding:18px 16px 30px}
 .app{padding-bottom:calc(96px + var(--safe-b,0px))}
 .app-top .sync{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
@@ -97,6 +97,7 @@ html[data-theme="light"] .tabbar{background:rgba(255,255,255,.96);box-shadow:0 -
 .tab-btn{display:grid;justify-items:center;gap:2px;font-size:9.5px;white-space:nowrap;max-width:62px;color:var(--muted);padding:6px 10px;border-radius:12px;transition:.16s}
 .tab-btn span{font-size:19px;line-height:1}
 .tab-btn.active{color:var(--gold);background:rgba(217,183,106,.10)}
+.tab-btn:focus:not(:focus-visible),.chip:focus:not(:focus-visible),.btn:focus:not(:focus-visible),.icon-btn:focus:not(:focus-visible){outline:none}
 .tab-add{width:56px;height:56px;border-radius:20px;font-size:30px;font-weight:300;display:grid;place-items:center;
   background:linear-gradient(140deg,var(--gold2),var(--gold));color:#1a1405;box-shadow:0 12px 30px rgba(217,183,106,.35);margin-top:-18px}
 
