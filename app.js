@@ -176,6 +176,21 @@ function saveCache() {
   const d = DB.load();
   d.profile = S.profile; d.folders = S.folders; d.items = S.items; d.saved_at = nowISO();
   DB.flush(); S.syncedAt = d.saved_at;
+  pushSnapshot(d);
+}
+
+/** يسلّم نسخة من بيانات التطبيق للمحرك الأصلي، عشان النسخة التلقائية الأسبوعية تقدر تشتغل والتطبيق مسكّر. */
+let snapTimer = null;
+function pushSnapshot(d) {
+  if (!NATIVE) return;
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(() => {
+    try {
+      const appData = JSON.stringify({ profile: d.profile, folders: d.folders, items: d.items, item_versions: d.item_versions || [] });
+      const b64 = btoa(unescape(encodeURIComponent(appData)));
+      window.MMNative.putAppFile('snapshot.json', b64);
+    } catch (e) { console.log('snapshot fail ' + e); }
+  }, 1200);
 }
 function syncLabel() {
   const en = (S.lang === 'en');
@@ -1409,6 +1424,12 @@ function applyTheme(t) {
   LS.set('mm_theme', t);
 }
 const CHANGELOG = {
+  '3.6.4': [
+    'نسخة احتياطية تلقائية كل أسبوع بدون ما تضغط',
+    'تنزل في مجلد Download/ذاكرتي-نسخ، ونحتفظ بآخر نسختين بس',
+    'بدون كلمة سر — عشان تنفتح لو ضاع الجوال (خذها برا الجوال)',
+    'تقدر تقفلها من شاشة النسخ الاحتياطي'
+  ],
   '3.6.3': [
     'قائمة جديدة بمربعات مرتبة، وكل زر تحت اسمه سطر يوضح وش يسوي',
     'رأس القائمة بتصميم جديد: شعار ذاكرتي، الاسم، والشعار تحته، وأزرار المظهر والإغلاق',
@@ -1424,6 +1445,25 @@ function renderChangelog() {
   const pick = CHANGELOG[VERSION] || CHANGELOG[keys[0]] || [];
   box.innerHTML = '';
   pick.forEach(t => { const li = document.createElement('li'); li.textContent = t; box.appendChild(li); });
+}
+
+function renderAutoBackup() {
+  const btn = $('#btn-auto-bk'); if (!btn) return;
+  if (!NATIVE) { btn.textContent = 'في التطبيق فقط'; btn.disabled = true; return; }
+  let info = {};
+  try { info = JSON.parse(window.MMNative.autoBackupInfo()); } catch (e) { }
+  btn.textContent = info.enabled ? 'شغالة' : 'مقفلة';
+  btn.classList.toggle('chip-on', !!info.enabled);
+  const box = $('#auto-bk-info');
+  if (box) {
+    const n = Number(info.count || 0);
+    let line = 'تنزل في Download/ذاكرتي-نسخ، ونحتفظ بآخر نسختين بس.';
+    if (info.last) {
+      const d = new Date(Number(info.last));
+      line = 'آخر نسخة تلقائية: ' + d.toLocaleDateString('ar') + ' · ' + n + ' نسخة في المجلد.';
+    }
+    box.textContent = line;
+  }
 }
 
 function wire() {
@@ -1508,6 +1548,15 @@ function wire() {
   const mtitle = $('#menu-title'); if (mtitle) mtitle.onclick = () => openSheet('sheet-me');
   const mePhone = $('#me-phone'); if (mePhone) mePhone.onclick = () => { try { location.href = 'tel:+966535264774'; } catch (e) { } };
   renderChangelog();
+  renderAutoBackup();
+  const abk = $('#btn-auto-bk'); if (abk) abk.onclick = () => {
+    try {
+      const on = !window.MMNative.autoBackupEnabled();
+      window.MMNative.setAutoBackup(on);
+      toast(on ? 'النسخة التلقائية شغالة' : 'وقفت النسخة التلقائية');
+      renderAutoBackup();
+    } catch (e) { toast('ما تغيّر'); }
+  };
   document.querySelectorAll('#bk-roots input[data-root]').forEach(i => {
     const set = () => i.parentElement.classList.toggle('on', i.checked);
     i.addEventListener('change', set); set();
