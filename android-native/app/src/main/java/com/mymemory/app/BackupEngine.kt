@@ -23,10 +23,11 @@ class BackupEngine(private val ctx: Context) {
 
     companion object { const val APP_PREFIX = "@app/" }
 
-    fun collect(): List<Entry> {
+    fun collect(onlyRoots: List<String>? = null): List<Entry> {
         val base = Environment.getExternalStorageDirectory()
         val out = ArrayList<Entry>()
-        for (r in roots) {
+        val wanted = if (onlyRoots == null || onlyRoots.isEmpty()) roots else roots.filter { onlyRoots.contains(it) }
+        for (r in wanted) {
             val d = File(base, r)
             if (d.isDirectory) walk(d, out)
         }
@@ -34,6 +35,56 @@ class BackupEngine(private val ctx: Context) {
         val app = File(ctx.filesDir, "app")
         app.listFiles()?.forEach { if (it.isFile) out.add(Entry(APP_PREFIX + it.name, it.length())) }
         return out
+    }
+
+
+    /** Biggest files and byte-identical duplicates, for the clean-up screen.
+     *  Read-only: nothing is deleted here. */
+    fun scan(limit: Int = 25): JSONObject {
+        val files = collect()
+        val big = files.sortedByDescending { it.size }.take(limit)
+        val bySize = files.groupBy { it.size }.filter { it.value.size > 1 && it.key > 64 * 1024 }
+        val dupes = JSONArray()
+        for ((size, group) in bySize) {
+            val byHash = HashMap<String, MutableList<String>>()
+            for (f in group) {
+                val h = try { hashEdges(File(f.path)) } catch (e: Exception) { continue }
+                byHash.getOrPut(h) { ArrayList() }.add(f.path)
+            }
+            for ((h, paths) in byHash) {
+                if (paths.size > 1) {
+                    val arr = JSONArray(); paths.forEach { arr.put(it) }
+                    dupes.put(JSONObject().put("size", size).put("hash", h.take(16)).put("paths", arr))
+                }
+            }
+        }
+        val bigArr = JSONArray()
+        big.forEach { bigArr.put(JSONObject().put("path", it.path).put("size", it.size)) }
+        return JSONObject().put("big", bigArr).put("dupes", dupes)
+    }
+
+    private fun hashEdges(f: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        val edge = 64 * 1024
+        java.io.FileInputStream(f).use { input ->
+            val head = ByteArray(minOf(edge.toLong(), f.length()).toInt())
+            var read = 0
+            while (read < head.size) { val n = input.read(head, read, head.size - read); if (n < 0) break; read += n }
+            md.update(head)
+            if (f.length() > edge) {
+                val start = maxOf(0L, f.length() - edge)
+                java.io.RandomAccessFile(f, "r").use { raf -> raf.seek(start); val tail = ByteArray(edge); raf.readFully(tail); md.update(tail) }
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Deletes one file the user explicitly confirmed. */
+    fun deleteOne(path: String): Boolean {
+        if (path.startsWith(APP_PREFIX)) return false
+        val f = File(path)
+        if (!f.isFile) return false
+        return f.delete()
     }
 
     private fun readEntry(path: String): InputStream =
@@ -60,8 +111,9 @@ class BackupEngine(private val ctx: Context) {
 
     /** Writes the whole backup. Returns the number of phone files included. */
     fun writeBackup(target: OutputStream, password: String?, question: String?, answer: String?,
-                    appData: String, progress: (Long, Long, String) -> Unit): Int {
-        val files = collect()
+                    appData: String, rootsCsv: String? = null, progress: (Long, Long, String) -> Unit): Int {
+        val only = rootsCsv?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val files = collect(only)
         val total = files.sumOf { it.size }
         val key = Crypto.random(32)
         val header = JSONObject().apply {
