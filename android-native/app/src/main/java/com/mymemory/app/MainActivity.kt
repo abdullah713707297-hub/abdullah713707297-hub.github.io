@@ -24,6 +24,7 @@ class MainActivity : AppCompatActivity() {
     private val engine by lazy { BackupEngine(this) }
     private val io = Executors.newSingleThreadExecutor()
     private var pendingBackup: JSONObject? = null
+    private var pendingOpen: String? = null
 
     private val createDoc = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
         val req = pendingBackup
@@ -59,6 +60,12 @@ class MainActivity : AppCompatActivity() {
 
     private val openDoc = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) { js("MM.onCancel()"); return@registerForActivityResult }
+        handlePickedFile(uri)
+    }
+
+    /** Everything that happens after a file is chosen: read the header, tell the
+     *  screens, and let them run the restore. */
+    private fun handlePickedFile(uri: Uri) {
         io.execute {
             try {
                 val tmp = File(cacheDir, "inspect.mmbak")
@@ -78,6 +85,7 @@ class MainActivity : AppCompatActivity() {
                     .put("created_at", header.optLong("created_at", 0L))
                 js("MM.onFileInfo(${JSONObject.quote(info.toString())},${JSONObject.quote(uri.toString())})")
             } catch (e: Exception) {
+                writeErr("restore", e)
                 js("MM.onError(${JSONObject.quote(e.message ?: "الملف غير صالح")})")
             }
         }
@@ -98,9 +106,14 @@ class MainActivity : AppCompatActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: android.webkit.WebResourceRequest) =
                 loader.shouldInterceptRequest(request.url)
+            override fun onPageFinished(view: WebView, url: String) {
+                val p = pendingOpen
+                if (p != null) { pendingOpen = null; view.postDelayed({ handlePickedFile(Uri.parse(p)) }, 1500) }
+            }
         }
         web.webChromeClient = WebChromeClient()
         web.addJavascriptInterface(Bridge(), "MMNative")
+        pendingOpen = intent?.getStringExtra("restore_uri")
         web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
