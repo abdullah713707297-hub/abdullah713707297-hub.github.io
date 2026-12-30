@@ -153,4 +153,4 @@ adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
 adb shell pm clear com.mymemory.app >/dev/null 2>&1
 adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
 sleep 8; shot 40-welcome-again.png
-tap "تخطي الآن" sk1 || tapxy 0.5 0.84; sleep 4; shot 41-after-skip.png
+tap "تخطي الآن" sk1 || tapxy 0.5 0.81; sleep 4; shot 41-after-skip.png
