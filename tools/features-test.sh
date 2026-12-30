@@ -111,8 +111,8 @@ def png(path, w, h, rgb):
 png('/tmp/scan1.png', 600, 800, (235, 235, 235))
 png('/tmp/scan2.png', 600, 800, (210, 220, 235))
 PYEOF
-adb push /tmp/scan1.png /tmp/scan2.png /sdcard/Pictures/ >/dev/null 2>&1
-adb shell "run-as com.mymemory.app sh -c 'cp /sdcard/Pictures/scan1.png cache/a.png; cp /sdcard/Pictures/scan2.png cache/b.png; ls -l cache'"
+adb push /tmp/scan1.png /tmp/scan2.png /data/local/tmp/ >/dev/null 2>&1
+adb shell "run-as com.mymemory.app sh -c 'cp /data/local/tmp/scan1.png cache/a.png; cp /data/local/tmp/scan2.png cache/b.png; ls -l cache'"
 adb shell am start -n com.mymemory.app/.MainActivity --es mmtest_pdf "a.png,b.png"
 sleep 10
 shot 10-scan-pdf.png
