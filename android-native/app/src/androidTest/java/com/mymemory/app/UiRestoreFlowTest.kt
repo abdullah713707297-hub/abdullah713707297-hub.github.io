@@ -42,7 +42,7 @@ class UiRestoreFlowTest {
 
         // a real archive, made by the same engine the app uses
         val archive = File(ctx.cacheDir, "ui_restore.mmbak")
-        BackupEngine(ctx).writeBackup(FileOutputStream(archive), "pw1234", null, null, "{}") { _, _, _ -> }
+        BackupEngine(ctx).writeBackup(FileOutputStream(archive), null, null, null, "{}") { _, _, _ -> }
         assertTrue("archive made", archive.length() > 200)
         photo.delete()
         assertTrue("original deleted before restore", !photo.exists())
