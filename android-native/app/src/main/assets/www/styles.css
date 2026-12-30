@@ -508,3 +508,14 @@ html[data-theme="dark"] .wc-name{color:#7ff0d2}
 .wc-emblem .emblem-word{width:84%}
 .emblem.small .emblem-word{width:86%}
 .emblem-ring{width:56px;height:56px;flex:0 0 56px}
+
+/* الشريط العلوي: كل الأدوات في صف واحد تحت الهيدر */
+.quickbar{display:flex;align-items:center;gap:6px;padding:8px 12px 6px;position:relative;z-index:4}
+.qb{flex:1 1 0;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:19px;line-height:1;color:var(--ink);padding:0}
+.qb span{display:block;transform:translateY(-1px)}
+.qb.on{background:linear-gradient(180deg,#e9f7f0,#d6efe4);border-color:rgba(31,61,54,.18);color:#0f5c46;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+html[data-theme="dark"] .qb.on{background:linear-gradient(180deg,rgba(127,240,210,.18),rgba(127,240,210,.1));color:#7ff0d2;border-color:rgba(127,240,210,.3)}
+.qb-add{background:linear-gradient(180deg,#e6c983,#d9b76a);border-color:rgba(217,183,106,.6);color:#141a2b;font-size:26px;font-weight:800;flex:1.1 1 0}
+.tabbar{display:none}
+.searchbar.home-search{display:none}
+.searchbar.home-search.on{display:flex}
