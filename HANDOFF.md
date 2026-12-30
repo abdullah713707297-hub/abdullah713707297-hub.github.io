@@ -292,3 +292,11 @@ NEXT: read the feature screenshots, fix, then publish with `gh workflow run nati
 - Bugs fixed this session: (a) every quickAdd saved the item twice — rest POST pushes into the same array as S.items, then unshift added a second copy (also hit normal adds in 3.4.0); now pushItemFront() dedupes by id. (b) the last share intent was re-delivered on every later launch/`am start` (file branch kept pendingShare set after direct js delivery); now cleared. (c) add sheet now closes after a voice/camera capture.
 - features-test.sh: quote the Arabic share text for the device shell; no `keyevent 4` (it closed the app); re-launch with `am start -n` instead.
 - Still untested: full camera shutter+save, sharing the backup archive file, real phone, biometric unlock, system file picker.
+
+## 2026-12-30 21:31 — 3.6.0 published (vc 39): document scan -> PDF
+- Add-sheet button «مسح مستند PDF» -> camera loop (takePhotoNow per shot) -> scan bar (count / صورة ثانية / إنشاء PDF / إلغاء) -> MMNative.makePdf(keysJson,name) builds an A4 PDF with android.graphics.pdf.PdfDocument (no deps, offline) into filesDir/app -> MM.onPdf -> importPdf -> quickAdd kind 'pdf'.
+- Verified (run 52812495326): `pdf made scan_...pdf 4450 pages=2`, item «مستند تجريبي · 4 KB · pdf» in الحديثة. The camera capture itself cannot be exercised on the emulator, so the test uses a DEBUG-only hook: `am start -n ... --es mmtest_pdf "a.png,b.png"` (files pre-copied into cache via run-as from /data/local/tmp) handled in onCreate and onNewIntent; guarded by FLAG_DEBUGGABLE, never runs in release.
+- Test harness gotcha: run-as cannot read /sdcard (scoped storage) — push to /data/local/tmp instead.
+- Also fixed this round: item titles clamp to 2 lines; file subtitle no longer repeats the name; capture titles are Arabic with date+time; label uses no parentheses (bidi).
+- Published: asset 2,779,451 bytes, versionName 3.6.0-native; version.json 3.6.0 / 39 on root + public.
+- Remaining for the four: weekly auto-backup, on-device Arabic OCR (heavy), plus the full screen/flow audit.
