@@ -1265,6 +1265,11 @@ async function boot() {
   S.lang = LS.get('mm_lang', 'ar');
   if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
   const av = $('#app-version'); if (av) av.textContent = VERSION;
+  // inside the APK the system navigation bar sits over the bottom edge
+  if (NATIVE) {
+    document.documentElement.style.setProperty('--safe-b', '26px');
+    document.body.style.paddingBottom = '96px';
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   wire();
   setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 350);
