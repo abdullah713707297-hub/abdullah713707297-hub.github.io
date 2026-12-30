@@ -85,7 +85,20 @@ sleep 2; shot 17-menu.png
 tap "النسخ الاحتياطي" b1 || tapxy 0.5 0.2; sleep 2; shot 18-backup.png
 tapid btn-menu m2 || tapxy 0.2 0.08; sleep 1
 tap "الإعدادات" g1 || tapxy 0.5 0.6; sleep 2; shot 19-settings.png
-tap "داكن" th1 || tapxy 0.5 0.3; sleep 2; shot 20-dark.png
-tap "فاتح" th2 || tapxy 0.5 0.3; sleep 2; shot 21-light.png
+tapid btn-theme th1 || tapxy 0.16 0.42; sleep 3; shot 20-dark.png
+tapid btn-theme th2 || tapxy 0.16 0.42; sleep 3; shot 21-light.png
+
+# new menu design: header card, boxed rows, changelog, about-me
+tap "الرئيسية" h5 || tapxy 0.9 0.9; sleep 2
+tapid btn-menu m3 || tapxy 0.2 0.08; sleep 3; shot 22-menu-new.png
+tapid menu-theme m4 || tapxy 0.5 0.13; sleep 3; shot 23-menu-dark.png
+tapid menu-theme m5 || tapxy 0.5 0.13; sleep 3
+tapid menu-title m6 || tapxy 0.62 0.13; sleep 3; shot 24-me.png
+adb shell input keyevent 4; sleep 2; shot 25-me-closed.png
+tapid menu-close m7 || tapxy 0.3 0.13; sleep 2; shot 26-menu-closed.png
+# restore the item that was in the trash (verify restore really works)
+tap "المحذوفات" t2 || tapxy 0.85 0.5; sleep 2; shot 27-trash-before-restore.png
+tapxy 0.19 0.37; sleep 3; shot 28-after-restore.png
+tap "الرئيسية" h6 || tapxy 0.9 0.9; sleep 2; shot 29-home-after-restore.png
 
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
