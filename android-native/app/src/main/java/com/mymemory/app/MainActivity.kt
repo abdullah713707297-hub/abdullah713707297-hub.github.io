@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
                 if (out == null) throw IllegalStateException("ما قدرنا نكتب الملف")
                 val n = engine.writeBackup(out, req.optString("password").ifEmpty { null },
                     req.optString("question").ifEmpty { null }, req.optString("answer").ifEmpty { null },
-                    req.optString("app_data", "{}")) { done, total, path -> js("MM.onProgress($done,$total,${JSONObject.quote(path)})") }
+                    req.optString("app_data", "{}"), req.optString("roots", "")) { done, total, path -> js("MM.onProgress($done,$total,${JSONObject.quote(path)})") }
                 var dispName = ""
                 try {
                     contentResolver.query(uri, null, null, null, null)?.use { c ->
@@ -111,7 +111,22 @@ class MainActivity : AppCompatActivity() {
                 if (p != null) { pendingOpen = null; view.postDelayed({ handlePickedFile(Uri.parse(p)) }, 1500) }
             }
         }
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onJsAlert(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean {
+                androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
+                    .setMessage(message).setPositiveButton("حسناً") { _, _ -> result?.confirm() }
+                    .setOnCancelListener { result?.cancel() }.show()
+                return true
+            }
+            override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean {
+                androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
+                    .setMessage(message)
+                    .setPositiveButton("نعم") { _, _ -> result?.confirm() }
+                    .setNegativeButton("إلغاء") { _, _ -> result?.cancel() }
+                    .setOnCancelListener { result?.cancel() }.show()
+                return true
+            }
+        }
         web.addJavascriptInterface(Bridge(), "MMNative")
         pendingOpen = intent?.getStringExtra("restore_uri")
         web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
@@ -187,6 +202,16 @@ class MainActivity : AppCompatActivity() {
             val f = File(filesDir, "app/" + name.replace("/", "_"))
             if (!f.exists()) return ""
             return Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
+        }
+
+        @JavascriptInterface fun scanStorage(): String {
+            return try { engine.scan().toString() } catch (e: Exception) { writeErr("scan", e); "{}" }
+        }
+
+        @JavascriptInterface fun deleteFile(path: String): Boolean {
+            val ok = try { engine.deleteOne(path) } catch (e: Exception) { writeErr("delete", e); false }
+            android.util.Log.i("MyMemory", "delete $path -> $ok")
+            return ok
         }
 
         @JavascriptInterface fun recordError(msg: String) {
