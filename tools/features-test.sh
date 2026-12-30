@@ -96,3 +96,29 @@ adb shell cmd statusbar collapse >/dev/null 2>&1
 
 adb logcat -d | grep -iE "MyMemory|AndroidRuntime" | tail -40 > "$OUT/logcat.txt"
 ls -la "$OUT"
+
+# 6) document scan -> PDF (debug hook: the emulator camera cannot shoot)
+python3 - <<'PYEOF'
+import zlib, struct
+def png(path, w, h, rgb):
+    raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
+    def chunk(t, d):
+        c = t + d
+        return struct.pack('>I', len(d)) + c + struct.pack('>I', zlib.crc32(c) & 0xffffffff)
+    data = (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+    open(path, 'wb').write(data)
+png('/tmp/scan1.png', 600, 800, (235, 235, 235))
+png('/tmp/scan2.png', 600, 800, (210, 220, 235))
+PYEOF
+adb push /tmp/scan1.png /tmp/scan2.png /sdcard/Pictures/ >/dev/null 2>&1
+adb shell "run-as com.mymemory.app sh -c 'cp /sdcard/Pictures/scan1.png cache/a.png; cp /sdcard/Pictures/scan2.png cache/b.png; ls -l cache'"
+adb shell am start -n com.mymemory.app/.MainActivity --es mmtest_pdf "a.png,b.png"
+sleep 10
+shot 10-scan-pdf.png
+adb shell "run-as com.mymemory.app ls -l app"
+adb logcat -d | grep -iE "MyMemory: pdf|onPdf" | tail -5 > "$OUT/logcat-pdf.txt"
+adb shell am start -n com.mymemory.app/.MainActivity
+sleep 3
+tap "الحديثة" recent4 || tapxy 0.72 0.9
+shot 11-pdf-item.png
