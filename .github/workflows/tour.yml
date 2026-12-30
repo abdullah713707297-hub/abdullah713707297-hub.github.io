@@ -40,18 +40,9 @@ jobs:
             tap() {
               adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
               adb shell cat /sdcard/ui.xml > /tmp/ui.xml
-              B=$(python3 - "$1" <<'PY'
-import re,sys
-want=sys.argv[1]
-xml=open('/tmp/ui.xml',encoding='utf-8').read()
-for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-    if want in m.group(1):
-        x=(int(m.group(2))+int(m.group(4)))//2; y=(int(m.group(3))+int(m.group(5)))//2
-        print(f"{x} {y}"); break
-PY
-)
+              B=$(python3 tools/tap_text.py "$1")
               echo "tap $1 -> $B"
-              [ -n "$B" ] && adb shell input tap $B
+              if [ -n "$B" ]; then adb shell input tap $B; fi
               sleep 3
             }
             tap "النسخ الاحتياطي"
