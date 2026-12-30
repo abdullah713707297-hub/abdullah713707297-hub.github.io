@@ -22,14 +22,14 @@ tap() {  # tap <text> <dy>
 }
 shot() { adb exec-out screencap -p > "shots/$1"; }
 
-tap "النسخ الاحتياطي" 0
+tap "النسخ الاحتياطي" 26
 shot 02-backup.png
-tap "نسخ احتياطي" 0
+tap "نسخ احتياطي" 26
 shot 03-backup-sheet.png
-tap "إلغاء" 0
-tap "الإعدادات" 0
+tap "إلغاء" 26
+tap "الإعدادات" 26
 shot 04-settings.png
-tap "الملفات الكبيرة" 0
+tap "الملفات الكبيرة" 26
 sleep 5
 shot 05-clean.png
 
@@ -39,8 +39,8 @@ adb shell wm density 420
 sleep 3
 adb shell am force-stop com.mymemory.app
 adb shell am start -n com.mymemory.app/.MainActivity
-sleep 8
+sleep 14
 shot 06-home-412.png
-tap "النسخ الاحتياطي" 0
+tap "النسخ الاحتياطي" 26
 shot 07-backup-412.png
 ls -la shots
