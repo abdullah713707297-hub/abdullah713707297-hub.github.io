@@ -190,3 +190,31 @@ html[data-theme="light"] .sheet{background:linear-gradient(180deg,#fff,#f6f8ff)}
 .or-sep:before,.or-sep:after{content:"";flex:1;height:1px;background:var(--line)}
 .google-btn{display:flex;align-items:center;justify-content:center;gap:10px}
 .gicon{width:20px;height:20px;border-radius:50%;background:#fff;color:#4285F4;font-weight:800;display:grid;place-items:center;font-size:13px}
+
+/* ---- mockup home ---- */
+.hero{text-align:center;padding:18px 0 6px}
+.hero-art{width:96px;height:96px;margin:0 auto 10px;border-radius:26px;display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 30% 20%,rgba(217,183,106,.35),rgba(217,183,106,.06));
+  border:1px solid rgba(217,183,106,.45);box-shadow:0 10px 30px rgba(217,183,106,.12)}
+.hero-glyph{font-size:46px;color:#e9c877;font-weight:800}
+.hero-title{margin:0;font-size:30px;letter-spacing:1px;color:#e9c877}
+.hero-sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.home-search{margin:14px 0 6px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.cat{position:relative;border-radius:18px;padding:12px 14px;padding-inline-end:62px;border:1px solid rgba(255,255,255,.08);
+  text-align:right;color:#fff;display:flex;flex-direction:column;gap:6px;min-height:92px}
+.cat .cat-ico{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);font-size:26px}
+.cat b{font-size:16px}
+.cat small{color:rgba(255,255,255,.85);font-size:12px}
+.cat.purple{background:linear-gradient(140deg,#3a1f6b,#221346)}
+.cat.amber{background:linear-gradient(140deg,#5a3f12,#2a1e08)}
+.cat.pink{background:linear-gradient(140deg,#5c1236,#2a0a19)}
+.cat.blue{background:linear-gradient(140deg,#12294f,#0a1730)}
+.cat.teal{background:linear-gradient(140deg,#0d3a3a,#08201f)}
+.cat.green{background:linear-gradient(140deg,#123d1f,#08210f)}
+.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.mini{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;
+  padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
+.mini b{font-size:12px}
+.mini small{font-size:10px;color:var(--muted)}
+.mini-ico{font-size:20px}
