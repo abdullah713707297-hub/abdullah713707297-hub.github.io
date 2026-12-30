@@ -6,8 +6,8 @@ android {
         applicationId = "com.mymemory.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = (project.findProperty("vc") ?: "44").toString().toInt()
-        versionName = "3.6.5-native"
+        versionCode = (project.findProperty("vc") ?: "45").toString().toInt()
+        versionName = "3.6.6-native"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -39,4 +39,5 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("androidx.activity:activity-ktx:1.9.2")
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
 }
