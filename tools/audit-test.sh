@@ -35,6 +35,8 @@ adb shell am start -n com.mymemory.app/.MainActivity
 sleep 9
 # first run: welcome screen + local account
 shot 00-welcome.png
+tap "لدي حساب" w0 || tapxy 0.5 0.71; sleep 3; shot 00d-signin-sheet.png
+tapid wc-signin-cancel w0c || tapxy 0.8 0.90; sleep 2
 tapid wc-create w1 || tapxy 0.5 0.60; sleep 3; shot 00b-create-sheet.png
 tapid wc-first f1 || tapxy 0.5 0.48; adb shell input text "Abdullah"; sleep 1
 tapid wc-last f2 || tapxy 0.5 0.57; adb shell input text "Musleh"; sleep 1
@@ -42,6 +44,15 @@ tapid wc-email f3 || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; s
 adb shell input keyevent 4; sleep 2; shot 00c-create-filled.png
 tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 4; shot 01-home.png
 dumpui h1; adb shell run-as com.mymemory.app cat files/app/snapshot.json 2>/dev/null | head -c 300 > "$OUT/snapshot-check.txt"
+adb shell rm -rf "/sdcard/Download/ذاكرتي-نسخ" 2>/dev/null
+for n in 1 2 3; do
+  adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver >/dev/null 2>&1
+  sleep 9
+  adb shell ls -l "/sdcard/Download/ذاكرتي-نسخ" > "$OUT/autobk-$n.txt" 2>&1
+done
+adb shell dumpsys notification --noredact 2>/dev/null | grep -iE "نسختك|نسخة" | head -4 > "$OUT/autobk-notif.txt"
+adb shell dumpsys alarm 2>/dev/null | grep -i mymemory | head -6 > "$OUT/autobk-alarm.txt"
+cat "$OUT/autobk-3.txt"
 
 add_note() {  # $1 title  $2 body  $3 shot tag
   tapid btn-add a$3 || tapxy 0.5 0.885
@@ -129,3 +140,9 @@ adb shell du -h "/sdcard/Download/ذاكرتي-نسخ"/* 2>/dev/null > "$OUT/aut
 cat "$OUT/autobk-3.txt" "$OUT/autobk-notif.txt"
 
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
+
+# «تخطي الآن» on a clean install
+adb shell pm clear com.mymemory.app >/dev/null 2>&1
+adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
+sleep 8; shot 40-welcome-again.png
+tap "تخطي الآن" sk1 || tapxy 0.5 0.84; sleep 4; shot 41-after-skip.png
