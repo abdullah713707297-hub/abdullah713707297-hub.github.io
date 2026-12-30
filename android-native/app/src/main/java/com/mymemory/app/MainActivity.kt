@@ -246,6 +246,29 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface fun hasBiometric(): Boolean = biometricAvailable()
 
+        /** "ok" = fingerprint ready, "none" = hardware there but nothing enrolled, "no" = unsupported. */
+        @JavascriptInterface fun biometricState(): String {
+            val code = androidx.biometric.BiometricManager.from(this@MainActivity)
+                .canAuthenticate(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            return when (code) {
+                androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS -> "ok"
+                androidx.biometric.BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> "none"
+                else -> "no"
+            }
+        }
+
+        @JavascriptInterface fun openFingerprintSettings() {
+            runOnUiThread {
+                try {
+                    startActivity(android.content.Intent(android.provider.Settings.ACTION_FINGERPRINT_ENROLL))
+                } catch (e: Exception) {
+                    try {
+                        startActivity(android.content.Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
+                    } catch (e2: Exception) { writeErr("fingerprint-settings", e2) }
+                }
+            }
+        }
+
         @JavascriptInterface fun biometricEnabled(): Boolean = prefs().getBoolean("bio_lock", false)
 
         @JavascriptInterface fun setBiometric(on: Boolean): Boolean {
