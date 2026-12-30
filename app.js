@@ -6,7 +6,7 @@ const CFG = window.MM_CONFIG || {};
 const API = (CFG.url || '').replace(/\/$/, '');
 const KEY = CFG.key || '';
 const VERSION = (window.MM_VERSION || '1.0.0');
-const MAX_FILE = 50 * 1024 * 1024;   // Supabase free plan hard limit per file
+const MAX_FILE = 200 * 1024 * 1024;  // per-file cap on the device
 
 /* ---------------- tiny helpers ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -37,151 +37,145 @@ function when(iso) {
 const KIND_ICON = { note: '📝', link: '🔗', file: '📎', image: '🖼️', video: '🎬', audio: '🎙️', pdf: '📕', doc: '📄', code: '💻', secret: '🔐' };
 const KIND_NAME = { note: 'ملاحظة', link: 'رابط', file: 'ملف', image: 'صورة', video: 'فيديو', audio: 'صوت', pdf: 'PDF', doc: 'مستند', code: 'كود', secret: 'كلمة سر' };
 
-/* ---------------- session ---------------- */
+/* ---------------- local store (no server, no accounts) ---------------- */
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } },
-  del(k) { try { localStorage.removeItem(k); } catch { } }
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
 };
-const SESSION_KEY = 'mm_session';
+const UID = 'local';
 const S = {
-  session: LS.get(SESSION_KEY, null),
-  user: null, profile: null,
-  folders: [], items: [],
+  user: { id: UID, email: '' },
+  profile: null, folders: [], items: [],
   route: 'home', folderId: null, tag: null,
   sort: 'new', query: '',
   addKind: null, editKind: null, pendingFile: null, editId: null,
   vaultKey: null, locked: false, lastActive: Date.now(),
-  syncedAt: null, online: navigator.onLine
+  syncedAt: null, online: navigator.onLine, lang: 'ar',
+  pendingRestore: null
 };
 const cacheKey = (uid, what) => 'mm_' + what + '_' + uid;
 
-function setSession(sess) { S.session = sess; if (sess) LS.set(SESSION_KEY, sess); else LS.del(SESSION_KEY); }
-function tokenValid() { return S.session && S.session.access_token && S.session.expires_at > Date.now() + 30000; }
-
-/* ---------------- API client ---------------- */
-async function api(path, opts = {}) {
-  const url = API + path;
-  const headers = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, opts.headers || {});
-  if (opts.auth !== false && S.session) headers.Authorization = 'Bearer ' + S.session.access_token;
-  const res = await fetch(url, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
-  const text = await res.text();
-  let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-  if (res.status === 401 && S.session && !String(path).startsWith('/auth/v1')) {
-    // the account behind this session is gone or the token was revoked
-    signOut(true); show('welcome'); toast('انتهت الجلسة — سجّل الدخول من جديد', 4000);
-    throw new Error('session ended');
+const DB_KEY = 'mm_local_db_v1';
+const DB = {
+  d: null,
+  load() {
+    if (this.d) return this.d;
+    try { this.d = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (e) { this.d = null; }
+    if (!this.d || typeof this.d !== 'object') this.d = {};
+    if (!this.d.profile) this.d.profile = { id: UID, name: 'عبدالله مصلح', theme: 'dark', auto_lock_min: 0, lang: 'ar' };
+    ['folders', 'items', 'item_versions', 'activity', 'backups'].forEach(t => { if (!Array.isArray(this.d[t])) this.d[t] = []; });
+    return this.d;
+  },
+  flush() {
+    try { localStorage.setItem(DB_KEY, JSON.stringify(this.d)); return true; }
+    catch (e) { toast('ما قدرنا نحفظ — مساحة الجهاز ممتلئة. سوِّ نسخة احتياطية الحين', 7000); return false; }
   }
+};
+
+/* PostgREST-shaped shim so the rest of the app keeps working unchanged */
+function parseConds(filters) {
+  return String(filters || '').split('&').filter(Boolean).map(s => {
+    const i = s.indexOf('='); if (i < 0) return null;
+    const k = s.slice(0, i), v = s.slice(i + 1);
+    if (k === 'order' || k === 'limit' || k === 'select') return null;
+    if (v.startsWith('eq.')) return r => String(r[k]) === decodeURIComponent(v.slice(3));
+    if (v === 'is.null') return r => r[k] == null;
+    return () => true;
+  }).filter(Boolean);
+}
+async function rest(table, opts) {
+  const o = opts || {};
+  const method = o.method || 'GET', body = o.body, filters = o.filters || '';
+  const d = DB.load(), now = nowISO();
+  const conds = parseConds(filters);
+  const orderM = String(filters).match(/order=([^&]+)/);
+  const limitM = String(filters).match(/limit=(\d+)/);
+  const rows = () => (table === 'profiles' ? [d.profile] : (d[table] || []));
+  const sortRows = (a) => {
+    if (!orderM) return a;
+    const parts = orderM[1].split('.'), col = parts[0], dir = parts[1];
+    return a.slice().sort((x, y) => {
+      const vx = String(x[col] == null ? '' : x[col]), vy = String(y[col] == null ? '' : y[col]);
+      const c = vx < vy ? -1 : vx > vy ? 1 : 0;
+      return dir === 'desc' ? -c : c;
+    });
+  };
+  if (method === 'POST') {
+    const list = Array.isArray(body) ? body : [body];
+    const out = list.map(r => {
+      if (table === 'profiles') { Object.assign(d.profile, r); return d.profile; }
+      const row = Object.assign({}, r);
+      row.id = row.id || crypto.randomUUID();
+      if (!row.user_id && table !== 'activity' && table !== 'backups' && table !== 'item_versions') row.user_id = UID;
+      row.created_at = row.created_at || now;
+      (d[table] = d[table] || []).push(row);
+      return row;
+    });
+    DB.flush();
+    return out;
+  }
+  if (method === 'PATCH') {
+    const hits = rows().filter(r => conds.every(f => f(r)));
+    hits.forEach(r => Object.assign(r, body || {}));
+    DB.flush();
+    return hits;
+  }
+  if (method === 'DELETE') {
+    if (table === 'profiles') return [];
+    d[table] = rows().filter(r => !conds.every(f => f(r)));
+    DB.flush();
+    return [];
+  }
+  let out = sortRows(rows().filter(r => conds.every(f => f(r))));
+  if (limitM) out = out.slice(0, Number(limitM[1]));
+  if (o.single) return out[0] || null;
+  return out;
+}
+
+/* cloud is used ONLY by the one-time import of data saved before this version */
+const CLOUD = { url: (CFG.url || '').replace(/\/$/, ''), key: CFG.key || '', session: null };
+async function cloudApi(path, opts) {
+  const o = opts || {};
+  if (!CLOUD.url || !CLOUD.key) throw new Error('إعدادات السحابة ناقصة في config.js');
+  const headers = Object.assign({ apikey: CLOUD.key, 'Content-Type': 'application/json' }, o.headers || {});
+  if (o.auth !== false && CLOUD.session) headers.Authorization = 'Bearer ' + CLOUD.session.access_token;
+  const res = await fetch(CLOUD.url + path, { method: o.method || 'GET', headers, body: o.body ? JSON.stringify(o.body) : undefined });
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
   if (!res.ok) {
     const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
-    const err = new Error(msg); err.status = res.status; err.data = data; throw err;
+    const err = new Error(msg); err.status = res.status; throw err;
   }
   return data;
 }
-
-async function signIn(email, password) {
-  const d = await api('/auth/v1/token?grant_type=password', { method: 'POST', auth: false, body: { email, password } });
-  await acceptAuth(d);
-}
-async function signUp(email, password, name) {
-  const d = await api('/auth/v1/signup', { method: 'POST', auth: false, body: { email, password, data: { name } } });
-  if (!d.access_token) throw new Error('تم إنشاء الحساب، لكن يحتاج تأكيد البريد. فعّل «تأكيد البريد» أو جرّب الدخول.');
-  await acceptAuth(d);
-}
-async function acceptAuth(d) {
-  const sess = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000, user: { id: d.user.id, email: d.user.email } };
-  setSession(sess); S.user = sess.user;
-  await loadAll();
-}
-async function refreshSession() {
-  if (!S.session || !S.session.refresh_token) return false;
-  try {
-    const d = await api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: S.session.refresh_token } });
-    const sess = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000, user: { id: d.user.id, email: d.user.email } };
-    setSession(sess); S.user = sess.user; return true;
-  } catch (e) { return false; }
-}
-async function ensureToken() {
-  if (tokenValid()) return true;
-  const ok = await refreshSession();
-  return ok;
-}
-async function signOut(keepCache) {
-  try { await api('/auth/v1/logout', { method: 'POST' }); } catch { }
-  if (S.user && !keepCache) { LS.del(cacheKey(S.user.id, 'data')); LS.del(cacheKey(S.user.id, 'pin')); }
-  setSession(null); S.user = null; S.profile = null; S.items = []; S.folders = [];
-  S.vaultKey = null; S.locked = false;
-  show('welcome'); $('#app').hidden = true;
-}
-
-/* ---------------- data ---------------- */
-async function rest(table, { select = '*', filters = '', method = 'GET', body, single = false } = {}) {
-  await ensureToken();
-  const q = select ? ('?select=' + encodeURIComponent(select) + (filters ? '&' + filters : '')) : (filters ? '?' + filters : '');
-  const headers = { Prefer: method === 'POST' || method === 'PATCH' ? 'return=representation' : 'return=minimal' };
-  if (single) headers.Accept = 'application/vnd.pgrst.object+json';
-  return api('/rest/v1/' + table + q, { method, body, headers });
-}
+const cloudRest = (table, q) => cloudApi('/rest/v1/' + table + (q ? '?' + q : ''));
 
 async function loadAll() {
-  setSync('busy', 'جارٍ التحميل');
-  try {
-    const [prof, folders, items] = await Promise.all([
-      rest('profiles', { filters: 'id=eq.' + S.user.id }),
-      rest('folders', { filters: 'user_id=eq.' + S.user.id + '&deleted_at=is.null&order=name.asc' }),
-      rest('items', { filters: 'user_id=eq.' + S.user.id + '&order=created_at.desc&limit=2000' })
-    ]);
-    S.profile = (prof && prof[0]) || null;
-    S.folders = folders || [];
-    S.items = items || [];
-    S.syncedAt = nowISO();
-    saveCache();
-    setSync('ok', 'متزامن');
-    registerDevice();
-  } catch (e) {
-    const cached = LS.get(cacheKey(S.user.id, 'data'), null);
-    if (cached) {
-      S.profile = cached.profile; S.folders = cached.folders; S.items = cached.items; S.syncedAt = cached.at;
-      setSync('off', 'بدون اتصال');
-      toast('ما قدرنا نتصل — تعرض لك آخر نسخة محفوظة');
-    } else {
-      setSync('off', 'خطأ');
-      throw e;
-    }
-  }
+  const d = DB.load();
+  S.profile = d.profile; S.folders = d.folders; S.items = d.items; S.syncedAt = d.saved_at || null;
+  setSync('ok', 'محفوظ على جهازك');
 }
 function saveCache() {
-  if (!S.user) return;
-  LS.set(cacheKey(S.user.id, 'data'), { profile: S.profile, folders: S.folders, items: S.items, at: S.syncedAt });
+  const d = DB.load();
+  d.profile = S.profile; d.folders = S.folders; d.items = S.items; d.saved_at = nowISO();
+  DB.flush(); S.syncedAt = d.saved_at;
 }
 function syncLabel() {
   const en = (S.lang === 'en');
-  const stamp = S.syncedAt ? when(S.syncedAt) : '—';
-  return (en ? 'Last sync: ' : 'آخر مزامنة: ') + stamp;
+  return (en ? 'Saved on this phone: ' : 'محفوظ على جهازك: ') + (S.syncedAt ? when(S.syncedAt) : '—');
 }
 function setSync(state, text) {
   const d = $('#sync-dot'); if (!d) return;
   d.className = 'sync ' + (state === 'ok' ? '' : state);
-  $('#sync-text').textContent = text;
+  const t = $('#sync-text'); if (t) t.textContent = text;
   if (state === 'ok') { const st = $('#st-sync'); if (st) st.textContent = syncLabel(); }
 }
-
-async function registerDevice() {
-  try {
-    const name = (navigator.userAgent.match(/Android|iPhone|iPad|Windows|Mac|Linux/) || ['جهاز'])[0];
-    const ua = navigator.userAgent.slice(0, 180);
-    const existing = await rest('devices', { filters: 'user_id=eq.' + S.user.id + '&ua=eq.' + encodeURIComponent(ua) });
-    if (existing && existing.length) {
-      await rest('devices', { method: 'PATCH', filters: 'id=eq.' + existing[0].id, body: { last_seen: nowISO() } });
-    } else {
-      await rest('devices', { method: 'POST', body: { name, ua, platform: navigator.platform || '' } });
-      await logActivity('دخول من جهاز جديد', name);
-    }
-  } catch { }
-}
 async function logActivity(action, detail) {
-  try { await rest('activity', { method: 'POST', body: { action, detail: detail || null } }); } catch { }
+  try { await rest('activity', { method: 'POST', body: { action, detail: detail || null } }); } catch (e) { }
 }
+async function ensureToken() { return true; }
+async function signOut() { /* no accounts in this version */ }
 
 /* ---------------- navigation ---------------- */
 function show(name) {
@@ -248,8 +242,8 @@ function renderHome() {
   $('#st-files').textContent = live.filter(i => i.file_path).length;
   $('#st-fav').textContent = live.filter(i => i.favorite).length;
   const used = live.reduce((a, i) => a + Number(i.file_size || 0), 0);
-  $('#st-storage').textContent = bytes(used) + ' / 1 GB';
-  $('#st-bar').style.width = Math.min(100, used / (1024 * 1024 * 1024) * 100) + '%';
+  $('#st-storage').textContent = bytes(used);
+  $('#st-bar').style.width = Math.min(100, used / (200 * 1024 * 1024) * 100) + '%';
   const st = $('#st-sync'); if (st) st.textContent = syncLabel();
   const recent = $('#home-recent'); recent.innerHTML = '';
   live.slice(0, 6).forEach(i => recent.appendChild(itemRow(i)));
@@ -363,41 +357,53 @@ async function emptyTrash() {
   S.items = S.items.filter(i => !i.deleted_at); saveCache(); refreshLists(); toast('تفضّت السلة');
 }
 
-/* ---------------- storage ---------------- */
+/* ---------------- files live on this device (IndexedDB) ---------------- */
+const IDB = (() => {
+  let p = null;
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('mymemory_files', 1);
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('files')) db.createObjectStore('files'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const run = async (mode, fn) => {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('files', mode), s = t.objectStore('files');
+      let req; try { req = fn(s); } catch (e) { rej(e); return; }
+      t.oncomplete = () => res(req ? req.result : undefined);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  };
+  return {
+    put: (k, v) => run('readwrite', s => s.put(v, k)),
+    get: (k) => run('readonly', s => s.get(k)),
+    del: (k) => run('readwrite', s => s.delete(k)),
+    keys: () => run('readonly', s => s.getAllKeys()),
+    clear: () => run('readwrite', s => s.clear())
+  };
+})();
+const OBJ_URLS = {};
 function safeName(name) { return (name || 'file').replace(/[^\w.\-]+/g, '_').slice(-80); }
-function uploadFile(file, itemId, onProgress) {
-  return new Promise(async (resolve, reject) => {
-    if (file.size > MAX_FILE) return reject(new Error('الملف أكبر من 50 ميجا — الحد في الخطة المجانية.'));
-    await ensureToken();
-    const path = S.user.id + '/' + itemId + '/' + Date.now() + '_' + safeName(file.name);
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', API + '/storage/v1/object/vault/' + path);
-    xhr.setRequestHeader('apikey', KEY);
-    xhr.setRequestHeader('Authorization', 'Bearer ' + S.session.access_token);
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-    xhr.setRequestHeader('x-upsert', 'true');
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) resolve(path);
-      else reject(new Error('فشل الرفع: ' + (xhr.responseText || xhr.status)));
-    };
-    xhr.onerror = () => reject(new Error('فشل الرفع — تحقق من الاتصال'));
-    xhr.send(file);
-  });
+async function uploadFile(file, itemId, onProgress) {
+  if (file.size > MAX_FILE) throw new Error('الملف كبير جداً — الحد ' + bytes(MAX_FILE) + '.');
+  const path = itemId + '/' + Date.now() + '_' + safeName(file.name);
+  await IDB.put(path, { blob: file, name: file.name, mime: file.type || 'application/octet-stream', size: file.size });
+  if (onProgress) onProgress(1);
+  return path;
 }
-async function storageRemove(paths) {
-  if (!paths.length) return;
-  await ensureToken();
-  await api('/storage/v1/object/vault', { method: 'DELETE', body: { prefixes: paths } });
-}
+async function storageRemove(paths) { for (const p of (paths || [])) { try { await IDB.del(p); } catch (e) { } } }
+async function fileBlob(path) { const r = await IDB.get(path); return r ? r.blob : null; }
 async function signedUrl(path) {
-  await ensureToken();
-  const d = await api('/storage/v1/object/sign/vault/' + path, { method: 'POST', body: { expiresIn: 3600 } });
-  return API + '/storage/v1' + d.signedURL;
+  if (OBJ_URLS[path]) return OBJ_URLS[path];
+  const b = await fileBlob(path);
+  if (!b) throw new Error('الملف مو موجود على هذا الجهاز');
+  const u = URL.createObjectURL(b); OBJ_URLS[path] = u; return u;
 }
 async function downloadFile(path, name) {
-  const url = await signedUrl(path);
-  const a = document.createElement('a'); a.href = url; a.download = name || 'file'; a.target = '_blank'; a.rel = 'noopener';
+  const u = await signedUrl(path);
+  const a = document.createElement('a'); a.href = u; a.download = name || 'file';
   document.body.appendChild(a); a.click(); a.remove();
 }
 
@@ -606,7 +612,7 @@ async function saveItem(ev) {
       }
       const ins = await rest('items', { method: 'POST', body: row });
       S.items.unshift((ins && ins[0]) || row);
-      progress(null); saveCache(); refreshLists(); closeSheets(); toast('انحفظ في السحابة');
+      progress(null); saveCache(); refreshLists(); closeSheets(); toast('انحفظ على جهازك');
       logActivity('إضافة', KIND_NAME[kind] + ': ' + (row.title || ''));
     }
   } catch (e) {
@@ -732,19 +738,19 @@ async function biometricUnlock() {
 
 /* ---------------- settings ---------------- */
 function renderSettings() {
-  if (!S.user) { return; }
-  $('#me-name').textContent = (S.profile && S.profile.name) || '—';
-  $('#me-email').textContent = (S.user && S.user.email) || '—';
+  $('#me-name').textContent = (S.profile && S.profile.name) || 'عبدالله مصلح';
+  const em = $('#me-email'); if (em) em.textContent = 'بياناتك محفوظة على هذا الجهاز';
   $('#me-avatar').textContent = ((S.profile && S.profile.name) || 'ذ').trim().charAt(0);
   $('#btn-theme').textContent = (document.documentElement.dataset.theme === 'light') ? 'فاتح' : 'داكن';
   $('#sel-lock').value = String((S.profile && S.profile.auto_lock_min) || 0);
   $('#btn-lang').textContent = (S.lang === 'en') ? 'English' : 'العربية';
-  $('#btn-pin').textContent = S.profile && S.profile.pin_hash ? 'تغيير' : 'إعداد';
+  $('#btn-pin').textContent = (S.profile && S.profile.pin_hash) ? 'تغيير' : 'إعداد';
   $('#btn-bio').textContent = LS.get(cacheKey(S.user.id, 'bio'), null) ? 'مسجلة' : 'إعداد';
   $('#app-version').textContent = VERSION;
-  rest('backups', { filters: 'user_id=eq.' + S.user.id + '&order=created_at.desc&limit=1' })
-    .then(r => { $('#last-backup').textContent = r && r[0] ? when(r[0].created_at) : 'ما فيه'; })
-    .catch(() => { $('#last-backup').textContent = '—'; });
+  const d = DB.load();
+  const last = (d.backups || []).slice(-1)[0];
+  const lb = $('#last-backup');
+  if (lb) lb.textContent = last ? (when(last.created_at) + ' · ' + bytes(last.bytes) + (last.encrypted ? ' · مشفّرة' : '')) : 'ما فيه';
 }
 async function showDevices() {
   const rows = await rest('devices', { filters: 'user_id=eq.' + S.user.id + '&order=last_seen.desc' }).catch(() => []);
@@ -819,89 +825,177 @@ async function zipRead(buf) {
   return out;
 }
 
-/* ---------------- backup: export / import ---------------- */
-async function exportBackup() {
-  if (!S.user) return;
-  try {
-    progress(1, 'تجهيز النسخة…');
-    const items = S.items.slice();
-    const folders = S.folders.slice();
-    const files = [];
-    const fileMap = {};
-    let done = 0;
-    for (const it of items) {
-      if (!it.file_path) continue;
-      try {
-        const url = await signedUrl(it.file_path);
-        const res = await fetch(url);
-        const buf = new Uint8Array(await res.arrayBuffer());
-        const entry = 'files/' + it.id + '__' + (it.file_name || 'file').replace(/[^\w.\-]+/g, '_');
-        files.push({ name: entry, data: buf });
-        fileMap[it.file_path] = entry;
-      } catch (e) { }
-      done++;
-      progress(1 + (done / Math.max(1, items.filter(i => i.file_path).length)) * 90, 'تنزيل الملفات… ' + done);
-    }
-    const data = { app: 'mymemory', version: 1, exported_at: nowISO(), email: S.user.email, profile: S.profile, folders, items, fileMap };
-    files.unshift({ name: 'data.json', data: TE.encode(JSON.stringify(data, null, 1)) });
-    progress(95, 'تجميع الملف…');
-    const blob = zipBuild(files);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'ذاكرتي-نسخة-' + new Date().toISOString().slice(0, 10) + '.zip';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-    await rest('backups', { method: 'POST', body: { kind: 'export', items_count: items.length, files_count: files.length - 1, bytes: blob.size, location: 'تنزيل' } }).catch(() => { });
-    progress(null); toast('نزلت النسخة: ' + bytes(blob.size));
-    logActivity('نسخة احتياطية', bytes(blob.size));
-  } catch (e) { progress(null); toast('ما تمت النسخة: ' + e.message, 4200); }
+/* ---------------- backup file / restore (this is the whole backup story) ---------------- */
+const BACKUP_NAME = 'عبدالله مصلح.mmbackup';
+const ENC_MAGIC = 'MMENC1';
+
+function askPass(title, hint, okLabel, emptyOk) {
+  return new Promise((resolve) => {
+    $('#pass-title').textContent = title;
+    $('#pass-hint').textContent = hint || '';
+    $('#btn-pass-ok').textContent = okLabel || 'متابعة';
+    $('#pass-input').value = '';
+    openSheet('sheet-pass');
+    $('#btn-pass-ok').onclick = () => { const v = $('#pass-input').value; if (!v && !emptyOk) { toast('اكتب كلمة السر'); return; } closeSheets(); resolve(v); };
+    $('#btn-pass-cancel').onclick = () => { closeSheets(); resolve(null); };
+  });
 }
 
-async function importBackup(file) {
-  if (!file) return;
-  if (!confirm('استعادة من نسخة؟ العناصر الجديدة تنضاف لحسابك، والموجود ما ينحذف.')) return;
+async function buildBackup() {
+  const d = DB.load();
+  const files = [], fileMap = {};
+  for (const it of d.items) {
+    if (!it.file_path) continue;
+    const b = await fileBlob(it.file_path);
+    if (!b) continue;
+    const entry = 'files/' + it.id + '__' + safeName(it.file_name || 'file');
+    files.push({ name: entry, data: new Uint8Array(await b.arrayBuffer()) });
+    fileMap[it.file_path] = entry;
+  }
+  const payload = {
+    app: 'mymemory', format: 2, exported_at: nowISO(),
+    profile: d.profile, folders: d.folders, items: d.items,
+    item_versions: d.item_versions || [], fileMap
+  };
+  files.unshift({ name: 'data.json', data: TE.encode(JSON.stringify(payload)) });
+  return { blob: zipBuild(files), items: d.items.length, files: files.length - 1 };
+}
+async function encryptBackup(zipBlob, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await aesKey(password, 'backup:' + b64(salt));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await zipBlob.arrayBuffer());
+  return new Blob([TE.encode(ENC_MAGIC), salt, iv, new Uint8Array(ct)], { type: 'application/octet-stream' });
+}
+function isEncrypted(buf) {
+  return new TextDecoder().decode(new Uint8Array(buf).slice(0, ENC_MAGIC.length)) === ENC_MAGIC;
+}
+async function decryptBackup(buf, password) {
+  const u8 = new Uint8Array(buf);
+  const salt = u8.slice(6, 22), iv = u8.slice(22, 34), ct = u8.slice(34);
+  const key = await aesKey(password, 'backup:' + b64(salt));
+  try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct); }
+  catch (e) { throw new Error('كلمة السر غلط — أو الملف تالف'); }
+}
+
+async function exportBackup(password) {
   try {
-    progress(2, 'قراءة الملف…');
-    const entries = await zipRead(await file.arrayBuffer());
+    progress(4, 'نجهز النسخة…');
+    const built = await buildBackup();
+    progress(75, 'نجمع الملف…');
+    let blob = built.blob;
+    if (password) { progress(82, 'نشفّر النسخة…'); blob = await encryptBackup(built.blob, password); }
+    progress(92, 'ننزّل الملف…');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = BACKUP_NAME;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const d = DB.load();
+    (d.backups = d.backups || []).push({ id: crypto.randomUUID(), created_at: nowISO(), items_count: built.items, files_count: built.files, bytes: blob.size, encrypted: !!password });
+    if (d.backups.length > 20) d.backups = d.backups.slice(-20);
+    DB.flush();
+    progress(null);
+    toast('نزلت النسخة «' + BACKUP_NAME + '» — ' + bytes(blob.size) + (password ? ' ومشفّرة' : ''), 7000);
+    logActivity('نسخة احتياطية', bytes(blob.size) + (password ? ' مشفّرة' : ''));
+  } catch (e) { progress(null); toast('ما تمت النسخة: ' + e.message, 6000); }
+}
+
+async function restoreFromFile(file, password) {
+  try {
+    progress(5, 'نقرأ الملف…');
+    let buf = await file.arrayBuffer();
+    if (isEncrypted(buf)) {
+      let pass = password;
+      while (!pass) {
+        pass = await askPass('النسخة مشفّرة', 'اكتب كلمة السر اللي حطيتها وقت النسخ. لو نسيتها ما نقدر نفتح الملف.', 'استعادة');
+        if (pass == null) { progress(null); return; }
+      }
+      progress(15, 'نفك التشفير…');
+      buf = await decryptBackup(buf, pass);
+    }
+    const entries = await zipRead(buf);
     const dataEntry = entries.find(e => e.name === 'data.json');
-    if (!dataEntry) throw new Error('ما فيه data.json داخل الملف');
+    if (!dataEntry) throw new Error('الملف مو نسخة ذاكرتي');
     const data = JSON.parse(TD.decode(dataEntry.data));
     if (data.app !== 'mymemory') throw new Error('الملف مو نسخة ذاكرتي');
-    const folderIdMap = {};
-    let i = 0;
-    for (const f of (data.folders || [])) {
-      i++;
-      progress(5 + (i / Math.max(1, data.folders.length)) * 20, 'المجلدات…');
-      if (S.folders.some(x => x.id === f.id)) { folderIdMap[f.id] = f.id; continue; }
-      try {
-        await rest('folders', { method: 'POST', body: { id: f.id, name: f.name, parent_id: f.parent_id || null, color: f.color || null, icon: f.icon || null } });
-        S.folders.push(f); folderIdMap[f.id] = f.id;
-      } catch { }
+    const items = data.items || [], folders = data.folders || [], vers = data.item_versions || [];
+    const fileMap = data.fileMap || {};
+    const byName = {}; entries.filter(e => e.name.indexOf('files/') === 0).forEach(e => { byName[e.name] = e.data; });
+    progress(35, 'نستعيد الملفات…');
+    let nf = 0, missing = 0;
+    for (const it of items) {
+      if (!it.file_path) continue;
+      const entry = fileMap[it.file_path];
+      const arr = entry ? byName[entry] : null;
+      if (!arr) { missing++; continue; }
+      const b = new Blob([arr], { type: it.file_mime || 'application/octet-stream' });
+      await IDB.put(it.file_path, { blob: b, name: it.file_name || 'file', mime: it.file_mime || 'application/octet-stream', size: arr.length });
+      nf++;
     }
-    const fileByPath = {};
-    entries.filter(e => e.name.startsWith('files/')).forEach(e => fileByPath[e.name] = e.data);
-    let n = 0, skipped = 0;
-    for (const it of (data.items || [])) {
-      n++;
-      progress(25 + (n / Math.max(1, data.items.length)) * 70, 'العناصر… ' + n + '/' + data.items.length);
-      if (S.items.some(x => x.id === it.id)) { skipped++; continue; }
-      const row = { id: it.id, kind: it.kind, title: it.title, body: it.body, url: it.url, tags: it.tags || [], color: it.color || null, favorite: !!it.favorite, secret_cipher: it.secret_cipher || null, secret_iv: it.secret_iv || null, secret_hint: it.secret_hint || null, meta: it.meta || {}, created_at: it.created_at, folder_id: it.folder_id ? (folderIdMap[it.folder_id] || null) : null };
-      const zipName = data.fileMap && it.file_path ? data.fileMap[it.file_path] : null;
-      const bytesArr = zipName ? fileByPath[zipName] : null;
-      if (bytesArr) {
-        const f = new File([bytesArr], it.file_name || 'file', { type: it.file_mime || 'application/octet-stream' });
-        try {
-          const path = await uploadFile(f, it.id);
-          row.file_path = path; row.file_name = it.file_name; row.file_mime = it.file_mime; row.file_size = bytesArr.length;
-        } catch (e) { }
-      }
-      try { await rest('items', { method: 'POST', body: row }); S.items.push(row); } catch (e) { skipped++; }
-    }
+    progress(80, 'نركّب البيانات…');
+    const d = DB.load();
+    if (data.profile && data.profile.name) d.profile = Object.assign({}, d.profile, data.profile, { id: UID });
+    d.folders = folders; d.items = items; d.item_versions = vers; d.saved_at = nowISO();
+    DB.flush();
+    await loadAll(); refreshLists(); renderSettings();
     progress(null);
-    await loadAll(); refreshLists();
-    toast('اكتملت الاستعادة. أُضيف ' + (n - skipped) + ' عنصر', 4000);
-    logActivity('استعادة نسخة', (n - skipped) + ' عنصر');
-  } catch (e) { progress(null); toast('ما تمت الاستعادة: ' + e.message, 5000); }
+    toast('رجعت نسختك: ' + items.length + ' عنصر و' + nf + ' ملف' + (missing ? ' (ناقص ' + missing + ' ملف)' : ''), 7000);
+    logActivity('استعادة نسخة', items.length + ' عنصر');
+  } catch (e) { progress(null); toast('ما تمت الاستعادة: ' + e.message, 7000); }
+}
+
+async function pickRestore(file) {
+  if (!file) return;
+  try {
+    const head = await file.slice(0, 6).arrayBuffer();
+    if (!isEncrypted(head)) {
+      if (!confirm('الاستعادة تستبدل كل اللي على هذا الجهاز ببيانات النسخة. نكمل؟')) return;
+    }
+    await restoreFromFile(file, null);
+  } catch (e) { toast('ما قدرنا نقرأ الملف: ' + e.message, 6000); }
+}
+
+/* one-time import of anything saved in the cloud before this version */
+async function cloudImport(email, pass) {
+  try {
+    progress(6, 'ندخل على السحابة…');
+    const auth = await cloudApi('/auth/v1/token?grant_type=password', { method: 'POST', auth: false, body: { email, password: pass } });
+    CLOUD.session = { access_token: auth.access_token };
+    const uid = auth.user.id;
+    progress(18, 'نجيب البيانات…');
+    const prof = await cloudRest('profiles', 'select=*&id=eq.' + uid).catch(() => []);
+    const folders = await cloudRest('folders', 'select=*&user_id=eq.' + uid);
+    const items = await cloudRest('items', 'select=*&user_id=eq.' + uid + '&order=created_at.desc&limit=2000');
+    const vers = await cloudRest('item_versions', 'select=*&user_id=eq.' + uid).catch(() => []);
+    const d = DB.load();
+    const merge = (target, rows) => {
+      (rows || []).forEach(r => {
+        const i = target.findIndex(x => x.id === r.id);
+        if (i >= 0) target[i] = Object.assign({}, target[i], r); else target.push(r);
+      });
+    };
+    merge(d.folders, folders); merge(d.items, items); merge(d.item_versions, vers);
+    if (prof && prof[0] && prof[0].name) d.profile.name = prof[0].name;
+    const withFiles = (items || []).filter(i => i.file_path);
+    let nf = 0;
+    for (let i = 0; i < withFiles.length; i++) {
+      const it = withFiles[i];
+      progress(30 + (i / Math.max(1, withFiles.length)) * 60, 'ننزّل الملفات… ' + (i + 1) + '/' + withFiles.length);
+      try {
+        const s = await cloudApi('/storage/v1/object/sign/vault/' + it.file_path, { method: 'POST', body: { expiresIn: 600 } });
+        const res = await fetch(CLOUD.url + '/storage/v1' + s.signedURL);
+        if (!res.ok) continue;
+        const b = await res.blob();
+        await IDB.put(it.file_path, { blob: b, name: it.file_name || 'file', mime: it.file_mime || b.type, size: b.size });
+        nf++;
+      } catch (e) { }
+    }
+    DB.flush();
+    await loadAll(); refreshLists(); renderSettings();
+    progress(null);
+    toast('انستوردت ' + (items || []).length + ' عنصر و' + nf + ' ملف. سوِّ نسخة احتياطية الحين', 8000);
+    logActivity('استيراد من السحابة', (items || []).length + ' عنصر');
+  } catch (e) { progress(null); toast('ما تم الاستيراد: ' + e.message, 7000); }
 }
 
 /* ---------------- OAuth hash handling (no provider enabled) ---------------- */
@@ -915,41 +1009,6 @@ function parseAuthHash() {
   const expires = Number(h.get('expires_in') || 3600);
   history.replaceState(null, '', location.pathname + location.search);
   return { access_token: at, refresh_token: rt, expires_at: Date.now() + expires * 1000, user: { id: h.get('provider_token') ? null : null, email: null } };
-}
-
-/* ---------------- auth UI ---------------- */
-let authMode = 'signin';
-function setAuthMode(mode) {
-  authMode = mode;
-  $('#auth-title').textContent = mode === 'signup' ? 'إنشاء حساب' : 'دخول';
-  $('#auth-submit').textContent = mode === 'signup' ? 'إنشاء الحساب' : 'دخول';
-  $('#f-name').hidden = mode !== 'signup';
-  $('#f-pass2').hidden = mode !== 'signup';
-  $('#auth-switch').textContent = mode === 'signup' ? 'عندي حساب — دخول' : 'إنشاء حساب جديد';
-  $('#in-pass').setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
-  $('#auth-hint').textContent = mode === 'signup' ? '٨ أحرف على الأقل. مافيه تأكيد بريد — الحساب يشتغل فوراً.' : '';
-  $('#recover-box').hidden = true;
-  show('auth');
-}
-async function doAuth(ev) {
-  ev.preventDefault();
-  const email = $('#in-email').value.trim(), pass = $('#in-pass').value, name = $('#in-name').value.trim();
-  if (!email || !pass) return;
-  if (authMode === 'signup') {
-    if (pass.length < 8) return toast('كلمة المرور ٨ أحرف على الأقل');
-    if (pass !== $('#in-pass2').value) return toast('كلمتا المرور ما تتطابق');
-  }
-  $('#auth-submit').disabled = true; progress(30, 'جارٍ الاتصال…');
-  try {
-    if (authMode === 'signup') await signUp(email, pass, name || email.split('@')[0]);
-    else await signIn(email, pass);
-    progress(null);
-    if (hasLock()) lockApp(); else { show('home'); toast('أهلاً ' + ((S.profile && S.profile.name) || '')); }
-  } catch (e) {
-    progress(null);
-    const m = /invalid login/i.test(e.message) ? 'البريد أو كلمة المرور غلط' : /already registered/i.test(e.message) ? 'البريد مسجّل — جرّب الدخول' : e.message;
-    toast(m, 4200); $('#auth-hint').textContent = m;
-  } finally { $('#auth-submit').disabled = false; }
 }
 
 /* ---------------- wiring ---------------- */
@@ -979,15 +1038,15 @@ function wire() {
   });
   $('#btn-add').onclick = () => openSheet('sheet-add');
   $('#sheet-backdrop').onclick = closeSheets;
-  $('#auth-form').addEventListener('submit', doAuth);
-  $('#auth-switch').onclick = () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
-  $('#auth-forgot').onclick = async () => {
+  if ($('#auth-form')) $('#auth-form').addEventListener('submit', doAuth);
+  if ($('#auth-switch')) $('#auth-switch').onclick = () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+  if ($('#auth-forgot')) $('#auth-forgot').onclick = async () => {
     const email = $('#in-email').value.trim();
     if (!email) return toast('اكتب بريدك أولاً');
     try { await api('/auth/v1/recover', { method: 'POST', auth: false, body: { email } }); toast('أرسلنا رابط الاستعادة على بريدك', 4000); }
     catch (e) { toast('ما قدرنا نرسل: ' + e.message, 4000); }
   };
-  $('#btn-recover').onclick = () => toast('الاستعادة تتم من رابط البريد');
+
   $('#edit-form').addEventListener('submit', saveItem);
   $('#btn-edit-cancel').onclick = closeSheets;
   $('#btn-pick-file').onclick = () => $('#e-file').click();
@@ -1038,17 +1097,23 @@ function wire() {
   };
   $('#btn-bio').onclick = enrollBiometric;
   $('#btn-biometric').onclick = biometricUnlock;
-  $('#btn-lock-out').onclick = () => signOut();
+
   $('#btn-vault-key').onclick = () => { $('#vk-pass').value = ''; openSheet('sheet-vaultkey'); $('#btn-vk-save').onclick = () => { S.vaultKey = $('#vk-pass').value; closeSheets(); toast('مفتاح الخزنة جاهز لهذه الجلسة'); }; $('#btn-vk-cancel').onclick = closeSheets; };
-  $('#btn-export').onclick = exportBackup;
-  $('#btn-backup-quick').onclick = exportBackup;
+  const openBackup = () => { $('#bk-pass').value = ''; openSheet('sheet-backup'); };
+  $('#btn-export').onclick = openBackup;
+  if ($('#btn-backup-quick')) $('#btn-backup-quick').onclick = openBackup;
+  $('#btn-backup-cancel').onclick = closeSheets;
+  $('#btn-ci-cancel').onclick = closeSheets;
+  $('#btn-backup-go').onclick = async () => { const p = $('#bk-pass').value.trim(); closeSheets(); await exportBackup(p); };
+  $('#btn-cloud-import').onclick = () => { $('#ci-email').value = ''; $('#ci-pass').value = ''; openSheet('sheet-cloud'); };
+  $('#btn-ci-go').onclick = async () => { const e = $('#ci-email').value.trim(), p = $('#ci-pass').value; if (!e || !p) { toast('اكتب البريد وكلمة المرور'); return; } closeSheets(); await cloudImport(e, p); };
   $('#btn-import').onclick = () => {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.zip';
-    inp.onchange = () => importBackup(inp.files[0]); inp.click();
+    const inp = document.createElement('input'); inp.type = 'file';
+    inp.onchange = () => pickRestore(inp.files[0]); inp.click();
   };
-  $('#btn-devices').onclick = showDevices;
+
   $('#btn-activity').onclick = showActivity;
-  $('#btn-signout').onclick = () => { if (confirm('تسجيل الخروج؟')) signOut(); };
+
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, touchActivity, { passive: true }));
   window.addEventListener('online', () => { S.online = true; toast('رجع الاتصال'); loadAll().catch(() => { }); });
   window.addEventListener('offline', () => { S.online = false; setSync('off', 'بدون اتصال'); });
@@ -1057,35 +1122,14 @@ function wire() {
 /* ---------------- boot ---------------- */
 async function boot() {
   applyTheme(LS.get('mm_theme', 'dark'));
-  const fromOAuth = parseAuthHash();
-  if (fromOAuth && fromOAuth.error) { setTimeout(() => toast('تعذر الدخول بجوجل: ' + fromOAuth.error, 6000), 800); }
-  else if (fromOAuth && fromOAuth.access_token) {
-    setSession({ access_token: fromOAuth.access_token, refresh_token: fromOAuth.refresh_token, expires_at: fromOAuth.expires_at, user: {} });
-    try {
-      const me = await api('/auth/v1/user', {});
-      S.user = { id: me.id, email: me.email };
-      S.session.user = S.user;
-      setSession(S.session);
-    } catch (e) { /* fall through to the normal path */ }
-  }
   S.lang = LS.get('mm_lang', 'ar');
   if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
-  $('#app-version') && ($('#app-version').textContent = VERSION);
+  const av = $('#app-version'); if (av) av.textContent = VERSION;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   wire();
-  setTimeout(() => $('#boot').classList.add('hide'), 400);
-  if (!API || !KEY) { show('welcome'); toast('الإعدادات ناقصة (config.js)'); return; }
-  if (S.session) {
-    S.user = S.session.user;
-    const ok = await ensureToken();
-    if (!ok) { show('welcome'); return; }
-    try {
-      await loadAll();
-      if (hasLock()) lockApp(); else show('home');
-      return;
-    } catch (e) { show('welcome'); toast('تعذر التحميل — سجّل الدخول من جديد'); return; }
-  }
-  show('welcome');
+  setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 350);
+  try { await loadAll(); } catch (e) { }
+  if (hasLock()) lockApp(); else show('home');
 }
 document.addEventListener('DOMContentLoaded', boot);
 
