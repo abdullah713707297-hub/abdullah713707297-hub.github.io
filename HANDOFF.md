@@ -1,11 +1,13 @@
-# ذاكرتي — HANDOFF (latest state: 2026-12-30 22:35)
+# ذاكرتي — HANDOFF (latest state: 2026-12-30 23:40)
 
 ## LIVE NOW
-- Update channel: https://abdullah713707297-hub.github.io/version.json → **3.6.3 / apk_version_code 42** (published, verified). Release asset mymemory.apk = 2,783,123 bytes, versionName 3.6.3-native.
+- Update channel: https://abdullah713707297-hub.github.io/version.json → **3.6.4 / apk_version_code 43** (published, verified by curl). Release asset mymemory.apk = 2,789,315 bytes, versionName 3.6.4-native (read from inside the APK's AndroidManifest).
 - Repo `abdullah713707297-hub/abdullah713707297-hub.github.io`; deploy with `/tmp/upd.py path=path ...` (first upload of a NEW path prints 404 then succeeds); token `/workspace/mymemory/.gh_token`. Upload every web file to BOTH root and `public/`, and to `android-native/app/src/main/assets/www/` (the APK bundles that copy).
 - version.json must be bumped only after the APK is verified; `apk_version_code` must equal the APK's versionCode.
 
-## IN FLIGHT — 3.6.4 (built, NOT published, NOT yet verified)
+## 3.6.4 — SHIPPED 2026-12-30 23:35 (published and verified on the emulator)
+Verified in-app: welcome screen; «إنشاء حساب» → home «أهلاً Abdullah» and the account is in files/app/snapshot.json; «لدي حساب» with an unregistered email enters and keeps data (anti-lockout); «تخطي الآن» → home; weekly auto backup wrote 3 files in Download/ذاكرتي-نسخ (522/1158/2430 bytes) with notification, and only 2 files remained after the second run (prune works).
+Root causes fixed: (a) a duplicate legacy `#screen-welcome` earlier in index.html was rendering instead of the new one — removed; (b) AutoBackup read filesDir/snapshot.json but the bridge writes filesDir/app/snapshot.json; (c) the file stamp had no seconds so same-minute runs overwrote each other; (d) `src/debug/AndroidManifest.xml` exports AutoBackupReceiver for adb testing only (release stays closed).
 - versionCode 43 / versionName 3.6.4-native.
 - Weekly automatic backup: `android-native/app/src/main/java/com/mymemory/app/AutoBackup.kt` (alarm every 7 days, writes Download/ذاكرتي-نسخ/نسخة-YYYY-MM-DD_HHmm.mmbackup, no password, keeps newest 2 via prune(), notifies on success/failure). Receiver `AutoBackupReceiver` registered in AndroidManifest. Scheduled from MainActivity.onCreate.
 - JS hands the native side a data snapshot: `pushSnapshot()` inside `saveCache()` → `MMNative.putAppFile('snapshot.json', base64)` (debounced 1.2s). The weekly job reads filesDir/snapshot.json; if missing it notifies "افتح ذاكرتي مرة".
@@ -29,10 +31,9 @@ Priority order: (1) welcome/entry screen, (2) bottom bar [DONE in CSS, needs in-
 - Verify on the emulator: fresh install shows welcome → create account with Arabic name → home shows the name; «لدي حساب» with a typo'd email still shows the same items; existing-data upgrade path skips welcome.
 
 ## NEXT STEPS (in order)
-1. Look at the audit run screenshots (menu, backup screen, backup sheet 18c/18d, tab bar in-app). Fix anything ugly before publishing 3.6.4.
-2. Verify auto-backup for real on the emulator: open app (creates snapshot) → `adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver` → check `adb shell ls /sdcard/Download/ذاكرتي-نسخ` and the notification. Then run it 3 times and confirm only 2 files remain (prune works).
-3. Publish 3.6.4 (native.yml -f publish=true), verify asset size + versionName, bump version.json to 3.6.4 / 43.
-4. Arabic OCR (search text inside images): tesseract4android (Apache-2.0) + ara.traineddata bundled, on-device only; extract text when an image is added, index it, search finds it. Report measured accuracy, not promises.
+1. Verify RESTORE from an automatic .mmbackup file (the weekly one) — only manual restore is proven so far.
+2. Arabic OCR (search text inside images): tesseract4android 4.9.0 from JitPack (NOT on Maven Central — all 4.7-4.9 are 404 there) + ara.traineddata (tessdata_fast, 1,432,056 bytes, already downloaded to /tmp/ara.traineddata in the workspace box). On-device only. Extract text when an image is added, index it, search finds it. Report measured accuracy, not promises.
+3. Audit-script note: the auto-backup test now runs right after the first home screen; `find /sdcard/Download -name "*.mmbackup"` is used because adb cannot list the Arabic folder name.
 
 ## STILL UNVERIFIED (do not claim)
 - Restore from المحذوفات: the automated tap hits the trash-can (permanent delete) instead of the ↺ restore arrow at ~x=95/320, y=237/640 on the trash screen. Use exact coordinates, never the word «حذف».
