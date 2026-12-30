@@ -203,15 +203,7 @@ class MainActivity : AppCompatActivity() {
         val bridgeRef = Bridge()
         web.addJavascriptInterface(bridgeRef, "MMNative")
         // debug builds only: let the test harness exercise the PDF maker without a camera
-        val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        if (dbg) {
-            val t = intent?.getStringExtra("mmtest_pdf")
-            if (!t.isNullOrEmpty()) {
-                val arr = org.json.JSONArray()
-                t.split(",").forEach { arr.put(it) }
-                web.postDelayed({ bridgeRef.makePdf(arr.toString(), "مستند تجريبي.pdf") }, 5000)
-            }
-        }
+        maybeTestPdf(intent, bridgeRef, 5000)
         pendingOpen = intent?.getStringExtra("restore_uri")
         readShareIntent(intent)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -227,9 +219,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
+    /** Debug builds only: let the emulator harness drive the PDF maker without a camera. */
+    private fun maybeTestPdf(i: Intent?, b: Bridge, delay: Long) {
+        val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!dbg) return
+        val t = i?.getStringExtra("mmtest_pdf")
+        if (t.isNullOrEmpty()) return
+        val arr = org.json.JSONArray()
+        t.split(",").forEach { arr.put(it) }
+        web.postDelayed({ b.makePdf(arr.toString(), "مستند تجريبي.pdf") }, delay)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        maybeTestPdf(intent, Bridge(), 1500)
         readShareIntent(intent)
         if (!pageReady) return   // the page will pick it up with takePendingShare()
         val sh = pendingShare ?: return
