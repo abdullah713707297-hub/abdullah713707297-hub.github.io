@@ -122,7 +122,7 @@ html[data-theme="light"] .tabbar{background:rgba(255,255,255,.96);box-shadow:0 -
 .item:active{background:var(--glass2)}
 .item .ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:var(--glass2);flex:none}
 .item .meta{min-width:0;flex:1}
-.item .meta b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:600;line-height:1.3;white-space:normal}
 .item .meta span{font-size:11.5px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .act{display:flex;gap:4px}
 .item .act button{width:32px;height:32px;border-radius:10px;font-size:15px;background:var(--glass2);display:grid;place-items:center}
