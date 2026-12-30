@@ -138,9 +138,12 @@ tap "الرئيسية" h6 || tapxy 0.9 0.9; sleep 2; shot 29-home-after-restore.
 
 adb logcat -d | grep -iE "MyMemory|Exception" | tail -40 > "$OUT/logcat.txt"
 
-# حساب من داخل التطبيق: الإعدادات -> «الحساب» -> شاشة الترحيب -> تعديل الاسم -> الرئيسية
-tap "الإعدادات" ac0 || tapxy 0.5 0.6; sleep 3; shot 50-settings-account.png
-tapid btn-account ac1 || tapxy 0.86 0.12; sleep 3; shot 51-account-screen.png
+# حساب من داخل التطبيق: الرئيسية -> القائمة -> تمرير -> الإعدادات -> «الحساب»
+tap "الرئيسية" acH || tapxy 0.9 0.9; sleep 2
+tapid btn-menu acM || tapxy 0.2 0.08; sleep 2
+adb shell input swipe 160 500 160 300 250; sleep 2; shot 50-menu-scrolled.png
+tap "الإعدادات" ac0 || tapxy 0.5 0.77; sleep 3; shot 50-settings-account.png
+tapid btn-account ac1 || tapxy 0.12 0.13; sleep 3; shot 51-account-screen.png
 tapid wc-create ac2 || tapxy 0.5 0.58; sleep 2
 tapid wc-first ac3 || tapxy 0.5 0.48; adb shell input text "Abdullah2"; sleep 1
 adb shell input keyevent 4; sleep 1
