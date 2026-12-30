@@ -67,6 +67,11 @@ async function api(path, opts = {}) {
   const res = await fetch(url, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
   const text = await res.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (res.status === 401 && S.session && !String(path).startsWith('/auth/v1')) {
+    // the account behind this session is gone or the token was revoked
+    signOut(true); show('welcome'); toast('انتهت الجلسة — سجّل الدخول من جديد', 4000);
+    throw new Error('session ended');
+  }
   if (!res.ok) {
     const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
     const err = new Error(msg); err.status = res.status; err.data = data; throw err;
