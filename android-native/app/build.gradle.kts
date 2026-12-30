@@ -6,8 +6,8 @@ android {
         applicationId = "com.mymemory.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 30
-        versionName = "3.0.0-native"
+        versionCode = 31
+        versionName = "3.1.0-native"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
