@@ -1,6 +1,10 @@
 name: emulator-test
 on:
   workflow_dispatch:
+    inputs:
+      test_class:
+        description: "instrumentation -e class value"
+        required: false
 jobs:
   emulator:
     runs-on: ubuntu-latest
@@ -24,12 +28,13 @@ jobs:
           disable-animations: true
           script: |
             set +e
+            export TEST_CLASS="${{ github.event.inputs.test_class }}"
             gradle -p android-native assembleDebug assembleDebugAndroidTest --no-daemon --stacktrace || exit 1
             adb install -r android-native/app/build/outputs/apk/debug/app-debug.apk || exit 1
             adb install -r android-native/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit 1
             adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
             echo "appops exit: $?"
-            adb shell am instrument -w -r com.mymemory.app.test/androidx.test.runner.AndroidJUnitRunner > /tmp/instr.txt 2>&1
+            adb shell am instrument -w -r -e class "${TEST_CLASS:-com.mymemory.app.BackupEngineTest,com.mymemory.app.LargeFileTest,com.mymemory.app.UiBackupFlowTest,com.mymemory.app.UiRestoreFlowTest}" com.mymemory.app.test/androidx.test.runner.AndroidJUnitRunner > /tmp/instr.txt 2>&1
             echo "instrument exit: $?"
             cat /tmp/instr.txt
             grep -qE "OK \([0-9]+ tests?\)" /tmp/instr.txt || exit 1
