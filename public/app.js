@@ -209,6 +209,49 @@ async function ensureToken() { return true; }
 async function signOut() { /* no accounts in this version */ }
 
 /* ---------------- navigation ---------------- */
+/* ---------- local accounts (no server) ---------- */
+const ACCS = 'mm_accounts', ACCCUR = 'mm_account';
+function accountsList() { try { return JSON.parse(LS.get(ACCS, '[]')) || []; } catch (e) { return []; } }
+function saveAccounts(a) { LS.set(ACCS, JSON.stringify(a)); }
+function currentAccount() { try { return JSON.parse(LS.get(ACCCUR, 'null')); } catch (e) { return null; } }
+function setCurrentAccount(a) { LS.set(ACCCUR, JSON.stringify(a)); }
+/** فيه بيانات محفوظة من قبل؟ لو نعم، ما نعرض شاشة الترحيب أبداً. */
+function hasLocalData() {
+  try {
+    const d = DB.load();
+    if (!d) return false;
+    if (Array.isArray(d.items) && d.items.length) return true;
+    if (Array.isArray(d.folders) && d.folders.length) return true;
+    return false;
+  } catch (e) { return false; }
+}
+function applyAccountName(acc) {
+  if (!acc || acc.guest) return;
+  const full = [acc.first, acc.last].filter(Boolean).join(' ').trim();
+  if (!full) return;
+  S.profile.name = full;
+  saveCache();
+}
+function createLocalAccount(first, last, email) {
+  const acc = { first: (first || '').trim(), last: (last || '').trim(), email: (email || '').trim().toLowerCase(), at: nowISO() };
+  const list = accountsList().filter(a => a.email !== acc.email);
+  list.push(acc); saveAccounts(list); setCurrentAccount(acc);
+  applyAccountName(acc);
+  return acc;
+}
+/** «لدي حساب»: لو البريد مو مسجّل، ننشئه محلياً بدل ما نمنعه — ما أحد ينقفل عن بياناته. */
+function signInLocal(email) {
+  const e = (email || '').trim().toLowerCase();
+  const found = accountsList().find(a => a.email === e);
+  if (found) { setCurrentAccount(found); applyAccountName(found); return found; }
+  return createLocalAccount(e.split('@')[0], '', e);
+}
+function skipWelcome() {
+  const acc = { first: '', last: '', email: '', guest: true, at: nowISO() };
+  setCurrentAccount(acc);
+  return acc;
+}
+
 function show(name) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   const app = $('#app');
@@ -1549,6 +1592,32 @@ function wire() {
   const mePhone = $('#me-phone'); if (mePhone) mePhone.onclick = () => { try { location.href = 'tel:+966535264774'; } catch (e) { } };
   renderChangelog();
   renderAutoBackup();
+  const wcCreate = $('#wc-create'), wcHave = $('#wc-have'), wcSkip = $('#wc-skip');
+  if (wcCreate) wcCreate.onclick = () => {
+    $('#wc-first').value = ''; $('#wc-last').value = ''; $('#wc-email').value = '';
+    openSheet('sheet-wc-create');
+  };
+  if (wcHave) wcHave.onclick = () => { $('#wc-si-email').value = ''; openSheet('sheet-wc-signin'); };
+  if (wcSkip) wcSkip.onclick = () => { skipWelcome(); show('home'); toast('تقدر تنشئ حساب لاحقاً'); };
+  const wcc = $('#wc-create-cancel'); if (wcc) wcc.onclick = closeSheets;
+  const wsc = $('#wc-si-cancel'); if (wsc) wsc.onclick = closeSheets;
+  const wcgo = $('#wc-create-go');
+  if (wcgo) wcgo.onclick = () => {
+    const f = $('#wc-first').value.trim(), l = $('#wc-last').value.trim(), e = $('#wc-email').value.trim();
+    if (!f) return toast('اكتب اسمك الأول');
+    if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('اكتب بريد صحيح');
+    createLocalAccount(f, l, e);
+    closeSheets(); show('home'); renderHome();
+    toast('أهلاً ' + f + ' 👋', 3000);
+  };
+  const wcsi = $('#wc-si-go');
+  if (wcsi) wcsi.onclick = () => {
+    const e = $('#wc-si-email').value.trim();
+    if (!e) return toast('اكتب بريدك');
+    const acc = signInLocal(e);
+    closeSheets(); show('home'); renderHome();
+    toast(acc.first ? ('أهلاً ' + acc.first) : 'دخلت', 2500);
+  };
   const abk = $('#btn-auto-bk'); if (abk) abk.onclick = () => {
     try {
       const on = !window.MMNative.autoBackupEnabled();
@@ -1674,7 +1743,10 @@ async function boot() {
       if (s) MM.onShare(s);
     } catch (e) { }
   }, 600);
-  if (hasLock()) lockApp(); else show('home');
+  const acc = currentAccount();
+  if (hasLock()) lockApp();
+  else if (!acc && !hasLocalData()) show('welcome');
+  else { if (acc) applyAccountName(acc); show('home'); }
 }
 document.addEventListener('DOMContentLoaded', boot);
 
