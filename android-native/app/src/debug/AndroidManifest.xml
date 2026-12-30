@@ -9,5 +9,10 @@
             tools:replace="android:exported">
             <intent-filter><action android:name="com.mymemory.app.AUTOBACKUP" /></intent-filter>
         </receiver>
+        <receiver
+            android:name=".RestoreTestReceiver"
+            android:exported="true">
+            <intent-filter><action android:name="com.mymemory.app.RESTORETEST" /></intent-filter>
+        </receiver>
     </application>
 </manifest>
