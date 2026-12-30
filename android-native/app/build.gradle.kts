@@ -9,18 +9,18 @@ android {
         versionCode = 30
         versionName = "3.0.0-native"
     }
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
-        }
-    }
     signingConfigs {
         create("release") {
             storeFile = file(System.getenv("KS_PATH") ?: "android.keystore")
             storePassword = System.getenv("KS_PASS") ?: ""
             keyAlias = System.getenv("KS_ALIAS") ?: "mymemory"
             keyPassword = System.getenv("KS_PASS") ?: ""
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
