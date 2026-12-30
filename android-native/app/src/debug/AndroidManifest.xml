@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- Debug builds only: lets the emulator test fire a reminder broadcast directly.
-         The release manifest keeps the receiver unexported. -->
+    <!-- debug builds only: let the emulator test fire the weekly backup receiver with adb -->
     <application>
-        <receiver android:name=".ReminderReceiver" android:exported="true" tools:replace="android:exported">
-            <intent-filter><action android:name="com.mymemory.app.REMIND" /></intent-filter>
+        <receiver
+            android:name=".AutoBackupReceiver"
+            android:exported="true"
+            tools:replace="android:exported">
+            <intent-filter><action android:name="com.mymemory.app.AUTOBACKUP" /></intent-filter>
         </receiver>
     </application>
 </manifest>
