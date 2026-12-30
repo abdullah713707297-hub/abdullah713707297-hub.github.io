@@ -904,6 +904,38 @@ async function importBackup(file) {
   } catch (e) { progress(null); toast('ما تمت الاستعادة: ' + e.message, 5000); }
 }
 
+/* ---------------- Google sign-in ---------------- */
+const OAUTH_REDIRECT = () => location.origin + location.pathname;
+
+function parseAuthHash() {
+  if (!location.hash || location.hash.length < 2) return null;
+  const h = new URLSearchParams(location.hash.slice(1));
+  const err = h.get('error_description') || h.get('error');
+  if (err) { history.replaceState(null, '', location.pathname + location.search); return { error: decodeURIComponent(err.replace(/\+/g, ' ')) }; }
+  const at = h.get('access_token'), rt = h.get('refresh_token');
+  if (!at) return null;
+  const expires = Number(h.get('expires_in') || 3600);
+  history.replaceState(null, '', location.pathname + location.search);
+  return { access_token: at, refresh_token: rt, expires_at: Date.now() + expires * 1000, user: { id: h.get('provider_token') ? null : null, email: null } };
+}
+
+async function googleSignIn() {
+  const url = API + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(OAUTH_REDIRECT());
+  location.href = url;
+}
+
+async function linkGoogle() {
+  try {
+    await ensureToken();
+    const r = await fetch(API + '/auth/v1/user/identities/authorize?provider=google&redirect_to=' + encodeURIComponent(OAUTH_REDIRECT()), {
+      headers: { apikey: KEY, Authorization: 'Bearer ' + S.session.access_token }
+    });
+    const d = await r.json();
+    if (!r.ok || !d.url) throw new Error(d.msg || d.message || 'تعذر بدء الربط');
+    location.href = d.url;
+  } catch (e) { toast('ما قدرنا نربط: ' + e.message, 4200); }
+}
+
 /* ---------------- auth UI ---------------- */
 let authMode = 'signin';
 function setAuthMode(mode) {
@@ -1002,6 +1034,8 @@ function wire() {
     if (!hits.length) rec.appendChild(el('div', 'empty', 'ما لقينا شيء بهذا البحث.'));
   });
   $('#btn-clear-search').onclick = () => { $('#search').value = ''; S.query = ''; $('#btn-clear-search').hidden = true; refreshLists(); };
+  $('#btn-google').onclick = googleSignIn;
+  $('#btn-link-google').onclick = linkGoogle;
   $('#btn-lang').onclick = () => toggleLang();
   $('#btn-theme').onclick = async () => {
     const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -1044,6 +1078,17 @@ function wire() {
 /* ---------------- boot ---------------- */
 async function boot() {
   applyTheme(LS.get('mm_theme', 'dark'));
+  const fromOAuth = parseAuthHash();
+  if (fromOAuth && fromOAuth.error) { setTimeout(() => toast('تعذر الدخول بجوجل: ' + fromOAuth.error, 6000), 800); }
+  else if (fromOAuth && fromOAuth.access_token) {
+    setSession({ access_token: fromOAuth.access_token, refresh_token: fromOAuth.refresh_token, expires_at: fromOAuth.expires_at, user: {} });
+    try {
+      const me = await api('/auth/v1/user', {});
+      S.user = { id: me.id, email: me.email };
+      S.session.user = S.user;
+      setSession(S.session);
+    } catch (e) { /* fall through to the normal path */ }
+  }
   S.lang = LS.get('mm_lang', 'ar');
   if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
   $('#app-version') && ($('#app-version').textContent = VERSION);
