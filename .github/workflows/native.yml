@@ -1,0 +1,32 @@
+name: build-native-apk
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Keystore
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          set -e
+          echo "$KEYSTORE_B64" | base64 -d > android-native/android.keystore
+      - name: Build
+        working-directory: android-native
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_PATH: android.keystore
+          KS_ALIAS: mymemory
+        run: |
+          set -e
+          gradle wrapper --gradle-version 8.7 || true
+          chmod +x ./gradlew || true
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mymemory-native
+          path: android-native/app/build/outputs/apk/release/*.apk
