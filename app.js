@@ -732,6 +732,7 @@ async function biometricUnlock() {
 
 /* ---------------- settings ---------------- */
 function renderSettings() {
+  if (!S.user) { return; }
   $('#me-name').textContent = (S.profile && S.profile.name) || '—';
   $('#me-email').textContent = (S.user && S.user.email) || '—';
   $('#me-avatar').textContent = ((S.profile && S.profile.name) || 'ذ').trim().charAt(0);
