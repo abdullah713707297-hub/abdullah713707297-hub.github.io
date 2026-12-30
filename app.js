@@ -5,7 +5,13 @@
 const CFG = window.MM_CONFIG || {};
 const API = (CFG.url || '').replace(/\/$/, '');
 const KEY = CFG.key || '';
-const VERSION = (window.MM_VERSION || '1.0.0');
+const VERSION = (function () {
+  try {
+    const v = window.MMNative && window.MMNative.appVersionName ? window.MMNative.appVersionName() : '';
+    if (v) return v;
+  } catch (e) { }
+  return window.MM_VERSION || '1.0.0';
+})();
 const MAX_FILE = 200 * 1024 * 1024;  // per-file cap on the device
 
 /* ---------------- tiny helpers ---------------- */
@@ -1567,8 +1573,10 @@ async function boot() {
   const av = $('#app-version'); if (av) av.textContent = VERSION;
   // inside the APK the system navigation bar sits over the bottom edge
   if (NATIVE) {
-    document.documentElement.style.setProperty('--safe-b', '26px');
-    document.body.style.paddingBottom = '96px';
+    let inset = 0;
+    try { inset = Number(window.MMNative.bottomInsetDp ? window.MMNative.bottomInsetDp() : 0) || 0; } catch (e) { inset = 0; }
+    document.documentElement.style.setProperty('--safe-b', inset + 'px');
+    document.body.style.paddingBottom = (96 + inset) + 'px';
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   wire();
