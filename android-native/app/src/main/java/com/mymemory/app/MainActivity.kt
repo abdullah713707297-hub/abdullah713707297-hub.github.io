@@ -130,6 +130,8 @@ class MainActivity : AppCompatActivity() {
                         req.optString("answer").ifEmpty { null }, req.optString("policy", "skip")) { done, total, path ->
                         js("MM.onProgress($done,$total,${JSONObject.quote(path)})")
                     }
+                    File(filesDir, "last_restore.json").writeText(r.toString())
+                    android.util.Log.i("MyMemory", "restore done: $r")
                     js("MM.onRestoreDone(${JSONObject.quote(r.toString())})")
                 } catch (e: Exception) {
                     js("MM.onError(${JSONObject.quote(e.message ?: "فشل الاستعادة")})")
