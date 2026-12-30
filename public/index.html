@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -143,6 +143,7 @@
         <button class="btn btn-gold wide" id="btn-backup-main" aria-label="نسخ احتياطي">نسخ احتياطي</button>
         <button class="btn btn-ghost wide" id="btn-restore-main" aria-label="استعادة من ملف">استعادة من ملف</button>
         <p class="hint" id="bk-last">ما سويت نسخة بعد</p>
+        <button class="btn btn-ghost wide" id="btn-share-backup" hidden>أرسلها لدرايف أو جوال ثاني</button>
       </div>
       <div class="card glass">
         <div class="set-row"><span>الملفات الكبيرة والمكررة</span><button class="chip" id="btn-clean-b" aria-label="تنظيف المساحة">فتح</button></div>
@@ -282,6 +283,10 @@
     <button data-add="code"><span>💻</span>كود</button>
     <button data-add="secret"><span>🔐</span>كلمة سر</button>
   </div>
+  <div class="quick-capture">
+    <button class="btn btn-ghost wide" id="btn-voice">تسجيل صوتي</button>
+    <button class="btn btn-ghost wide" id="btn-camera">صورة بالكاميرا</button>
+  </div>
 </div>
 
 <div class="sheet" id="sheet-edit" hidden>
@@ -298,6 +303,7 @@
     </label>
     <label class="field" id="e-hint-wrap" hidden><span>تلميح (اختياري)</span><input id="e-hint" type="text" placeholder="مثال: حساب البنك"></label>
     <label class="field"><span>الوسوم (بفاصلة)</span><input id="e-tags" type="text" placeholder="عمل, شخصي"></label>
+    <label class="field" id="e-remind-wrap"><span>تذكير (اختياري)</span><input id="e-remind" type="datetime-local"></label>
     <div class="file-pick" id="e-file-wrap" hidden>
       <button type="button" class="btn btn-ghost wide" id="btn-pick-file">اختيار ملف</button>
       <p class="small muted" id="e-file-name">ما فيه ملف</p>
@@ -407,7 +413,7 @@
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=21"></script>
-<script src="app.js?v=27"></script>
+<script src="config.js?v=22"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
