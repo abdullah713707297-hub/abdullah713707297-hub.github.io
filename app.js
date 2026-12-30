@@ -861,9 +861,10 @@ function renderSettings() {
   $('#btn-pin').textContent = (S.profile && S.profile.pin_hash) ? 'تغيير' : 'إعداد';
   const bioRow = $('#btn-bio');
   if (bioRow) {
-    const canBio = NATIVE && (() => { try { return window.MMNative.hasBiometric(); } catch (e) { return false; } })();
-    bioRow.closest('.set-row').hidden = !canBio;
-    if (canBio) bioRow.textContent = (() => { try { return window.MMNative.biometricEnabled(); } catch (e) { return false; } })() ? 'مفعّلة' : 'إعداد';
+    const state = (NATIVE && (() => { try { return window.MMNative.biometricState(); } catch (e) { return 'no'; } })()) || 'no';
+    bioRow.closest('.set-row').hidden = (state === 'no');
+    if (state === 'none') bioRow.textContent = 'سجّل بصمتك';
+    else if (state === 'ok') bioRow.textContent = (() => { try { return window.MMNative.biometricEnabled(); } catch (e) { return false; } })() ? 'مفعّلة' : 'إعداد';
   }
   $('#app-version').textContent = VERSION;
   const d = DB.load();
@@ -1209,10 +1210,18 @@ function wire() {
   };
   $('#btn-bio').onclick = () => {
     if (!NATIVE) { enrollBiometric(); return; }
+    let state = 'no';
+    try { state = window.MMNative.biometricState(); } catch (e) { }
+    if (state === 'none') {
+      try { window.MMNative.openFingerprintSettings(); } catch (e) { }
+      toast('سجّل بصمتك من إعدادات الجوال، وارجع للتطبيق', 5000);
+      return;
+    }
+    if (state === 'no') { toast('جهازك ما يدعم البصمة', 4000); return; }
     let on = false;
     try { on = window.MMNative.biometricEnabled(); } catch (e) { }
     const ok = window.MMNative.setBiometric(!on);
-    toast(ok ? (on ? 'انقفلت البصمة' : 'فعّلنا البصمة — تفتح التطبيق ببصمتك') : 'جهازك ما يدعم البصمة', 4000);
+    toast(ok ? (on ? 'انقفلت البصمة' : 'فعّلنا البصمة — تفتح التطبيق ببصمتك') : 'ما قدرنا نفعّل البصمة', 4000);
     renderSettings();
   };
   $('#btn-biometric').onclick = biometricUnlock;
@@ -1222,6 +1231,7 @@ function wire() {
   $('#btn-backup-main').onclick = openBackup;
   $('#btn-reminder-backup').onclick = openBackup;
   $('#btn-clean').onclick = () => show('clean');
+  $('#btn-clean-b').onclick = () => show('clean');
   $('#btn-clean-scan').onclick = () => renderClean();
   $('#btn-restore-main').onclick = () => startRestoreFlow();
   $('#btn-vault-folder').onclick = () => { S.kindFilter = 'secret'; show('recent'); };
