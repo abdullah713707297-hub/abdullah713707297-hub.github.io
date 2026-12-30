@@ -21,7 +21,17 @@ class BackupEngine(private val ctx: Context) {
 
     class Entry(val path: String, val size: Long)
 
-    companion object { const val APP_PREFIX = "@app/" }
+    companion object {
+        const val APP_PREFIX = "@app/"
+
+        /** ab***@gmail.com — تلميح مخفي لإيميل صاحب النسخة */
+        fun maskEmail(e: String): String {
+            val at = e.indexOf('@')
+            if (at <= 0) return "***"
+            val head = e.substring(0, minOf(2, at))
+            return head + "***" + e.substring(at)
+        }
+    }
 
     fun collect(onlyRoots: List<String>? = null): List<Entry> {
         val base = Environment.getExternalStorageDirectory()
@@ -111,7 +121,8 @@ class BackupEngine(private val ctx: Context) {
 
     /** Writes the whole backup. Returns the number of phone files included. */
     fun writeBackup(target: OutputStream, password: String?, question: String?, answer: String?,
-                    appData: String, rootsCsv: String? = null, progress: (Long, Long, String) -> Unit): Int {
+                    appData: String, rootsCsv: String? = null, accountEmail: String? = null,
+                    progress: (Long, Long, String) -> Unit): Int {
         val only = rootsCsv?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
         val files = collect(only)
         val total = files.sumOf { it.size }
@@ -120,6 +131,7 @@ class BackupEngine(private val ctx: Context) {
             put("app", "mymemory"); put("format", 3)
             put("created_at", System.currentTimeMillis())
             put("app_data", JSONObject(appData))
+            put("account_email", (accountEmail ?: "").trim().lowercase())
             put("total_bytes", total)
             val man = JSONArray()
             files.forEach { man.put(JSONObject().put("path", it.path).put("size", it.size)) }
@@ -234,6 +246,7 @@ class BackupEngine(private val ctx: Context) {
 
     /** Restores into original paths. policy: "skip" | "overwrite" | "keepboth". */
     fun restore(uri: Uri, password: String?, answer: String?, policy: String,
+                expectedEmail: String? = null,
                 progress: (Long, Long, String) -> Unit): JSONObject {
         val tmp = File(ctx.cacheDir, "restore.mmbak")
         ctx.contentResolver.openInputStream(uri).use { input ->
@@ -245,6 +258,15 @@ class BackupEngine(private val ctx: Context) {
         val key = keyFrom(header, password, answer) ?: throw IllegalStateException("كلمة السر أو الجواب غلط")
         if (!reader.verify(key)) throw IllegalStateException(
             "الملف تالف — ما نلمس شي (size=${tmp.length()} body=${reader.lastBody} mine=${reader.lastMacMine.take(16)} file=${reader.lastMacFile.take(16)})")
+        // النسخة ترجع بس لحسابها: نقارن الإيميل المطبّع، والنسخ القديمة اللي ما فيها إيميل ترجع عادي
+        val backupEmail = header.optString("account_email", "").trim().lowercase()
+        val wantEmail = (expectedEmail ?: "").trim().lowercase()
+        if (backupEmail.isNotEmpty() && wantEmail.isNotEmpty() && backupEmail != wantEmail) {
+            tmp.delete()
+            return JSONObject().put("account_mismatch", true)
+                .put("backup_email_masked", maskEmail(backupEmail))
+                .put("written", 0).put("skipped", 0).put("failed", 0).put("files", 0)
+        }
         val files = header.getJSONArray("files")
         val total = header.optLong("total_bytes", 0L)
         var written = 0
