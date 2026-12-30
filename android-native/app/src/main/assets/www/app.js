@@ -430,6 +430,12 @@ const MM_EXTRA = {
     captureDone(kind, key, name, Number(size) || 0);
   },
 
+  onPdf(key, name, size) {
+    scanMode = false; scanKeys = []; updateScanBar();
+    if (!key) { toast('ما قدرنا نسوي الـ PDF', 3500); return; }
+    importPdf(key, name, Number(size) || 0).catch(e => toast('ما انحفظ: ' + e.message, 4000));
+  },
+
   onShareOut(ok) {
     if (!ok) toast('ما قدرنا نفتح المشاركة', 3500);
   },
@@ -439,7 +445,37 @@ const MM_EXTRA = {
   }
 };
 
+let scanMode = false, scanKeys = [];
+function scanStamp() {
+  const t = new Date(), p2 = (n) => String(n).padStart(2, '0');
+  return p2(t.getDate()) + '-' + p2(t.getMonth() + 1) + ' ' + p2(t.getHours()) + ':' + p2(t.getMinutes());
+}
+function updateScanBar() {
+  const b = $('#scan-bar'); if (!b) return;
+  b.hidden = !scanMode;
+  const c = $('#scan-count'); if (c) c.textContent = scanKeys.length ? ('صور: ' + scanKeys.length) : 'صوّر الورقة';
+}
+function startScan() { scanMode = true; scanKeys = []; updateScanBar(); window.MMNative.takePhotoNow(); }
+function cancelScan() { scanMode = false; scanKeys = []; updateScanBar(); }
+async function finishScan() {
+  if (!scanKeys.length) { toast('صوّر ورقة أول'); return; }
+  toast('نجهّز الـ PDF…', 2500);
+  window.MMNative.makePdf(JSON.stringify(scanKeys), 'مستند ' + scanStamp() + '.pdf');
+}
+async function importPdf(key, name, size) {
+  const b64 = (() => { try { return window.MMNative.getAppFile(key); } catch (e) { return ''; } })();
+  if (!b64) { toast('ما قدرنا نقرأ الملف'); return; }
+  const file = new File([b64ToBlob(b64, 'application/pdf')], name || 'مستند.pdf', { type: 'application/pdf' });
+  await quickAdd({ kind: 'pdf', title: String(name || 'مستند').replace(/\.pdf$/i, ''), file });
+}
+
 async function captureDone(kind, key, name, size) {
+  if (scanMode) {
+    if (!key) { toast('ما تم التصوير', 3000); updateScanBar(); return; }
+    scanKeys.push(key); updateScanBar();
+    setTimeout(() => { try { window.MMNative.takePhotoNow(); } catch (e) { } }, 500);
+    return;
+  }
   if (!key) { setCaptureBusy(false); toast('ما تم ' + (kind === 'voice' ? 'التسجيل' : 'التصوير'), 3000); return; }
   try {
     const b64 = window.MMNative.getAppFile(key);
@@ -1416,6 +1452,10 @@ function wire() {
     renderRecent();
   });
   $('#btn-clear-search').onclick = () => { $('#search').value = ''; S.query = ''; $('#btn-clear-search').hidden = true; refreshLists(); };
+  const bs = $('#btn-scan'); if (bs) bs.onclick = () => startScan();
+  const sm = $('#scan-more'); if (sm) sm.onclick = () => window.MMNative.takePhotoNow();
+  const sd = $('#scan-done'); if (sd) sd.onclick = () => finishScan();
+  const sc = $('#scan-cancel'); if (sc) sc.onclick = () => cancelScan();
   $('#btn-lang').onclick = () => toggleLang();
   $('#btn-theme').onclick = async () => {
     const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
