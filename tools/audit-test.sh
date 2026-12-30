@@ -167,8 +167,10 @@ sleep 8
 # حساب ثاني: لازم تنرفض برسالة تلميح، وما تنكتب ولا ملف
 adb shell am broadcast -a com.mymemory.app.RESTORETEST -n com.mymemory.app/.RestoreTestReceiver --es path "$BK" --es email "other@test.com" >/dev/null 2>&1
 sleep 8
-# نسخة قديمة بدون إيميل (نبنيها بإيميل فاضي): لازم ترجع عادي
-adb logcat -d 2>/dev/null | grep "RESTORE_TEST" | tail -4 >> "$OUT/restore-test.txt"
+# مستخدم ما عنده إيميل محفوظ (نسخة قديمة): لازم ترجع عادي
+adb shell am broadcast -a com.mymemory.app.RESTORETEST -n com.mymemory.app/.RestoreTestReceiver --es path "$BK" --es email "" >/dev/null 2>&1
+sleep 8
+adb logcat -d 2>/dev/null | grep "RESTORE_TEST" | tail -5 >> "$OUT/restore-test.txt"
 cat "$OUT/restore-test.txt"
 
 # تسجيل الخروج من شاشة القفل: يرجّع للترحيب ولا يحذف بيانات
