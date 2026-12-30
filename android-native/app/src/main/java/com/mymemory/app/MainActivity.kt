@@ -137,6 +137,8 @@ class MainActivity : AppCompatActivity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
+        // everything is bundled in the APK: never serve a stale copy of the shell
+        web.settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
         web.settings.mediaPlaybackRequiresUserGesture = false
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
