@@ -47,7 +47,7 @@ const UID = 'local';
 const S = {
   user: { id: UID, email: '' },
   profile: null, folders: [], items: [],
-  route: 'home', folderId: null, tag: null,
+  route: 'home', folderId: null, tag: null, kindFilter: null,
   sort: 'new', query: '',
   addKind: null, editKind: null, pendingFile: null, editId: null,
   vaultKey: null, locked: false, lastActive: Date.now(),
@@ -181,7 +181,7 @@ async function signOut() { /* no accounts in this version */ }
 function show(name) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   const app = $('#app');
-  if (['home', 'library', 'favorites', 'trash', 'settings'].includes(name)) {
+  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup'].includes(name)) {
     app.hidden = false;
     $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== name; });
     $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -191,6 +191,8 @@ function show(name) {
     if (name === 'favorites') renderFavorites();
     if (name === 'trash') renderTrash();
     if (name === 'settings') renderSettings();
+    if (name === 'recent') renderRecent();
+    if (name === 'backup') renderBackupCard();
   } else {
     app.hidden = true;
   }
@@ -234,23 +236,72 @@ function itemRow(it, opts = {}) {
   return row;
 }
 
+const CATS = [
+  { kind: 'image', label: 'الصور', ico: '🖼️', cls: 'purple' },
+  { kind: 'note', label: 'النصوص', ico: '📝', cls: 'amber' },
+  { kind: 'video', label: 'الفيديوهات', ico: '🎬', cls: 'pink' },
+  { kind: 'file', label: 'الملفات', ico: '📄', cls: 'blue' },
+  { kind: 'link', label: 'الروابط', ico: '🔗', cls: 'teal' },
+  { kind: 'audio', label: 'التسجيلات', ico: '🎙️', cls: 'green' }
+];
+
 function renderHome() {
-  const name = (S.profile && S.profile.name) || (S.user && S.user.email || '').split('@')[0] || 'صديقي';
-  $('#greet-name').textContent = name;
   const live = activeItems();
-  $('#st-items').textContent = live.length;
-  $('#st-files').textContent = live.filter(i => i.file_path).length;
-  $('#st-fav').textContent = live.filter(i => i.favorite).length;
+  const grid = $('#cat-grid');
+  if (grid) {
+    grid.innerHTML = '';
+    CATS.forEach(c => {
+      const n = live.filter(i => i.kind === c.kind).length;
+      const b = el('button', 'cat ' + c.cls, `<span class="cat-ico">${c.ico}</span><b>${c.label}</b><small>${n} عنصر</small>`);
+      b.onclick = () => { S.kindFilter = c.kind; show('recent'); };
+      grid.appendChild(b);
+    });
+  }
+  const set = (id, v) => { const n = $(id); if (n) n.textContent = v; };
+  set('#m-trash', trashedItems().length + ' عنصر');
+  set('#m-secrets', live.filter(i => i.kind === 'secret').length + ' عنصر');
+  set('#m-tags', Array.from(new Set(live.flatMap(i => i.tags || []))).length + ' تصنيف');
+  set('#m-fav', live.filter(i => i.favorite).length + ' عنصر');
   const used = live.reduce((a, i) => a + Number(i.file_size || 0), 0);
-  $('#st-storage').textContent = bytes(used);
-  $('#st-bar').style.width = Math.min(100, used / (200 * 1024 * 1024) * 100) + '%';
+  set('#st-storage', bytes(used));
+  set('#st-count', live.length + ' عنصر');
+  const bar = $('#st-bar'); if (bar) bar.style.width = Math.min(100, used / (2 * 1024 * 1024 * 1024) * 100) + '%';
   const st = $('#st-sync'); if (st) st.textContent = syncLabel();
-  const recent = $('#home-recent'); recent.innerHTML = '';
-  live.slice(0, 6).forEach(i => recent.appendChild(itemRow(i)));
-  if (!live.length) recent.appendChild(el('div', 'empty', 'ما فيه شيء محفوظ بعد.<br>اضغط + وأضف أول شيء.'));
-  const fav = $('#home-fav'); fav.innerHTML = '';
-  live.filter(i => i.favorite).slice(0, 4).forEach(i => fav.appendChild(itemRow(i)));
-  if (!live.some(i => i.favorite)) fav.appendChild(el('div', 'empty', 'ما فيه مفضلة بعد.'));
+  const recent = $('#home-recent');
+  if (recent) {
+    recent.innerHTML = '';
+    live.slice(0, 5).forEach(i => recent.appendChild(itemRow(i)));
+    if (!live.length) recent.appendChild(el('div', 'empty', 'ما فيه شيء محفوظ بعد.<br>اضغط + وأضف أول شيء.'));
+  }
+  renderBackupCard();
+}
+
+function renderBackupCard() {
+  const d = DB.load();
+  const last = (d.backups || []).slice(-1)[0];
+  const set = (id, v) => { const n = $(id); if (n) n.textContent = v; };
+  set('#bk-when', last ? when(last.created_at) : '—');
+  set('#bk-size', last ? bytes(last.bytes) : '—');
+  set('#bk-enc', last ? (last.encrypted ? 'نعم' : 'لا') : '—');
+  set('#bk-last', last ? ('آخر نسخة: ' + when(last.created_at) + ' · ' + bytes(last.bytes)) : 'ما سويت نسخة بعد');
+}
+
+function renderRecent() {
+  const box = $('#recent-list'); if (!box) return;
+  box.innerHTML = '';
+  let list = activeItems();
+  if (S.kindFilter) list = list.filter(i => i.kind === S.kindFilter);
+  if (S.query) {
+    const q = S.query.toLowerCase();
+    list = list.filter(i => (i.title || '').toLowerCase().includes(q) || (i.body || '').toLowerCase().includes(q) ||
+      (i.url || '').toLowerCase().includes(q) || (i.file_name || '').toLowerCase().includes(q) ||
+      (i.tags || []).join(' ').toLowerCase().includes(q));
+  }
+  const cat = CATS.find(c => c.kind === S.kindFilter);
+  const t = $('#recent-title'); if (t) t.textContent = cat ? cat.label : (S.query ? 'نتائج البحث' : 'الحديثة');
+  const cl = $('#recent-clear'); if (cl) cl.hidden = !S.kindFilter && !S.query;
+  list.forEach(i => box.appendChild(itemRow(i)));
+  if (!list.length) box.appendChild(el('div', 'empty', 'ما فيه شيء هنا.'));
 }
 
 function renderLibrary() {
@@ -330,6 +381,8 @@ function refreshLists() {
   if (S.route === 'library') renderLibrary();
   if (S.route === 'favorites') renderFavorites();
   if (S.route === 'trash') renderTrash();
+  if (S.route === 'recent') renderRecent();
+  if (S.route === 'backup') renderBackupCard();
 }
 async function softDelete(it) {
   closeSheets();
@@ -390,11 +443,17 @@ async function uploadFile(file, itemId, onProgress) {
   if (file.size > MAX_FILE) throw new Error('الملف كبير جداً — الحد ' + bytes(MAX_FILE) + '.');
   const path = itemId + '/' + Date.now() + '_' + safeName(file.name);
   await IDB.put(path, { blob: file, name: file.name, mime: file.type || 'application/octet-stream', size: file.size });
+  if (NATIVE) { try { window.MMNative.putAppFile(flatName(path), await blobToB64(file)); } catch (e) { } }
   if (onProgress) onProgress(1);
   return path;
 }
 async function storageRemove(paths) { for (const p of (paths || [])) { try { await IDB.del(p); } catch (e) { } } }
-async function fileBlob(path) { const r = await IDB.get(path); return r ? r.blob : null; }
+async function fileBlob(path) {
+  if (NATIVE) {
+    try { const b = window.MMNative.getAppFile(flatName(path)); if (b) return b64ToBlob(b); } catch (e) { }
+  }
+  const r = await IDB.get(path); return r ? r.blob : null;
+}
 async function signedUrl(path) {
   if (OBJ_URLS[path]) return OBJ_URLS[path];
   const b = await fileBlob(path);
@@ -826,6 +885,11 @@ async function zipRead(buf) {
 }
 
 /* ---------------- backup file / restore (this is the whole backup story) ---------------- */
+async function startRestoreFlow() {
+  if (NATIVE) { progress(2, 'نفتح الملف…'); try { window.MMNative.chooseBackupFile(); } catch (e) { progress(null); toast(e.message); } return; }
+  const inp = document.createElement('input'); inp.type = 'file';
+  inp.onchange = () => pickRestore(inp.files[0]); inp.click();
+}
 const BACKUP_NAME = 'عبدالله مصلح.mmbackup';
 const ENC_MAGIC = 'MMENC1';
 
@@ -1057,11 +1121,9 @@ function wire() {
       (i.title || '').toLowerCase().includes(q) || (i.body || '').toLowerCase().includes(q) ||
       (i.url || '').toLowerCase().includes(q) || (i.file_name || '').toLowerCase().includes(q) ||
       (i.tags || []).join(' ').toLowerCase().includes(q) || (i.secret_hint || '').toLowerCase().includes(q));
-    S.route = 'home';
-    $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== 'home'; });
-    const rec = $('#home-recent'); rec.innerHTML = '';
-    hits.forEach(i => rec.appendChild(itemRow(i)));
-    if (!hits.length) rec.appendChild(el('div', 'empty', 'ما لقينا شيء بهذا البحث.'));
+    S.route = 'recent';
+    $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== 'recent'; });
+    renderRecent();
   });
   $('#btn-clear-search').onclick = () => { $('#search').value = ''; S.query = ''; $('#btn-clear-search').hidden = true; refreshLists(); };
   $('#btn-lang').onclick = () => toggleLang();
@@ -1089,18 +1151,49 @@ function wire() {
   $('#btn-biometric').onclick = biometricUnlock;
 
   $('#btn-vault-key').onclick = () => { $('#vk-pass').value = ''; openSheet('sheet-vaultkey'); $('#btn-vk-save').onclick = () => { S.vaultKey = $('#vk-pass').value; closeSheets(); toast('مفتاح الخزنة جاهز لهذه الجلسة'); }; $('#btn-vk-cancel').onclick = closeSheets; };
-  const openBackup = () => { $('#bk-pass').value = ''; openSheet('sheet-backup'); };
+  const openBackup = () => { $('#bk-pass').value = ''; $('#bk-q').value = ''; $('#bk-a').value = ''; openSheet('sheet-backup'); };
+  $('#btn-backup-main').onclick = openBackup;
+  $('#btn-restore-main').onclick = () => startRestoreFlow();
+  $('#btn-vault-folder').onclick = () => { S.kindFilter = 'secret'; show('recent'); };
+  $('#btn-tags').onclick = () => { show('library'); };
+  $('#recent-clear').onclick = () => { S.kindFilter = null; S.query = ''; renderRecent(); };
+  $('#btn-filter').onclick = () => {
+    const body = $('#list-body'); body.innerHTML = '';
+    $('#list-title').textContent = 'تصفية حسب النوع';
+    const all = el('div', 'item', '<div class="meta"><b>الكل</b></div>');
+    all.onclick = () => { closeSheets(); S.kindFilter = null; show('recent'); };
+    body.appendChild(all);
+    CATS.concat([{ kind: 'secret', label: 'كلمة سر', ico: '🔐' }]).forEach(c => {
+      const b = el('div', 'item', `<div class="ico">${c.ico}</div><div class="meta"><b>${c.label}</b></div>`);
+      b.onclick = () => { closeSheets(); S.kindFilter = c.kind; show('recent'); };
+      body.appendChild(b);
+    });
+    openSheet('sheet-list');
+  };
+  $('#btn-bk-go').onclick = async () => {
+    const p = $('#bk-pass').value.trim(), q = $('#bk-q').value.trim(), a = $('#bk-a').value.trim();
+    if (p && !q) { toast('اكتب سؤال الأمان عشان تقدر ترجع كلمة السر'); return; }
+    if (p && q && !a) { toast('اكتب جواب السؤال'); return; }
+    closeSheets();
+    await startBackup(p, q, a);
+  };
+  $('#btn-rs-cancel').onclick = closeSheets;
+  $('#btn-rs-go').onclick = () => {
+    const pass = $('#rs-pass').value, ans = $('#rs-answer').value;
+    const policy = $('#rs-policy').value;
+    closeSheets();
+    progress(3, 'نستعيد…');
+    try { window.MMNative.startRestore(JSON.stringify({ password: pass || '', answer: ans || '', policy }), pendingRestoreUri); }
+    catch (e) { progress(null); toast('ما بدت الاستعادة: ' + e.message); }
+  };
   $('#btn-export').onclick = openBackup;
   if ($('#btn-backup-quick')) $('#btn-backup-quick').onclick = openBackup;
   $('#btn-backup-cancel').onclick = closeSheets;
   $('#btn-ci-cancel').onclick = closeSheets;
-  $('#btn-backup-go').onclick = async () => { const p = $('#bk-pass').value.trim(); closeSheets(); await exportBackup(p); };
+
   $('#btn-cloud-import').onclick = () => { $('#ci-email').value = ''; $('#ci-pass').value = ''; openSheet('sheet-cloud'); };
   $('#btn-ci-go').onclick = async () => { const e = $('#ci-email').value.trim(), p = $('#ci-pass').value; if (!e || !p) { toast('اكتب البريد وكلمة المرور'); return; } closeSheets(); await cloudImport(e, p); };
-  $('#btn-import').onclick = () => {
-    const inp = document.createElement('input'); inp.type = 'file';
-    inp.onchange = () => pickRestore(inp.files[0]); inp.click();
-  };
+  $('#btn-import').onclick = () => startRestoreFlow();
 
   $('#btn-activity').onclick = showActivity;
 
@@ -1122,6 +1215,85 @@ async function boot() {
   if (hasLock()) lockApp(); else show('home');
 }
 document.addEventListener('DOMContentLoaded', boot);
+
+
+/* ---------------- native bridge (Android APK) ---------------- */
+const NATIVE = !!window.MMNative;
+let pendingRestoreUri = null;
+let lastBackupEncrypted = false;
+const flatName = (p) => String(p).replace(/\//g, '_');
+
+function b64ToBlob(b64, mime) {
+  const bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: mime || 'application/octet-stream' });
+}
+function blobToB64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1] || '');
+    r.onerror = rej; r.readAsDataURL(blob);
+  });
+}
+
+async function startBackup(password, question, answer) {
+  if (!NATIVE) return exportBackup(password);
+  try {
+    const d = DB.load();
+    const appData = JSON.stringify({ profile: d.profile, folders: d.folders, items: d.items, item_versions: d.item_versions || [] });
+    lastBackupEncrypted = !!password;
+    progress(2, 'نجهز النسخة…');
+    window.MMNative.startBackup(JSON.stringify({
+      password: password || '', question: question || '', answer: answer || '', app_data: appData
+    }));
+  } catch (e) { progress(null); toast('ما بدت النسخة: ' + e.message, 6000); }
+}
+
+window.MM = {
+  onProgress(done, total, path) {
+    const pct = total ? Math.min(99, (done / total) * 100) : 50;
+    const name = String(path || '').split('/').pop();
+    progress(pct, 'نجهز النسخة… ' + Math.round(pct) + '%' + (name ? ' · ' + name : ''));
+  },
+  onCancel() { progress(null); },
+  onError(msg) { progress(null); toast('ما تم: ' + msg, 8000); },
+  onBackupDone(n) {
+    progress(null);
+    const d = DB.load();
+    (d.backups = d.backups || []).push({ id: crypto.randomUUID(), created_at: nowISO(), items_count: (d.items || []).length, files_count: n, bytes: 0, encrypted: lastBackupEncrypted });
+    if (d.backups.length > 20) d.backups = d.backups.slice(-20);
+    DB.flush();
+    renderBackupCard();
+    toast('خلصت النسخة — ' + n + ' ملف و' + (d.items || []).length + ' عنصر', 8000);
+  },
+  onFileInfo(infoJson, uri) {
+    progress(null);
+    let info = {}; try { info = JSON.parse(infoJson); } catch (e) { }
+    pendingRestoreUri = uri;
+    $('#rs-summary').textContent = (info.files || 0) + ' ملف · ' + bytes(info.bytes || 0);
+    $('#rs-pass-wrap').hidden = !info.has_password;
+    $('#rs-q-wrap').hidden = !info.question;
+    $('#rs-question').textContent = info.question || '';
+    $('#rs-pass').value = ''; $('#rs-answer').value = '';
+    openSheet('sheet-restore');
+  },
+  onRestoreDone(json) {
+    progress(null);
+    let r = {}; try { r = JSON.parse(json); } catch (e) { }
+    const data = r.app_data || {};
+    if (data.items || data.folders) {
+      const d = DB.load();
+      if (Array.isArray(data.folders)) d.folders = data.folders;
+      if (Array.isArray(data.items)) d.items = data.items;
+      if (Array.isArray(data.item_versions)) d.item_versions = data.item_versions;
+      if (data.profile && data.profile.name) d.profile = Object.assign({}, d.profile, data.profile, { id: UID });
+      d.saved_at = nowISO();
+      DB.flush();
+      loadAll().then(() => { refreshLists(); renderSettings(); });
+    }
+    toast('رجعت النسخة: ' + (r.written || 0) + ' ملف · تخطّينا ' + (r.skipped || 0) + ' · فشل ' + (r.failed || 0), 9000);
+  }
+};
 
 /* ---------------- English toggle ----------------
    Lightweight: exact-string dictionary applied to text nodes, so nothing in the
