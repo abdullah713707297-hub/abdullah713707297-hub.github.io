@@ -204,6 +204,7 @@ class MainActivity : AppCompatActivity() {
         web.addJavascriptInterface(bridgeRef, "MMNative")
         // debug builds only: let the test harness exercise the PDF maker without a camera
         maybeTestPdf(intent, bridgeRef, 5000)
+        try { AutoBackup.scheduleNext(this) } catch (e: Exception) { }
         pendingOpen = intent?.getStringExtra("restore_uri")
         readShareIntent(intent)
         if (Build.VERSION.SDK_INT >= 33) {
@@ -550,6 +551,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface fun finishApp() { runOnUiThread { finish() } }
+
+        @JavascriptInterface fun autoBackupEnabled(): Boolean = AutoBackup.enabled(this@MainActivity)
+        @JavascriptInterface fun setAutoBackup(on: Boolean) { AutoBackup.setEnabled(this@MainActivity, on) }
+        @JavascriptInterface fun autoBackupInfo(): String {
+            val last = AutoBackup.lastRun(this@MainActivity)
+            return try {
+                org.json.JSONObject().put("enabled", AutoBackup.enabled(this@MainActivity))
+                    .put("last", last).put("folder", AutoBackup.folder().absolutePath)
+                    .put("count", AutoBackup.folder().listFiles()?.count { it.isFile && it.name.startsWith("نسخة-") } ?: 0)
+                    .toString()
+            } catch (e: Exception) { "{}" }
+        }
+        @JavascriptInterface fun runAutoBackupNow(): String = AutoBackup.runNow(this@MainActivity)
 
         /** Real installed versionName (e.g. 3.6.2-native) so the UI never shows a stale hardcoded number. */
         @JavascriptInterface fun appVersionName(): String {
