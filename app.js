@@ -1256,7 +1256,7 @@ window.MM = {
     progress(pct, 'نجهز النسخة… ' + Math.round(pct) + '%' + (name ? ' · ' + name : ''));
   },
   onCancel() { progress(null); },
-  onError(msg) { progress(null); toast('ما تم: ' + msg, 8000); },
+  onError(msg) { progress(null); try { window.MMNative.recordError(msg); } catch (e) { } toast('ما تم: ' + msg, 8000); },
   onBackupDone(n) {
     progress(null);
     const d = DB.load();
