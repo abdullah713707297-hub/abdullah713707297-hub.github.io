@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 <div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
@@ -83,19 +83,20 @@
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app" hidden>
   <header class="topbar app-top">
-    <div class="brand-mini"><span class="emblem tiny"><span class="emblem-glyph">ذ</span></span><span>ذاكرتي</span></div>
-    <div class="sync" id="sync-dot" title="حالة المزامنة"><i></i><span id="sync-text">محفوظ على جهازك</span></div>
-    <button class="icon-btn" data-go="settings" aria-label="الإعدادات">⚙</button>
+    <div class="emblem-ring"><span class="emblem-glyph">ذ</span></div>
+    <div class="head-center">
+      <h1>ذاكرتي</h1>
+      <p>مخزنك الخاص لكل ما يهمك</p>
+    </div>
+    <div class="head-actions">
+      <button class="round-btn" id="btn-menu" aria-label="القائمة">☰</button>
+      <button class="round-btn" id="btn-bell" aria-label="التنبيهات">🔔<i class="bell-dot" id="bell-dot" hidden></i></button>
+    </div>
   </header>
 
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
-      <div class="hero">
-        <div class="hero-art"><span class="hero-glyph">ذ</span></div>
-        <h1 class="hero-title">ذاكرتي</h1>
-        <p class="hero-sub">مخزنك الخاص لكل ما يهمك</p>
-      </div>
       <div class="searchbar home-search">
         <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
         <button class="icon-btn" id="btn-clear-search" hidden>×</button>
@@ -223,6 +224,38 @@
       <p class="hint center">ذاكرتي — كل ما يهمك... محفوظ دائماً</p>
     </section>
   </main>
+
+    <!-- MENU (full page) -->
+    <section class="screen tab" id="screen-menu" data-screen="menu" hidden>
+      <div class="section-head"><h4>القائمة</h4></div>
+      <div class="card glass menu-card">
+        <button class="menu-row" data-tab="backup" aria-label="النسخ الاحتياطي والاستعادة"><span class="mi">☁</span><span class="mt">النسخ الاحتياطي والاستعادة</span><span class="mc">›</span></button>
+        <button class="menu-row" id="menu-clean" aria-label="تنظيف المساحة"><span class="mi">🧹</span><span class="mt">تنظيف المساحة</span><span class="mc">›</span></button>
+        <button class="menu-row" id="menu-tags" aria-label="التصنيفات"><span class="mi">🏷</span><span class="mt">التصنيفات</span><span class="mc">›</span></button>
+        <button class="menu-row" data-tab="favorites" aria-label="المفضلة"><span class="mi">★</span><span class="mt">المفضلة</span><span class="mc">›</span></button>
+        <button class="menu-row" data-tab="trash" aria-label="المحذوفات"><span class="mi">🗑</span><span class="mt">المحذوفات</span><span class="mc">›</span></button>
+        <button class="menu-row" data-go="settings" aria-label="الإعدادات"><span class="mi">⚙</span><span class="mt">الإعدادات</span><span class="mc">›</span></button>
+        <button class="menu-row" data-tab="about" aria-label="حول التطبيق"><span class="mi">ⓘ</span><span class="mt">حول التطبيق</span><span class="mc">›</span></button>
+      </div>
+      <div class="card glass">
+        <div class="set-row"><span>النسخة المثبّتة</span><span class="small muted" id="menu-version">—</span></div>
+        <button class="btn btn-ghost wide" id="btn-check-update" aria-label="تحديث">تحديث</button>
+        <p class="hint" id="update-hint">نتأكد إذا فيه نسخة أحدث.</p>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="screen tab" id="screen-about" data-screen="about" hidden>
+      <div class="section-head"><h4>حول التطبيق</h4></div>
+      <div class="card glass about">
+        <div class="emblem small"><span class="emblem-glyph">ذ</span></div>
+        <h3>ذاكرتي</h3>
+        <p class="small muted">مخزنك الخاص لكل ما يهمك: ملاحظات، ملفات، صور، وروابط — على جوالك، ومعك نسخة احتياطية تحفظها برا الجوال.</p>
+        <div class="set-row"><span>الإصدار</span><span class="small muted" id="about-version">—</span></div>
+        <div class="set-row"><span>البيانات</span><span class="small muted">على جهازك فقط</span></div>
+      </div>
+      <p class="hint center">ذاكرتي — كل ما يهمك... محفوظ دائماً</p>
+    </section>
 
   <nav class="tabbar">
     <button class="tab-btn active" data-tab="home" aria-label="الرئيسية"><span>⌂</span>الرئيسية</button>
@@ -374,7 +407,7 @@
 <div class="toast" id="toast" hidden></div>
 <div class="progress" id="progress" hidden><i></i><span id="progress-text">…</span></div>
 
-<script src="config.js?v=20"></script>
-<script src="app.js?v=25"></script>
+<script src="config.js?v=21"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
