@@ -179,6 +179,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         web.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: android.webkit.ConsoleMessage?): Boolean {
+                if (m != null) android.util.Log.i("MyMemoryJS", m.message() + " @" + m.lineNumber())
+                return true
+            }
             override fun onJsAlert(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean {
                 androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
                     .setMessage(message).setPositiveButton("حسناً") { _, _ -> result?.confirm() }
@@ -231,6 +235,7 @@ class MainActivity : AppCompatActivity() {
             if (text.isBlank()) return
             pendingShare = JSONObject().put("kind", if (text.trim().startsWith("http")) "link" else "text")
                 .put("text", text).put("title", subj)
+            android.util.Log.i("MyMemory", "share in (text): " + text.take(60))
             return
         }
         io.execute {
@@ -366,6 +371,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun takePendingShare(): String {
             val s = pendingShare ?: return ""
             pendingShare = null
+            android.util.Log.i("MyMemory", "takePendingShare -> " + s)
             return s.toString()
         }
 
