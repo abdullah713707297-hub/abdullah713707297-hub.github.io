@@ -253,7 +253,8 @@ function renderHome() {
     grid.innerHTML = '';
     CATS.forEach(c => {
       const n = live.filter(i => i.kind === c.kind).length;
-      const b = el('button', 'cat ' + c.cls, `<span class="cat-ico">${c.ico}</span><b>${c.label}</b><small>${n} عنصر</small>`);
+      const b = el('button', 'cat ' + c.cls,
+        `<span class="cat-txt"><b>${c.label}</b><small>${n} عنصر</small></span><span class="cat-ico">${c.ico}</span>`);
       b.onclick = () => { S.kindFilter = c.kind; show('recent'); };
       grid.appendChild(b);
     });
@@ -858,7 +859,12 @@ function renderSettings() {
   $('#sel-lock').value = String((S.profile && S.profile.auto_lock_min) || 0);
   $('#btn-lang').textContent = (S.lang === 'en') ? 'English' : 'العربية';
   $('#btn-pin').textContent = (S.profile && S.profile.pin_hash) ? 'تغيير' : 'إعداد';
-  $('#btn-bio').textContent = LS.get(cacheKey(S.user.id, 'bio'), null) ? 'مسجلة' : 'إعداد';
+  const bioRow = $('#btn-bio');
+  if (bioRow) {
+    const canBio = NATIVE && (() => { try { return window.MMNative.hasBiometric(); } catch (e) { return false; } })();
+    bioRow.closest('.set-row').hidden = !canBio;
+    if (canBio) bioRow.textContent = (() => { try { return window.MMNative.biometricEnabled(); } catch (e) { return false; } })() ? 'مفعّلة' : 'إعداد';
+  }
   $('#app-version').textContent = VERSION;
   const d = DB.load();
   const last = (d.backups || []).slice(-1)[0];
@@ -1201,7 +1207,14 @@ function wire() {
     await rest('profiles', { method: 'PATCH', filters: 'id=eq.' + S.user.id, body: { pin_hash: null } });
     S.profile.pin_hash = null; saveCache(); closeSheets(); renderSettings(); toast('انحذف PIN');
   };
-  $('#btn-bio').onclick = enrollBiometric;
+  $('#btn-bio').onclick = () => {
+    if (!NATIVE) { enrollBiometric(); return; }
+    let on = false;
+    try { on = window.MMNative.biometricEnabled(); } catch (e) { }
+    const ok = window.MMNative.setBiometric(!on);
+    toast(ok ? (on ? 'انقفلت البصمة' : 'فعّلنا البصمة — تفتح التطبيق ببصمتك') : 'جهازك ما يدعم البصمة', 4000);
+    renderSettings();
+  };
   $('#btn-biometric').onclick = biometricUnlock;
 
   $('#btn-vault-key').onclick = () => { $('#vk-pass').value = ''; openSheet('sheet-vaultkey'); $('#btn-vk-save').onclick = () => { S.vaultKey = $('#vk-pass').value; closeSheets(); toast('مفتاح الخزنة جاهز لهذه الجلسة'); }; $('#btn-vk-cancel').onclick = closeSheets; };
