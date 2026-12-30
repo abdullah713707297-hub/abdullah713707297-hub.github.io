@@ -26,6 +26,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingBackup: JSONObject? = null
     private var pendingOpen: String? = null
     private var pendingShare: JSONObject? = null
+    private var pageReady = false
     private var voiceRecorder: android.media.MediaRecorder? = null
     private var voiceFile: File? = null
     private var photoUri: Uri? = null
@@ -171,6 +172,7 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 val p = pendingOpen
                 if (p != null) { pendingOpen = null; view.postDelayed({ handlePickedFile(Uri.parse(p)) }, 1500) }
+                pageReady = true
                 val sh = pendingShare
                 if (sh != null) {
                     pendingShare = null
@@ -218,6 +220,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         readShareIntent(intent)
+        if (!pageReady) return   // the page will pick it up with takePendingShare()
         val sh = pendingShare ?: return
         js("MM.onShare(" + JSONObject.quote(sh.toString()) + ")")
     }
