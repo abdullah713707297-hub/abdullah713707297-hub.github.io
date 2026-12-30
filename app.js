@@ -1499,6 +1499,10 @@ function applyTheme(t) {
 }
 const CHANGELOG = {
   '3.6.6': [
+    'الحساب صار إلزامي: ما فيه «تخطي» — تنشئ حساب أو تدخل بحسابك، وبياناتك القديمة تبقى زي ما هي',
+    'النسخة الاحتياطية ترجع لحسابها بس: لو حاولت تستعيد نسخة حساب ثاني، يطلع لك تنبيه بتلميح لإيميل صاحبها',
+    'شريط أدوات علوي: الرئيسية والحديثة والمجلدات والنسخ والبحث والإضافة في صف واحد تحت الهيدر',
+    'شعار «ذاكرتي» داخل الدائرة، وصفحة «من أنا» كاملة',
     'البحث العربي داخل الصور: لما تصوّر صورة فيها نص عربي، التطبيق يقرأ النص ويحفظه معها، وتلقاه بالبحث',
     'القراءة على جهازك فقط — بدون إنترنت وبدون أي تكلفة'
   ],
@@ -1661,10 +1665,6 @@ function wire() {
     openSheet('sheet-wc-create');
   };
   if (wcHave) wcHave.onclick = () => { $('#wc-si-email').value = ''; openSheet('sheet-wc-signin'); };
-  if (wcSkip) wcSkip.onclick = () => {
-    if (accountFromApp) return closeAccountScreen();
-    skipWelcome(); show('home'); toast('تقدر تنشئ حساب لاحقاً');
-  };
   const wcClose = $('#wc-close'); if (wcClose) wcClose.onclick = closeAccountScreen;
   const accChip = $('#btn-account');
   if (accChip) accChip.onclick = openAccountScreen;
@@ -1833,8 +1833,8 @@ async function boot() {
   }, 600);
   const acc = currentAccount();
   if (hasLock()) lockApp();
-  else if (!acc && !hasLocalData()) show('welcome');
-  else { if (acc) applyAccountName(acc); show('home'); }
+  else if (!acc || acc.guest) show('welcome');   /* الحساب إلزامي: ما فيه دخول بدون حساب */
+  else { applyAccountName(acc); show('home'); }
 }
 document.addEventListener('DOMContentLoaded', boot);
 
