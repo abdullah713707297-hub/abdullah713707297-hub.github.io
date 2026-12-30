@@ -1117,12 +1117,13 @@ const EN = {
 const _orig = new WeakMap();
 const normKey = (t) => t.replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
 const EN_NORM = {};
+Object.keys(EN).forEach(k => { EN_NORM[normKey(k)] = EN[k]; });
 function translateNode(node, on) {
   if (node.nodeType === 3) {
     const raw = node.nodeValue, key = normKey(raw);
     if (!key) return;
     if (on) {
-      const val = EN[key] || EN_NORM[key];
+      const val = EN_NORM[key] || EN[key];
       if (val) { if (!_orig.has(node)) _orig.set(node, raw); node.nodeValue = val; }
     } else if (_orig.has(node)) { node.nodeValue = _orig.get(node); }
     return;
@@ -1144,6 +1145,7 @@ function applyLang(lang, root) {
   translateNode(root || document.body, on);
   LS.set('mm_lang', lang);
   S.lang = lang;
+  if (S.user) setTimeout(() => { try { refreshLists(); } catch (e) { } }, 40);
 }
 let _langTimer = null, _observer = null;
 function watchLang() {
