@@ -81,6 +81,9 @@ private class LimitedStream(private val src: InputStream, private var left: Long
 }
 
 class ArchiveReader(private val file: File) {
+    var lastMacMine: String = ""
+    var lastMacFile: String = ""
+    var lastBody: Long = 0
     var header: JSONObject? = null
         private set
     private var dataOffset = 0L
@@ -122,7 +125,11 @@ class ArchiveReader(private val file: File) {
             val tag = ByteArray(32)
             var r = 0
             while (r < 32) { val n = fis.read(tag, r, 32 - r); if (n < 0) break; r += n }
-            return r == 32 && mac.doFinal().contentEquals(tag)
+            val mine = mac.doFinal()
+            lastMacMine = mine.joinToString("") { "%02x".format(it) }
+            lastMacFile = tag.joinToString("") { "%02x".format(it) }
+            lastBody = body
+            return r == 32 && mine.contentEquals(tag)
         }
     }
 
