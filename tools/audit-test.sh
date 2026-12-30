@@ -35,12 +35,13 @@ adb shell am start -n com.mymemory.app/.MainActivity
 sleep 9
 # first run: welcome screen + local account
 shot 00-welcome.png
-tap "إنشاء حساب" w1 || tapxy 0.5 0.62; sleep 3; shot 00b-create-sheet.png
-tapid wc-first f1 || tapxy 0.5 0.30; adb shell input text "Abdullah"; sleep 1
-tapid wc-last f2 || tapxy 0.5 0.38; adb shell input text "Musleh"; sleep 1
-tapid wc-email f3 || tapxy 0.5 0.46; adb shell input text "abdullah@test.com"; sleep 1
-adb shell input keyevent 111; sleep 1; shot 00c-create-filled.png
-tap "ابدأ" w2 || tapxy 0.78 0.92; sleep 3; shot 01-home.png
+tapid wc-create w1 || tapxy 0.5 0.60; sleep 3; shot 00b-create-sheet.png
+tapid wc-first f1 || tapxy 0.5 0.48; adb shell input text "Abdullah"; sleep 1
+tapid wc-last f2 || tapxy 0.5 0.57; adb shell input text "Musleh"; sleep 1
+tapid wc-email f3 || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; sleep 1
+adb shell input keyevent 4; sleep 2; shot 00c-create-filled.png
+tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 4; shot 01-home.png
+dumpui h1; adb shell run-as com.mymemory.app cat files/app/snapshot.json 2>/dev/null | head -c 300 > "$OUT/snapshot-check.txt"
 
 add_note() {  # $1 title  $2 body  $3 shot tag
   tapid btn-add a$3 || tapxy 0.5 0.885
