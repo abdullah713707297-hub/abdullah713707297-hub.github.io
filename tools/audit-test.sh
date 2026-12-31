@@ -52,9 +52,9 @@ if [ "$2" = "tree" ]; then
   done
   shot sc-tree-0-ready.png
   echo "ready=$ready"
-  jsa "document.getElementById('wc-create').click()" 2
-  jsa "(function(){var s=function(i,v){var x=document.getElementById(i);if(x){x.value=v;x.dispatchEvent(new Event('input'))}};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
-  jsa "document.getElementById('wc-create-go').click()" 6
+  jsa "(function(){var s=document.getElementById('wc-skip');if(s){s.click();return 1}var c=document.getElementById('wc-create');if(c){c.click();var f=function(i,v){var x=document.getElementById(i);if(x){x.value=v;x.dispatchEvent(new Event('input'))}};f('wc-first','Abdullah');f('wc-last','Musleh');f('wc-email','abdullah@test.com');var g=document.getElementById('wc-create-go');if(g)g.click();return 2}return 0})()" 6
+  shot sc-tree-1-after-onboard.png
+  jsa "console.log('HOME '+(document.getElementById('screen-home')?1:0)+' items='+((window.S&&S.items)?S.items.length:'na'))" 1
   # صورة واحدة عبر مسار الإضافة الفعلي (تنسخ بايتاتها إلى التخزين الداخلي وتاخذ مسار)
   jsa "(function(){var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){var f=new File([x.response],'صورة-حقيقية.png',{type:'image/png'});window.__srcSize=f.size;quickAdd({kind:'image',title:'صورة حقيقية',file:f}).then(function(row){window.__row=row;console.log('QA path='+row.file_path+' size='+f.size)}).catch(function(e){console.log('QAERR '+e.message)})};x.send();return 1})()" 10
   jsa "console.log('QAROW '+(window.__row?JSON.stringify({p:window.__row.file_path,n:window.__row.file_name}):'none')+' src='+window.__srcSize)" 1
