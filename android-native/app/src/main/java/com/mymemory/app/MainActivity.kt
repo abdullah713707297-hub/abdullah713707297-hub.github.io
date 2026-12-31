@@ -399,6 +399,45 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { createDoc.launch(backupFileName()) }
         }
 
+        /** النسخة المشفّرة على المجلدات الثمانية داخل Download/My Memory Backup */
+        @JavascriptInterface fun encBackup(email: String, password: String) {
+            io.execute {
+                try {
+                    val r = EncryptedBackup.backupAll(this@MainActivity, email, password) { done, total ->
+                        js("MM.onProgress($done,$total,'')")
+                    }
+                    android.util.Log.i("MyMemory", "encbackup done: $r")
+                    js("MM.onEncBackupDone(${JSONObject.quote(r.toString())})")
+                } catch (e: Exception) {
+                    writeErr("encbackup", e)
+                    js("MM.onError(${JSONObject.quote(e.message ?: "فشل النسخ المشفّر")})")
+                }
+            }
+        }
+
+        @JavascriptInterface fun encList(email: String, password: String): String {
+            return try {
+                EncryptedBackup.listItems(email, password).toString()
+            } catch (e: Exception) {
+                JSONObject().put("error", e.message ?: "تعذّر فتح النسخة — تأكد من البريد وكلمة السر").toString()
+            }
+        }
+
+        @JavascriptInterface fun encRestore(email: String, password: String, storedJson: String, policy: String) {
+            io.execute {
+                try {
+                    val arr = JSONArray(storedJson)
+                    val list = (0 until arr.length()).map { arr.getString(it) }
+                    val r = EncryptedBackup.restoreItems(this@MainActivity, email, password, list, policy)
+                    android.util.Log.i("MyMemory", "encrestore done: $r")
+                    js("MM.onRestoreDone(${JSONObject.quote(r.toString())})")
+                } catch (e: Exception) {
+                    writeErr("encrestore", e)
+                    js("MM.onError(${JSONObject.quote(e.message ?: "فشل الاسترجاع")})")
+                }
+            }
+        }
+
         @JavascriptInterface fun chooseBackupFile() {
             runOnUiThread { openDoc.launch(arrayOf("*/*")) }
         }
