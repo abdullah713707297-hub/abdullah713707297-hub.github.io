@@ -38,6 +38,33 @@ sleep 7
 # first run: welcome screen + local account
 shot 00-welcome.png
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
+if [ "$2" = "tree" ]; then
+  jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 5
+  jsa "document.getElementById('wc-create').click()" 2
+  jsa "(function(){var s=function(i,v){var x=document.getElementById(i);if(x){x.value=v;x.dispatchEvent(new Event('input'))}};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jsa "document.getElementById('wc-create-go').click()" 6
+  # صورة واحدة عبر مسار الإضافة الفعلي (تنسخ بايتاتها إلى التخزين الداخلي وتاخذ مسار)
+  jsa "(function(){var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){var f=new File([x.response],'صورة-حقيقية.png',{type:'image/png'});window.__srcSize=f.size;quickAdd({kind:'image',title:'صورة حقيقية',file:f}).then(function(row){window.__row=row;console.log('QA path='+row.file_path+' size='+f.size)}).catch(function(e){console.log('QAERR '+e.message)})};x.send();return 1})()" 10
+  jsa "console.log('QAROW '+(window.__row?JSON.stringify({p:window.__row.file_path,n:window.__row.file_name}):'none')+' src='+window.__srcSize)" 1
+  # التصدير ثم ننتظر حتى ينتهي
+  jsa "window.__treeDone=0;exportTreeNow().then(function(r){window.__treeRes=JSON.stringify(r);window.__treeDone=1}).catch(function(e){window.__treeRes='ERR '+e.message;window.__treeDone=-1})" 1
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    jsa "console.log('TDONE '+(window.__treeDone||0)+' '+((window.__treeRes)||''))" 1
+    sleep 2
+    grep -q "TDONE 1" /dev/null 2>&1 || true
+    D=$(adb logcat -d 2>/dev/null | grep -o "TDONE [-0-9].*" | tail -1)
+    case "$D" in TDONE\ 1*) echo "TREE DONE: $D"; break;; esac
+  done
+  adb shell content query --uri content://media/external/downloads --projection _display_name:relative_path:_size > "$OUT/tree.txt" 2>&1
+  adb shell ls -l "/sdcard/Download/ذاكرتي/الصور/" >> "$OUT/tree.txt" 2>&1
+  adb logcat -d 2>/dev/null | grep -E "QA |QAROW|TDONE|MyMemory: export" | tail -20 > "$OUT/tree-log.txt"
+  shot sc-tree.png
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "me" ]; then
   shot me-00-welcome.png
   tapid wc-create w1 || tapxy 0.5 0.58; sleep 3
