@@ -727,3 +727,9 @@ html[data-theme="light"] .add-picked{background:#fff}
 .add-note-wrap span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .add-note-wrap textarea{width:100%;border-radius:16px;padding:12px;font-size:13.5px}
 #add-save{margin-top:16px}
+
+#add-save{width:100%;margin-top:16px;padding:14px;border-radius:18px;border:0;font-size:15px;font-weight:800;
+  background:linear-gradient(140deg,#f0d79a,#d9b76a);color:#1a1405;box-shadow:0 8px 22px rgba(217,183,106,.28)}
+#add-save:active{transform:scale(.995)}
+.add-box{background:rgba(255,255,255,.05);border:1px solid var(--line);color:inherit}
+html[data-theme="light"] .add-box{background:#fff;border-color:rgba(16,60,44,.16)}
