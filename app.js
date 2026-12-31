@@ -2415,6 +2415,54 @@ function wire() {
     closeSheets();
     await startBackup(p, q, a);
   };
+  /* ---- نسخة مشفّرة: كلمة السر مرتين عند الإنشاء، والبريد+كلمة السر عند الاسترجاع ---- */
+  let encMode = 'backup';
+  const encOpen = (mode) => {
+    encMode = mode;
+    const acct = currentAccount() || {};
+    const em = $('#enc-email');
+    if (!em) return;
+    em.value = acct.email || '';
+    em.readOnly = (mode === 'backup');
+    $('#enc-title').textContent = mode === 'backup' ? 'نسخة مشفّرة' : 'استرجاع من نسخة مشفّرة';
+    $('#enc-sub').textContent = mode === 'backup'
+      ? 'كل ملف ينشفّر بكلمة سرك. بدونها ما ينفتح ولا باسمه.'
+      : 'اكتب البريد المسجّل وكلمة السر اللي سوّيت بها النسخة.';
+    $('#enc-pass2-wrap').hidden = (mode !== 'backup');
+    $('#enc-policy-wrap').hidden = (mode === 'backup');
+    $('#enc-warn').hidden = false;
+    $('#enc-pass').value = ''; $('#enc-pass2').value = '';
+    openSheet('sheet-enc');
+  };
+  if ($('#btn-enc-backup')) $('#btn-enc-backup').onclick = () => encOpen('backup');
+  if ($('#btn-enc-restore')) $('#btn-enc-restore').onclick = () => encOpen('restore');
+  if ($('#btn-enc-cancel')) $('#btn-enc-cancel').onclick = closeSheets;
+  if ($('#btn-enc-go')) $('#btn-enc-go').onclick = () => {
+    const email = ($('#enc-email').value || '').trim();
+    const pass = $('#enc-pass').value || '';
+    if (!email || email.indexOf('@') < 0) { toast('اكتب البريد المسجّل في ذاكرتي'); return; }
+    if (pass.length < 6) { toast('كلمة السر ٦ حروف على الأقل'); return; }
+    if (encMode === 'backup') {
+      if (($('#enc-pass2').value || '') !== pass) { toast('كلمتا السر ما تتطابقان'); return; }
+      closeSheets();
+      progress(1, 'نجهز النسخة المشفّرة…');
+      try { window.MMNative.encBackup(email, pass); }
+      catch (e) { progress(null); toast('ما بدت النسخة: ' + e.message, 6000); }
+      return;
+    }
+    const policy = $('#enc-policy').value || 'skip';
+    closeSheets();
+    progress(5, 'نفتح النسخة…');
+    let list = null;
+    try { list = JSON.parse(window.MMNative.encList(email, pass) || 'null'); }
+    catch (e) { progress(null); toast('تعذّر فتح النسخة — تأكد من البريد وكلمة السر', 8000); return; }
+    if (!Array.isArray(list)) { progress(null); toast((list && list.error) || 'تعذّر فتح النسخة — تأكد من البريد وكلمة السر', 8000); return; }
+    const names = list.map(o => o.stored).filter(Boolean);
+    if (!names.length) { progress(null); toast('ما فيه عناصر في هذي النسخة'); return; }
+    progress(10, 'نرجّع ' + names.length + ' ملف…');
+    try { window.MMNative.encRestore(email, pass, JSON.stringify(names), policy); }
+    catch (e) { progress(null); toast('ما بدت الاستعادة: ' + e.message, 6000); }
+  };
   $('#btn-rs-cancel').onclick = closeSheets;
   $('#btn-rs-go').onclick = () => {
     const pass = $('#rs-pass').value, ans = $('#rs-answer').value;
@@ -2548,6 +2596,15 @@ window.MM = Object.assign({
     DB.flush();
     renderBackupCard();
     toast('خلصت النسخة — ' + n + ' ملف و' + (d.items || []).length + ' عنصر', 8000);
+  },
+  onEncBackupDone(json) {
+    progress(null);
+    let r = {}; try { r = JSON.parse(json); } catch (e) { }
+    const line = $('#enc-last');
+    if (line) line.textContent = 'آخر نسخة مشفّرة: ' + (r.count || 0) + ' ملف · ' + bytes(r.bytes || 0) + (r.folder ? ' · ' + r.folder : '');
+    const bad = (r.errors || []).length;
+    if (r.ok === false || bad) toast('خلصت النسخة المشفّرة مع ' + bad + ' ملف ما انسخ', 9000);
+    else toast('خلصت النسخة المشفّرة — ' + (r.count || 0) + ' ملف', 9000);
   },
   onFileInfo(infoJson, uri) {
     progress(null);
