@@ -1236,6 +1236,7 @@ async function verifyPin(pin) {
 function hasLock() { return !!(S.profile && (S.profile.pin_hash || LS.get(cacheKey(S.user.id, 'bio'), null))); }
 function lockApp() {
   if (!hasLock()) return;
+  if (S.route && S.route !== 'lock') S.lockReturn = S.route;
   S.locked = true; pinBuf = '';
   $('#app').hidden = true;
   show('lock');
@@ -1251,9 +1252,23 @@ function drawPinDots() {
   const dots = $$('#pin-dots i');
   dots.forEach((d, i) => d.classList.toggle('on', i < pinBuf.length));
 }
+let pinFails = 0, pinBlockUntil = 0;
 async function tryUnlock() {
-  if (await verifyPin(pinBuf)) { S.locked = false; pinBuf = ''; show('home'); touchActivity(); }
-  else { pinBuf = ''; drawPinDots(); toast('رمز غلط'); }
+  if (Date.now() < pinBlockUntil) {
+    const left = Math.ceil((pinBlockUntil - Date.now()) / 1000);
+    pinBuf = ''; drawPinDots(); toast('انتظر ' + left + ' ثانية');
+    return;
+  }
+  if (await verifyPin(pinBuf)) {
+    pinFails = 0; pinBlockUntil = 0;
+    S.locked = false; pinBuf = '';
+    const back = S.lockReturn || 'home';
+    show(back === 'lock' ? 'home' : back); touchActivity();
+  } else {
+    pinFails++; pinBuf = ''; drawPinDots();
+    if (pinFails >= 5) { pinBlockUntil = Date.now() + 30000; pinFails = 0; toast('محاولات كثيرة — انتظر ٣٠ ثانية'); }
+    else toast('رمز غلط');
+  }
 }
 function touchActivity() { S.lastActive = Date.now(); }
 setInterval(() => {
@@ -1284,7 +1299,7 @@ async function biometricUnlock() {
   try {
     const allow = [{ type: 'public-key', id: unb64(id) }];
     await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: allow, userVerification: 'required', timeout: 60000 } });
-    S.locked = false; show('home'); touchActivity();
+    S.locked = false; const bk = S.lockReturn || 'home'; show(bk === 'lock' ? 'home' : bk); touchActivity();
   } catch (e) { toast('ما فتحت البصمة'); }
 }
 
@@ -1923,7 +1938,7 @@ function wire() {
   const bvf = $('#btn-vault-folder'); if (bvf) bvf.onclick = () => { S.kindFilter = 'secret'; show('recent'); };
   const btg = $('#btn-tags'); if (btg) btg.onclick = () => { show('library'); };
   $('#recent-clear').onclick = () => { S.kindFilter = null; S.query = ''; renderRecent(); };
-  $('#btn-filter').onclick = () => {
+  const bfil = $('#btn-filter'); if (bfil) bfil.onclick = () => {
     const body = $('#list-body'); body.innerHTML = '';
     $('#list-title').textContent = 'تصفية حسب النوع';
     const all = el('div', 'item', '<div class="meta"><b>الكل</b></div>');
@@ -1983,7 +1998,9 @@ async function boot() {
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try { wire(); } catch (e) { try { window.__mmErr && window.__mmErr('WIRE: ' + (e && (e.stack || e.message))); } catch (x) { } }
-  setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 1000);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 1200);
+  }));
   try { await loadAll(); } catch (e) { }
   setTimeout(() => { try { scheduleBackupNudge(); } catch (e) { } }, 2500);
   setTimeout(() => {
