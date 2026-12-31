@@ -5,7 +5,8 @@ dy = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 xml = open('/tmp/ui.xml', encoding='utf-8').read()
 
 cands = []
-for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+pat = r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
+for m in re.finditer(pat, xml):
     t = m.group(1)
     x1, y1, x2, y2 = (int(v) for v in m.groups()[1:])
     if x2 - x1 <= 1 or y2 - y1 <= 1:      # whole-page webview node, not a real target
