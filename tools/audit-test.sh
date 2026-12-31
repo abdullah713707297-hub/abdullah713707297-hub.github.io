@@ -58,12 +58,10 @@ fi
 
 # وضع الشاشات: يفتح كل شاشة بالاسم عبر JS داخل الـWebView (بناء debug فقط) ويصوّرها
 if [ "$2" = "screens" ]; then
-  tapid wc-create w1 || tapxy 0.5 0.58; sleep 3
-  tapid wc-first f1 || tapxy 0.5 0.48; adb shell input text "Abdullah"; sleep 1
-  tapid wc-last f2 || tapxy 0.5 0.57; adb shell input text "Musleh"; sleep 1
-  tapid wc-email f3 || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; sleep 1
-  adb shell input keyevent 4; sleep 2
-  tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 5
+  jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  jsa "document.getElementById('wc-create').click()"
+  jsa "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jsa "document.getElementById('wc-create-go').click()" 6
   shot sc-00b-aboutbox.png
   adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "closeSheets()" | base64 -w0)" >/dev/null 2>&1
   sleep 2; shot sc-00-home.png
