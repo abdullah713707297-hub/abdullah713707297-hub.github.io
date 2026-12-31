@@ -1739,6 +1739,18 @@ function wire() {
       head.prepend(b);
     }
   });
+  /* المربع التعريفي: يظهر أول مرة بعد الدخول، ويُفتح من «حول التطبيق» */
+  const abx = $('#sheet-aboutbox');
+  const abxOk = $('#abx-ok');
+  if (abxOk) abxOk.onclick = () => { try { LS.set('aboutbox_seen', '1'); } catch (e) { } closeSheets(); };
+  const abxBtn = $('#btn-aboutbox');
+  if (abxBtn) abxBtn.onclick = () => openSheet('sheet-aboutbox');
+  setTimeout(() => {
+    try {
+      if (abx && !LS.get('aboutbox_seen') && S.user && !S.user.guest && S.route === 'home') openSheet('sheet-aboutbox');
+    } catch (e) { }
+  }, 1200);
+
   const homeTap = document.querySelectorAll('.app-top .emblem-ring, .app-top .head-center');
   homeTap.forEach(n => { n.style.cursor = 'pointer'; n.onclick = () => show('home'); });
 
