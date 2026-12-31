@@ -42,6 +42,14 @@ if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
   uidump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-$1.xml" 2>/dev/null; }
   tapp() { uidump "$1"; T=$(python3 tools/tap_text.py "$2" 2>/dev/null | tail -1); echo "TAP_$1=$T"; case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T; return 0;; esac; return 1; }
+  close_sheet() {
+    uidump "preclose"
+    if grep -q "عن ذاكرتي" /tmp/ui.xml 2>/dev/null; then
+      adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+      uidump "closed"
+      echo "SHEET_CLOSED"
+    fi
+  }
   open_drawer() {
     for i in 1 2 3; do
       tapp "menu$i" "القائمة" || adb shell input tap 32 63
@@ -96,6 +104,7 @@ if [ "$2" = "update" ]; then
   adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-before.txt" 2>&1
   # بدون نت: زر التحديث يقول «ما فيه اتصال»
   adb shell svc wifi disable; adb shell svc data disable; sleep 4
+  close_sheet
   open_drawer
   shot upd-3-drawer.png
   tapp update-off "تحديث"
