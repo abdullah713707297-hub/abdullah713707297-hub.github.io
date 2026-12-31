@@ -38,6 +38,53 @@ sleep 7
 # first run: welcome screen + local account
 shot 00-welcome.png
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
+if [ "$2" = "update" ]; then
+  jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 6
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb logcat -c >/dev/null 2>&1
+    jsa "console.log('READY '+(document.getElementById('wc-skip')?1:0))" 2
+    if adb logcat -d 2>/dev/null | grep -q "READY "; then echo "READY after $i"; break; fi
+    sleep 3
+  done
+  jsa "(function(){var s=document.getElementById('wc-skip');if(s){s.click();return 1}return 0})()" 5
+  jsa "quickAdd({kind:'note',title:'قبل التحديث',body:'بيانات لازم تبقى بعد التحديث'}).then(function(r){console.log('PREOK '+(S.items||[]).length)}).catch(function(e){console.log('PREERR '+e.message)})" 6
+  adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-before.txt" 2>&1
+  shot sc-upd-1-before.png
+  # بدون نت أولًا
+  adb shell svc wifi disable; adb shell svc data disable; sleep 3
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 2
+  jsa "show('menu')" 2
+  jsa "document.getElementById('btn-check-update').click()" 10
+  shot sc-upd-2-offline.png
+  jsa "console.log('HINT-OFFLINE '+((document.getElementById('update-hint')||{}).textContent||''))" 1
+  adb shell svc wifi enable; adb shell svc data enable; sleep 10
+  # إذن التثبيت مسحوب
+  adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES ignore >/dev/null 2>&1; sleep 2
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 3
+  jsa "show('menu')" 2
+  jsa "document.getElementById('btn-check-update').click()" 10
+  shot sc-upd-3-needperm.png
+  adb shell input keyevent 4; sleep 2
+  adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1; sleep 2
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 3
+  jsa "show('menu')" 2
+  jsa "document.getElementById('btn-check-update').click()" 45
+  shot sc-upd-4-installer.png
+  B=$(python3 tools/tap_text.py "Install" 2>/dev/null | tail -1); echo "INSTALLBTN=$B"
+  case "$B" in [0-9]*" "[0-9]*) adb shell input tap $B;; *) adb shell input keyevent 66;; esac
+  sleep 20
+  shot sc-upd-5-after-install.png
+  adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-after.txt" 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 5
+  jsa "console.log('POSTCOUNT '+((window.S&&S.items)?S.items.length:'na')+' first='+(((S.items||[])[0]||{}).title||''))" 1
+  adb logcat -d 2>/dev/null | grep -E "PREOK|PREERR|POSTCOUNT|HINT-OFFLINE|update downloaded|installer" | tail -12 > "$OUT/update-log.txt"
+  cat "$OUT/update-log.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "tree" ]; then
   jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
   adb shell pm clear com.mymemory.app >/dev/null 2>&1
