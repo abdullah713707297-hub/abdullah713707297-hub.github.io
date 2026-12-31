@@ -104,7 +104,7 @@ if [ "$2" = "flow2" ]; then
   shot flow2-04-file-share-result.png
 
   # ملاحظة بتذكير بعد ٣ دقائق
-  jsc "document.getElementById('btn-add-top').click()"
+  jsc "document.getElementById('btn-add-fab').click()"
   jsc "document.querySelectorAll('#sheet-add .add-grid button')[0].click()"
   jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('e-title','تذكير الاختبار');s('e-body','افحص الإشعار');var d=new Date(Date.now()+180000);var p=function(n){return (n<10?'0':'')+n};s('e-remind',d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()));return 1})()"
   shot flow2-05-remind-filled.png
@@ -154,7 +154,7 @@ if [ "$2" = "flow" ]; then
   state after-account
 
   # إضافة ملاحظة: زر الإضافة -> «ملاحظة» -> تعبئة -> حفظ
-  jsc "document.getElementById('btn-add-top').click()"
+  jsc "document.getElementById('btn-add-fab').click()"
   shot flow-03-addsheet.png
   jsc "document.querySelectorAll('#sheet-add .add-grid button')[0].click()"
   jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('e-title','ملاحظة الاختبار zxq1');s('e-body','محتوى تجريبي للفحص الآلي');return 1})()"
