@@ -170,7 +170,7 @@ if [ "$2" = "flow" ]; then
   jsc "console.log('FLOW titles='+activeItems().map(function(i){return i.title}).join('|'))" 1
 
   # البحث: لاتيني ثم عربي
-  jsc "document.getElementById('btn-search-top').click()"
+  jsc "document.getElementById('btn-search-hdr').click()"
   jsc "(function(){var x=document.getElementById('search');x.value='zxq1';x.dispatchEvent(new Event('input'));return 1})()" 3
   shot flow-06-search-latin.png
   jsc "(function(){var x=document.getElementById('search');x.value='الاختبار';x.dispatchEvent(new Event('input'));return 1})()" 3
