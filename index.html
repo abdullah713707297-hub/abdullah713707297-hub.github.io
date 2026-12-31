@@ -230,6 +230,14 @@ window.onerror = function (m, src, ln, col) {
         <button class="btn btn-ghost wide bk-restore" id="btn-restore-main" aria-label="استعادة من ملف">استعادة من ملف</button>
         <button class="btn btn-ghost wide" id="btn-share-backup" hidden>أرسلها لدرايف أو جوال ثاني</button>
       </div>
+      <div class="bk-card" id="bk-enc-card">
+        <div class="bk-card-head"><span class="bk-ico">🔐</span><b>نسخة مشفّرة بمجلداتها</b></div>
+        <p class="bk-path">المسار: <span dir="ltr">Download/My Memory Backup</span></p>
+        <p class="hint">ثمانية مجلدات: نصوص، صور، ملفات، فيديو، تسجيلات، روابط، مفضلة، ومشفّر. كل ملف مشفّر بمفتاح من كلمة سرك، واسمه ما يدل على محتواه.</p>
+        <button class="btn btn-gold wide" id="btn-enc-backup">سوِّ نسخة مشفّرة</button>
+        <button class="btn btn-ghost wide" id="btn-enc-restore">استرجاع من نسخة مشفّرة</button>
+        <p class="hint" id="enc-last">ما فيه نسخة مشفّرة بعد.</p>
+      </div>
       <div class="bk-card">
         <div class="bk-card-head"><span class="bk-ico">🕘</span><b>آخر نسخة</b></div>
         <div class="bk-meta" id="bk-meta">
@@ -686,6 +694,24 @@ window.onerror = function (m, src, ln, col) {
     <button class="btn btn-gold wide" id="btn-bk-go">سوِّ النسخة</button>
   </div>
 </div>
+</div>
+
+<div class="sheet" id="sheet-enc" hidden>
+  <div class="sheet-handle"></div>
+  <h3 id="enc-title">نسخة مشفّرة</h3>
+  <p class="hint" id="enc-sub">كل ملف ينشفّر بكلمة سرك. بدونها ما ينفتح ولا باسمه.</p>
+  <label class="field"><span>البريد المسجّل في ذاكرتي</span><input id="enc-email" type="email" inputmode="email" placeholder="name@example.com" dir="ltr"></label>
+  <label class="field"><span>كلمة السر</span><input id="enc-pass" type="password" placeholder="كلمة السر"></label>
+  <label class="field" id="enc-pass2-wrap"><span>كلمة السر مرة ثانية</span><input id="enc-pass2" type="password" placeholder="أعد كتابتها"></label>
+  <label class="field" id="enc-policy-wrap" hidden><span>لو الملف موجود عندك من قبل</span>
+    <select id="enc-policy" class="select">
+      <option value="skip">لا تلمس الموجود</option>
+      <option value="keepboth">احفظ الاثنين</option>
+      <option value="overwrite">استبدل الموجود</option>
+    </select>
+  </label>
+  <p class="hint danger" id="enc-warn">احفظ كلمة السر في مكان آمن: لو نسيتها ما فيه طريقة نرجّع النسخة، ولا أحد يقدر يفكها بدونها.</p>
+  <div class="row gap"><button class="btn btn-gold wide" id="btn-enc-go">ابدأ</button><button class="btn btn-ghost" id="btn-enc-cancel">إلغاء</button></div>
 </div>
 
 <div class="sheet" id="sheet-restore" hidden>
