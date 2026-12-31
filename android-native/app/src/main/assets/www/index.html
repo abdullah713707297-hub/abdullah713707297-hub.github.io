@@ -21,7 +21,15 @@
     <text x="60" y="30" text-anchor="middle" font-size="30" font-weight="800" textLength="100" lengthAdjust="spacingAndGlyphs">ذاكرتي</text>
   </symbol>
 </svg>
-<div id="boot" class="boot"><div class="boot-logo"></div><p>ذاكرتي</p></div>
+<div id="boot" class="boot">
+  <img class="boot-art" src="bg-memory.jpg" alt="">
+  <div class="boot-veil"></div>
+  <div class="boot-mid">
+    <div class="boot-emblem"><svg class="emblem-word" aria-hidden="true"><use href="#emblem-name-min"/></svg></div>
+    <p class="boot-name">ذاكرتي</p>
+    <p class="boot-sub">مخزنك الخاص لكل ما يهمك</p>
+  </div>
+</div>
 
 <!-- ============ AUTH ============ -->
 <section class="screen" id="screen-auth" data-screen="auth" hidden>
@@ -287,6 +295,7 @@
         <div class="set-row"><span>سجل النشاط</span><button class="chip" id="btn-activity">عرض</button></div>
         <div class="set-row"><span>النسخة</span><span class="small muted" id="app-version">—</span></div>
       </div>
+      <button class="btn btn-ghost wide" id="btn-aboutbox">شوف المربع التعريفي</button>
       <p class="hint center">ذاكرتي — كل ما يهمك... محفوظ دائماً</p>
     </section>
 
@@ -442,6 +451,35 @@
 
 <!-- ============ SHEETS ============ -->
 <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+<div class="sheet sheet-about" id="sheet-aboutbox" hidden>
+  <div class="sheet-handle"></div>
+  <div class="abx-hero">
+    <img src="bg-memory.jpg" alt="">
+    <div class="abx-hero-txt"><b>ذاكرتي</b><span>مخزنك الخاص لكل ما يهمك</span></div>
+  </div>
+  <div class="abx-body">
+    <p class="abx-lead">تطبيق واحد يحفظ لك كل شيء على جوالك — بدون سيرفر، وما يطلع منه شيء لأي جهة.</p>
+    <h5>وش فيه</h5>
+    <ul class="abx-list">
+      <li>ملاحظات، ملفات، صور، فيديو، تسجيلات صوتية، روابط، وكلمات سر مشفّرة</li>
+      <li>مجلدات ووسوم ومفضلة، وسلة محذوفات تبقى ٣٠ يومًا</li>
+      <li>بحث فوري في كل اللي حفظته</li>
+      <li>نسخة احتياطية بضغطة، ونسخة تلقائية كل أسبوع، واستعادة منها</li>
+      <li>قفل بـ PIN وبصمة، ووضع ليلي</li>
+      <li>قراءة النص من الصور، ومسح مستندات إلى PDF</li>
+    </ul>
+    <h5>حدوده — بصراحة</h5>
+    <ul class="abx-list warn">
+      <li>البيانات على جوالك فقط: لو ضاع الجوال بلا نسخة محفوظة براه، ما فيه طريقة نرجّعها.</li>
+      <li>الاستعادة تكون بنفس البريد اللي سويت به النسخة.</li>
+      <li>قراءة النص من الصور تفوّت العناوين الكبيرة المزخرفة.</li>
+      <li>الكاميرا والصوت والبصمة تحتاج تجربة على جوالك — ما تنفحص على محاكي.</li>
+      <li>مجاني بالكامل، بلا اشتراك ولا إعلانات.</li>
+    </ul>
+    <button class="btn btn-gold wide" id="abx-ok">فهمت، ابدأ</button>
+  </div>
+</div>
 
 <div class="sheet" id="sheet-add" hidden>
   <div class="sheet-handle"></div>
