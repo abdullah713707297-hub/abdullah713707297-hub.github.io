@@ -157,7 +157,7 @@ if [ "$2" = "screens" ]; then
     echo "$C" | tr ';' '\n' | awk 'NF{print "T"NR"="$0}' | tr ',' ' ' > /tmp/tc.sh
     # احتياطي: إحداثيات مقاسة من لقطة الورقة الخفيفة (320x640) — تعديل، النسخ السابقة، مفضلة، حذف
     if [ -z "$C" ]; then
-      printf 'T1=222 445\nT2=222 501\nT3=222 557\nT4=95 557\n' > /tmp/tc.sh
+      printf 'T1=95 445\nT2=95 501\nT3=95 557\nT4=222 557\n' > /tmp/tc.sh
       echo "COORDS=fallback"
     fi
     cat /tmp/tc.sh
@@ -173,7 +173,7 @@ if [ "$2" = "screens" ]; then
   # تنزيل ومشاركة بضغطة إصبع كذلك
   jsa "closeSheets()" 1; reopensheet
   jsa "(function(){var e=document.getElementById('iv-dl');var r=e.getBoundingClientRect();var d=window.devicePixelRatio||1;var h=document.querySelector('#sheet-item .sheet-handle');h.textContent='TAP '+Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d);h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:9px';return 1})()" 1
-  dumpui td; DT=$(grep -o 'TAP=[0-9,]*' "$OUT/ui-td.xml" | head -1 | sed 's/TAP=//' | tr ',' ' '); [ -z "$DT" ] && DT="95 445"; echo "DL=$DT"
+  dumpui td; DT=$(grep -o 'TAP=[0-9,]*' "$OUT/ui-td.xml" | head -1 | sed 's/TAP=//' | tr ',' ' '); [ -z "$DT" ] && DT="222 445"; echo "DL=$DT"
   adb shell input tap $DT; sleep 4; shot sc-00w-tap-download.png
   adb shell ls -l /sdcard/Download/ > "$OUT/downloads-after.txt" 2>&1; tail -5 "$OUT/downloads-after.txt"
   jsa "closeSheets()" 2
@@ -235,6 +235,10 @@ if [ "$2" = "screens" ]; then
   showscr "show('home')"; sleep 2
   adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "show('home')" | base64 -w0)" >/dev/null 2>&1; sleep 2
   shot sc-360-search.png
+  # أيقونة التطبيق من شاشة المشغّل
+  adb shell input keyevent 3; sleep 4
+  shot sc-launcher.png
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 4
   adb logcat -d 2>/dev/null | grep -E "chromium.*CONSOLE" | tail -30 > "$OUT/console.txt"
   adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
   cat "$OUT/show-log.txt"
