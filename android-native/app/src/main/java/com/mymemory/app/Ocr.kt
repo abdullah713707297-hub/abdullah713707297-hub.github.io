@@ -13,6 +13,8 @@ import java.io.FileOutputStream
  */
 object Ocr {
     private var api: TessBaseAPI? = null
+    private const val PSM_AUTO = 3          // PSM_AUTO
+    private const val PSM_SINGLE_BLOCK = 6  // PSM_SINGLE_BLOCK
 
     private fun dataDir(c: Context): File {
         val dir = File(c.filesDir, "tessdata")
@@ -37,7 +39,7 @@ object Ocr {
             val base = TessBaseAPI()
             val ok = base.init(dataDir(c).absolutePath, "ara")
             if (!ok) { android.util.Log.i("MyMemory", "ocr init failed"); null }
-            else { base.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO; api = base; base }
+            else { base.pageSegMode = PSM_AUTO; api = base; base }
         } catch (e: Throwable) {
             android.util.Log.i("MyMemory", "ocr init exception $e")
             null
@@ -88,7 +90,7 @@ object Ocr {
         return s
     }
 
-    private fun run(bmp: Bitmap, psm: TessBaseAPI.PageSegMode, c: Context): String {
+    private fun run(bmp: Bitmap, psm: Int, c: Context): String {
         val base = engine(c) ?: return ""
         base.pageSegMode = psm
         base.setImage(bmp)
@@ -118,7 +120,7 @@ object Ocr {
     fun textRaw(c: Context, bytes: ByteArray, maxSide: Int = 1600): String {
         return try {
             val bmp = decode(bytes, maxSide) ?: return ""
-            val out = run(bmp, TessBaseAPI.PageSegMode.PSM_AUTO, c)
+            val out = run(bmp, PSM_AUTO, c)
             try { bmp.recycle() } catch (e: Exception) { }
             out
         } catch (e: Throwable) {
@@ -132,7 +134,7 @@ object Ocr {
             val src = decode(bytes, maxSide) ?: return ""
             val up = upscale(src, 1200)
             val bmp = prep(up)
-            val out = run(bmp, TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK, c)
+            val out = run(bmp, PSM_SINGLE_BLOCK, c)
             try { bmp.recycle(); if (up !== src) up.recycle(); src.recycle() } catch (e: Exception) { }
             out
         } catch (e: Throwable) {
@@ -146,8 +148,8 @@ object Ocr {
             val src = decode(bytes, maxSide) ?: return ""
             val up = upscale(src, 1200)
             val bmp = prep(up)
-            var out = run(bmp, TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK, c)
-            if (out.length < 5) out = run(bmp, TessBaseAPI.PageSegMode.PSM_AUTO, c)
+            var out = run(bmp, PSM_SINGLE_BLOCK, c)
+            if (out.length < 5) out = run(bmp, PSM_AUTO, c)
             try { bmp.recycle(); if (up !== src) up.recycle(); src.recycle() } catch (e: Exception) { }
             fixDigits(out)
         } catch (e: Throwable) {
