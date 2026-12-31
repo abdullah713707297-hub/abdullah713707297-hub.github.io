@@ -42,6 +42,7 @@ if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
   uidump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-$1.xml" 2>/dev/null; }
   tapp() { uidump "$1"; T=$(python3 tools/tap_text.py "$2" 2>/dev/null | tail -1); echo "TAP_$1=$T"; case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T; return 0;; esac; return 1; }
+  hidekb() { if adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true"; then adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; fi; }
   # ينتظر ظهور نص في الشجرة (التحميل يختلف من تشغيل لتشغيل)
   waitfor() {
     for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -60,7 +61,7 @@ if [ "$2" = "update" ]; then
   tapp welcome "إنشاء حساب"
   sleep 3; shot upd-1-form.png
   fill() {
-    adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
+    hidekb
     for try in 1 2 3; do
       uidump "field$1-$try"
       C=$(python3 tools/ui_field.py "$1" 2>/dev/null | tail -1)
@@ -68,7 +69,7 @@ if [ "$2" = "update" ]; then
       case "$C" in
         [0-9]*" "[0-9]*)
           adb shell input tap $C; sleep 2; adb shell input text "$2"; sleep 2
-          adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
+          hidekb
           uidump "check$1-$try"
           if grep -q "$2" /tmp/ui.xml 2>/dev/null; then echo "FILLED_$1"; return 0; fi
           ;;
@@ -79,7 +80,7 @@ if [ "$2" = "update" ]; then
   fill 0 Abdullah
   fill 1 Musleh
   fill -1 abdullah@test.com
-  adb shell input keyevent 111; sleep 2
+  hidekb
   shot upd-1b-filled.png
   tapp go "ابدأ"
   sleep 7; shot upd-2-after-onboard.png
