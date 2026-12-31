@@ -26,6 +26,12 @@ class RestoreTestReceiver : BroadcastReceiver() {
                     val t3 = System.currentTimeMillis()
                     android.util.Log.i("MyMemory", "OCR_RAW chars=${raw.length} ms=${t1 - t0} text=" + raw.replace("\n", " | "))
                     android.util.Log.i("MyMemory", "OCR_PRE chars=${pre.length} ms=${t2 - t1} text=" + pre.replace("\n", " | "))
+                    val p4 = Ocr.textPsm(c, bytes, 4)
+                    val p11 = Ocr.textPsm(c, bytes, 11)
+                    val up2 = Ocr.textPsm(c, bytes, 3, 1200)
+                    android.util.Log.i("MyMemory", "OCR_P4 chars=${p4.length} text=" + p4.replace("\n", " | "))
+                    android.util.Log.i("MyMemory", "OCR_P11 chars=${p11.length} text=" + p11.replace("\n", " | "))
+                    android.util.Log.i("MyMemory", "OCR_UP2 chars=${up2.length} text=" + up2.replace("\n", " | "))
                     android.util.Log.i("MyMemory", "OCR_TEST chars=${full.length} ms=${t3 - t2} text=" + full.replace("\n", " | "))
                 } catch (e: Exception) {
                     android.util.Log.i("MyMemory", "OCR_TEST failed $e")
