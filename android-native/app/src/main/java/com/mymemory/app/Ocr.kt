@@ -153,6 +153,20 @@ object Ocr {
         }
     }
 
+    /** قراءة الشريط العلوي وحده (سطر واحد): لالتقاط عنوان الصفحة اللي يسقطه التحليل العام. */
+    fun textTopBand(c: Context, bytes: ByteArray, fracPct: Int = 30, maxSide: Int = 1600): String {
+        return try {
+            val src = decode(bytes, maxSide) ?: return ""
+            val hh = (src.height * fracPct / 100).coerceAtLeast(20)
+            val crop = Bitmap.createBitmap(src, 0, 0, src.width, hh)
+            val txt = run(crop, 7, c)
+            try { crop.recycle(); src.recycle() } catch (e: Exception) { }
+            txt
+        } catch (e: Throwable) {
+            android.util.Log.i("MyMemory", "ocr topband failed $e"); ""
+        }
+    }
+
     /** القراءة القديمة كما هي (مرجع للمقارنة فقط). */
     fun textRaw(c: Context, bytes: ByteArray, maxSide: Int = 1600): String {
         return try {
