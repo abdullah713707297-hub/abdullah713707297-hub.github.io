@@ -539,6 +539,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         /** Shares the last backup straight from the document the system gave us. */
+        /** هل فيه نسخة أخيرة على الجهاز (نسخة تلقائية أو يدوية)؟ */
+        @JavascriptInterface fun hasLastBackup(): Boolean = File(filesDir, "last_backup.json").exists()
+
         @JavascriptInterface fun shareLastBackup() {
             runOnUiThread {
                 try {
