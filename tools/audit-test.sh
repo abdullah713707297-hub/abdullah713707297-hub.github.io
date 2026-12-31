@@ -137,7 +137,9 @@ if [ "$2" = "screens" ]; then
   shot sc-00q-viewer-closed.png
   jsa "console.log('VZCLOSED '+(document.getElementById('imgv').hidden?'yes':'no'))" 1
   # زر ⋯ على عنصر في القائمة يفتح ورقة الإجراءات الستة
-  jsa "closeSheets()" 2
+  jsa "closeSheets()" 1
+  jsa "show('recent')" 3
+  shot sc-00s-recent-before-menu.png
   jsa "(function(){var b=document.querySelector('[data-act=\"menu\"]');if(!b){console.log('NO_MENU_BTN');return 0}b.click();return 1})()" 3
   shot sc-00r-menu-sheet.png
   jsa "console.log('BTNS '+Array.from(document.querySelectorAll('#sheet-item .iv-actions .chip')).map(function(x){return x.textContent.trim()}).join('|'))" 1
