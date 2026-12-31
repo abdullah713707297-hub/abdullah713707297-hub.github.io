@@ -733,3 +733,9 @@ html[data-theme="light"] .add-picked{background:#fff}
 #add-save:active{transform:scale(.995)}
 .add-box{background:rgba(255,255,255,.05);border:1px solid var(--line);color:inherit}
 html[data-theme="light"] .add-box{background:#fff;border-color:rgba(16,60,44,.16)}
+
+/* ⋮ في الرأس بدل شريط البحث */
+.hm-head .hm-menu{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--gold2);padding:0;flex:0 0 auto}
+html[data-theme="light"] .hm-head .hm-menu{background:#fff;border-color:rgba(16,60,44,.14);color:#0d3b2e}
+.hm-tools{display:none !important}
