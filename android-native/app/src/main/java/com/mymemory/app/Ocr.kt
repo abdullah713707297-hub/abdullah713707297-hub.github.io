@@ -44,22 +44,112 @@ object Ocr {
         }
     }
 
-    /** يرجّع النص المقروء، أو نص فاضي لو ما قدر. */
-    fun text(c: Context, bytes: ByteArray, maxSide: Int = 1600): String {
+    private fun decode(bytes: ByteArray, maxSide: Int): Bitmap? {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+        val w = opts.outWidth; val h = opts.outHeight
+        if (w <= 0 || h <= 0) return null
+        var sample = 1
+        while (w / sample > maxSide || h / sample > maxSide) sample *= 2
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size,
+            BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+
+    /** رمادي + شد التباين: يوضّح النص الرقيق والملوّن قبل القراءة. */
+    private fun prep(src: Bitmap): Bitmap {
+        val w = src.width; val h = src.height
+        val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
+        var mn = 255; var mx = 0
+        val g = IntArray(px.size)
+        for (i in px.indices) {
+            val p = px[i]
+            val l = (((p shr 16 and 0xFF) * 299 + (p shr 8 and 0xFF) * 587 + (p and 0xFF) * 114) / 1000)
+            g[i] = l
+            if (l < mn) mn = l
+            if (l > mx) mx = l
+        }
+        val span = (mx - mn).coerceAtLeast(1)
+        val out = IntArray(px.size)
+        for (i in g.indices) {
+            val v = ((g[i] - mn) * 255 / span).coerceIn(0, 255)
+            out[i] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        val o = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        o.setPixels(out, 0, w, 0, 0, w, h)
+        return o
+    }
+
+    private fun upscale(b: Bitmap, minSide: Int): Bitmap {
+        val w = b.width; val h = b.height
+        if (w >= minSide) return b
+        val k = (minSide.toFloat() / w).coerceAtMost(2.5f)
+        val nw = (w * k).toInt(); val nh = (h * k).toInt()
+        val s = Bitmap.createScaledBitmap(b, nw, nh, true)
+        return s
+    }
+
+    private fun run(bmp: Bitmap, psm: TessBaseAPI.PageSegMode, c: Context): String {
+        val base = engine(c) ?: return ""
+        base.pageSegMode = psm
+        base.setImage(bmp)
+        return (base.utF8Text ?: "").trim()
+    }
+
+    /** الأرقام العربية الهندية ترجع أحيانًا معكوسة داخل الرقم الواحد (١٠ ← ٠١)، فنعكس كل مجموعة أرقام. */
+    private fun fixDigits(s: String): String {
+        val sb = StringBuilder()
+        var i = 0
+        while (i < s.length) {
+            val ch = s[i]
+            val isDigit = ch in '\u0660'..'\u0669' || ch in '\u06F0'..'\u06F9'
+            if (isDigit) {
+                var j = i
+                while (j < s.length && (s[j] in '\u0660'..'\u0669' || s[j] in '\u06F0'..'\u06F9')) j++
+                sb.append(s.substring(i, j).reversed())
+                i = j
+            } else {
+                sb.append(ch); i++
+            }
+        }
+        return sb.toString()
+    }
+
+    /** القراءة القديمة كما هي (مرجع للمقارنة فقط). */
+    fun textRaw(c: Context, bytes: ByteArray, maxSide: Int = 1600): String {
         return try {
-            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-            val w = opts.outWidth; val h = opts.outHeight
-            if (w <= 0 || h <= 0) return ""
-            var sample = 1
-            while (w / sample > maxSide || h / sample > maxSide) sample *= 2
-            val bmp: Bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size,
-                BitmapFactory.Options().apply { inSampleSize = sample }) ?: return ""
-            val base = engine(c) ?: return ""
-            base.setImage(bmp)
-            val out = base.utF8Text ?: ""
+            val bmp = decode(bytes, maxSide) ?: return ""
+            val out = run(bmp, TessBaseAPI.PageSegMode.PSM_AUTO, c)
             try { bmp.recycle() } catch (e: Exception) { }
-            out.trim()
+            out
+        } catch (e: Throwable) {
+            android.util.Log.i("MyMemory", "ocr raw failed $e"); ""
+        }
+    }
+
+    /** قراءة بمعالجة مسبقة بدون تصحيح الأرقام (مرجع للمقارنة فقط). */
+    fun textPre(c: Context, bytes: ByteArray, maxSide: Int = 2000): String {
+        return try {
+            val src = decode(bytes, maxSide) ?: return ""
+            val up = upscale(src, 1200)
+            val bmp = prep(up)
+            val out = run(bmp, TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK, c)
+            try { bmp.recycle(); if (up !== src) up.recycle(); src.recycle() } catch (e: Exception) { }
+            out
+        } catch (e: Throwable) {
+            android.util.Log.i("MyMemory", "ocr pre failed $e"); ""
+        }
+    }
+
+    /** يرجّع النص المقروء، أو نص فاضي لو ما قدر. */
+    fun text(c: Context, bytes: ByteArray, maxSide: Int = 2000): String {
+        return try {
+            val src = decode(bytes, maxSide) ?: return ""
+            val up = upscale(src, 1200)
+            val bmp = prep(up)
+            var out = run(bmp, TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK, c)
+            if (out.length < 5) out = run(bmp, TessBaseAPI.PageSegMode.PSM_AUTO, c)
+            try { bmp.recycle(); if (up !== src) up.recycle(); src.recycle() } catch (e: Exception) { }
+            fixDigits(out)
         } catch (e: Throwable) {
             android.util.Log.i("MyMemory", "ocr failed $e")
             ""
