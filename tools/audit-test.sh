@@ -122,6 +122,18 @@ if [ "$2" = "screens" ]; then
   shot sc-00m-add-note-typed.png
   jsa "document.getElementById('add-save').click()" 6
   shot sc-00n-after-save.png
+  # عارض الصور: ضغط العنصر يفتح الصورة بملء الشاشة، والرجوع يقفلها
+  jsa "closeSheets()" 2
+  jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){toast('NO_IMAGE_ITEM');return 0}openItem(it);return 1})()" 4
+  shot sc-00o-viewer.png
+  SZ2=$(adb shell wm size | sed 's/.*: //'); W2=$(echo "$SZ2" | cut -dx -f1); H2=$(echo "$SZ2" | cut -dx -f2)
+  XC=$(python3 -c "print(int($W2*0.5))"); YC=$(python3 -c "print(int($H2*0.5))")
+  adb shell input tap $XC $YC; sleep 0.2; adb shell input tap $XC $YC; sleep 2
+  shot sc-00p-viewer-zoom.png
+  jsa "document.title='VZ '+(document.getElementById('imgv').hidden?'hidden':'open')+' / '+(document.getElementById('imgv-img').style.transform||'none')" 1
+  dumpui vz1; grep -o 'VZ [a-z0-9 ().,-]*' "$OUT/ui-vz1.xml" | head -2
+  adb shell input tap 120 140; sleep 2
+  shot sc-00q-viewer-closed.png
   jsa "openAdd('note')" 2
   shot sc-00f-add-note.png
   jsa "show('home')" 1
