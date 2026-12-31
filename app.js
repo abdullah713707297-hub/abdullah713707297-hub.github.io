@@ -417,7 +417,11 @@ async function renderClean() {
   let data = {};
   try { data = JSON.parse(window.MMNative.scanStorage() || '{}'); } catch (e) { data = {}; }
   box.innerHTML = '';
-  const big = data.big || [], dupes = data.dupes || [];
+  // ما نعرض ملفات التطبيق الداخلية (مثل snapshot.json) — حذفها يكسر النسخ التلقائي
+  const isUserFile = p => /^\/(storage|sdcard)\//.test(String(p || ''));
+  const big = (data.big || []).filter(f => isUserFile(f.path));
+  const dupes = (data.dupes || []).map(g => Object.assign({}, g, { paths: (g.paths || []).filter(isUserFile) }))
+    .filter(g => g.paths.length > 1);
   if (!big.length && !dupes.length) { box.appendChild(el('div', 'empty', 'ما لقينا ملفات كبيرة أو مكررة.')); return; }
   if (big.length) {
     box.appendChild(el('div', 'section-head', '<h4>أكبر الملفات</h4>'));
@@ -1499,6 +1503,10 @@ function applyTheme(t) {
   LS.set('mm_theme', t);
 }
 const CHANGELOG = {
+  '3.6.9': [
+    '«تنظيف المساحة» ما يعرض ملفات التطبيق الداخلية — كان ممكن تحذف ملف يكسر النسخ التلقائي',
+    '«اللغة» في الإعدادات بخط عربي بس'
+  ],
   '3.6.8': [
     'قراءة الأرقام العربية داخل الصور صارت صحيحة (كانت تنعكس: ١٠ تُقرأ ٠١)',
     'الضغط على اسم «ذاكرتي» في القائمة يفتح صفحة «من أنا» الجديدة بصورتك'
