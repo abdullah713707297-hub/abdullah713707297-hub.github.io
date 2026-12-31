@@ -287,6 +287,7 @@ function show(name, noPush) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   const live = document.querySelector('section.screen.tab:not([hidden])');
   if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
+  if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
   const sbEl = $('.searchbar.home-search');
   if (sbEl) sbEl.classList.toggle('on', ['home', 'recent'].includes(name));
@@ -1804,11 +1805,15 @@ function wire() {
   if (abxOk) abxOk.onclick = () => { try { LS.set('aboutbox_seen', '1'); } catch (e) { } closeSheets(); };
   const abxBtn = $('#btn-aboutbox');
   if (abxBtn) abxBtn.onclick = () => openSheet('sheet-aboutbox');
-  setTimeout(() => {
+  window.__mmMaybeAboutbox = function () {
     try {
-      if (abx && !LS.get('aboutbox_seen') && S.user && !S.user.guest && S.route === 'home') openSheet('sheet-aboutbox');
+      if (!abx || LS.get('aboutbox_seen')) return;
+      if (!S.user || S.user.guest) return;
+      if (S._abxShown) return;
+      S._abxShown = true;
+      setTimeout(() => { if (!document.querySelector('.sheet:not([hidden])')) openSheet('sheet-aboutbox'); }, 700);
     } catch (e) { }
-  }, 1200);
+  };
 
   const homeTap = document.querySelectorAll('.app-top .emblem-ring, .app-top .head-center');
   homeTap.forEach(n => { n.style.cursor = 'pointer'; n.onclick = () => show('home'); });
