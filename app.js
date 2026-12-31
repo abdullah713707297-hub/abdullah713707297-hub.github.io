@@ -1083,7 +1083,22 @@ async function uploadFile(file, itemId, onProgress) {
   if (file.size > MAX_FILE) throw new Error('الملف كبير جداً — الحد ' + bytes(MAX_FILE) + '.');
   const path = itemId + '/' + Date.now() + '_' + safeName(file.name);
   await IDB.put(path, { blob: file, name: file.name, mime: file.type || 'application/octet-stream', size: file.size });
-  if (NATIVE) { try { window.MMNative.putAppFile(flatName(path), await blobToB64(file)); } catch (e) { } }
+  if (NATIVE) {
+    try {
+      const nm = flatName(path);
+      if (file.size <= 12 * 1024 * 1024) window.MMNative.putAppFile(nm, await blobToB64(file));
+      else {
+        /* الفيديو/الملفات الكبيرة: نكتبها على أجزاء 4 ميجا بدل تحميل الملف كله في الذاكرة */
+        window.MMNative.beginAppFile(nm);
+        for (let off = 0; off < file.size; off += 4 * 1024 * 1024) {
+          const chunk = file.slice(off, off + 4 * 1024 * 1024);
+          window.MMNative.appendAppFile(nm, await blobToB64(chunk));
+        }
+        const sz = window.MMNative.endAppFile(nm);
+        console.log('BIGFILE ' + nm + ' ' + sz + '/' + file.size);
+      }
+    } catch (e) { }
+  }
   if (onProgress) onProgress(1);
   return path;
 }
