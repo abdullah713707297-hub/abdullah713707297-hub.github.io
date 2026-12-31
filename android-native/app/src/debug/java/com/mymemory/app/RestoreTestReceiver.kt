@@ -16,10 +16,17 @@ class RestoreTestReceiver : BroadcastReceiver() {
                 try {
                     val f = File(path)
                     if (!f.exists()) { android.util.Log.i("MyMemory", "OCR_TEST missing $path"); return@Thread }
+                    val bytes = f.readBytes()
                     val t0 = System.currentTimeMillis()
-                    val txt = Ocr.text(c, f.readBytes())
-                    val ms = System.currentTimeMillis() - t0
-                    android.util.Log.i("MyMemory", "OCR_TEST chars=${txt.length} ms=$ms text=" + txt.replace("\n", " | "))
+                    val raw = Ocr.textRaw(c, bytes)
+                    val t1 = System.currentTimeMillis()
+                    val pre = Ocr.textPre(c, bytes)
+                    val t2 = System.currentTimeMillis()
+                    val full = Ocr.text(c, bytes)
+                    val t3 = System.currentTimeMillis()
+                    android.util.Log.i("MyMemory", "OCR_RAW chars=${raw.length} ms=${t1 - t0} text=" + raw.replace("\n", " | "))
+                    android.util.Log.i("MyMemory", "OCR_PRE chars=${pre.length} ms=${t2 - t1} text=" + pre.replace("\n", " | "))
+                    android.util.Log.i("MyMemory", "OCR_TEST chars=${full.length} ms=${t3 - t2} text=" + full.replace("\n", " | "))
                 } catch (e: Exception) {
                     android.util.Log.i("MyMemory", "OCR_TEST failed $e")
                 } finally { pending.finish() }
