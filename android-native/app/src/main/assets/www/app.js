@@ -278,8 +278,15 @@ function accountLabel() {
   return full || cur.email || 'بدون حساب';
 }
 
-function show(name) {
+const NAV = [];
+function show(name, noPush) {
+  if (!noPush && S.route && S.route !== name && !['welcome', 'lock'].includes(S.route)) {
+    if (NAV[NAV.length - 1] !== S.route) NAV.push(S.route);
+    if (NAV.length > 25) NAV.shift();
+  }
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
+  const live = document.querySelector('section.screen.tab:not([hidden])');
+  if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
   const fabEl = document.getElementById('btn-add-fab');
   if (fabEl) fabEl.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(name);
   const app = $('#app');
@@ -510,10 +517,14 @@ async function importSharedFile(j) {
   await quickAdd({ kind, title: j.name || KIND_NAME[kind], body: j.text || '', file });
 }
 
+function goBack() {
+  const prev = NAV.pop();
+  show(prev && prev !== S.route ? prev : 'home', true);
+}
 function mmBack() {
   const open = document.querySelector('.sheet:not([hidden])');
   if (open) { closeSheets(); return 'sheet'; }
-  if (S.route && S.route !== 'home') { show('home'); return 'home'; }
+  if (S.route && S.route !== 'home') { goBack(); return 'home'; }
   return 'exit';
 }
 
@@ -1515,7 +1526,8 @@ const CHANGELOG = {
   '3.7.0': [
     'شلنا شريط الأزرار العلوي — البحث صار جنب القائمة في الرأس',
     'زر إضافة دائري ثابت تحت، و«الرئيسية / الحديثة / المجلدات» صارت في القائمة',
-    'زر «مشاركة» في الملفات يفتح ورقة المشاركة في أندرويد (درايف، واتساب، جوال ثاني)'
+    'زر «مشاركة» في الملفات يفتح ورقة المشاركة في أندرويد (درايف، واتساب، جوال ثاني)',
+    'تنقّل موحّد: زر رجوع في رأس كل شاشة، وضغط العنوان يرجّعك للرئيسية، وحركة انتقال ناعمة بين الشاشات'
   ],
   '3.6.9': [
     '«تنظيف المساحة» ما يعرض ملفات التطبيق الداخلية — كان ممكن تحذف ملف يكسر النسخ التلقائي',
@@ -1700,6 +1712,23 @@ function wire() {
   const mc = $('#menu-close'); if (mc) mc.onclick = () => show('home');
   const mtitle = $('#menu-title'); if (mtitle) mtitle.onclick = () => show('aboutme');
   const mePhone = $('#me-phone'); if (mePhone) mePhone.onclick = () => { try { location.href = 'tel:+966535264774'; } catch (e) { } };
+  /* تنقّل موحّد: زر رجوع في رأس كل شاشة فرعية، والضغط على العنوان يرجع للرئيسية */
+  const NAV_TITLES = { recent: 'الحديثة', library: 'المكتبة', favorites: 'المفضلة', trash: 'سلة المحذوفات', clean: 'تنظيف المساحة', backup: 'النسخ الاحتياطي', settings: 'الإعدادات', about: 'حول التطبيق', aboutme: 'من أنا' };
+  Object.keys(NAV_TITLES).forEach(nm => {
+    const sec = document.getElementById('screen-' + nm);
+    if (!sec) return;
+    let head = sec.querySelector('.section-head');
+    if (!head) { head = el('div', 'section-head', '<h4>' + NAV_TITLES[nm] + '</h4>'); sec.prepend(head); }
+    if (!head.querySelector('.nav-back')) {
+      const b = el('button', 'nav-back', '‹');
+      b.setAttribute('aria-label', 'رجوع');
+      b.onclick = () => goBack();
+      head.prepend(b);
+    }
+  });
+  const homeTap = document.querySelectorAll('.app-top .emblem-ring, .app-top .head-center');
+  homeTap.forEach(n => { n.style.cursor = 'pointer'; n.onclick = () => show('home'); });
+
   renderChangelog();
   renderAutoBackup();
   const wcCreate = $('#wc-create'), wcHave = $('#wc-have'), wcSkip = $('#wc-skip');
