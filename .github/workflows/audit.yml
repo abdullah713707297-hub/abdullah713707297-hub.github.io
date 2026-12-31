@@ -1,6 +1,11 @@
 name: audit
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'shots (tour كامل) أو me (من أنا + OCR)'
+        required: false
+        default: 'shots'
 jobs:
   feat:
     runs-on: ubuntu-latest
@@ -33,7 +38,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            sh tools/audit-test.sh shots
+            sh tools/audit-test.sh shots ${{ inputs.mode || 'shots' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
