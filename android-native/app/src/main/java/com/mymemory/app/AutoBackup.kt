@@ -29,7 +29,7 @@ object AutoBackup {
 
     fun folder(): File {
         val dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val f = File(dl, "ذاكرتي-نسخ")
+        val f = File(dl, "ذاكرتي/النسخ الاحتياطية")
         if (!f.exists()) f.mkdirs()
         return f
     }
@@ -66,7 +66,7 @@ object AutoBackup {
         if (on) scheduleNext(c) else am.cancel(pi)
     }
 
-    private const val REL = "Download/ذاكرتي-نسخ"
+    private const val REL = "Download/ذاكرتي/النسخ الاحتياطية"
     private val PROJ = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.DATE_ADDED)
 
     /** يبني النسخة الآن في مجلد Download/ذاكرتي-نسخ العام. يرجع "OK:..." أو "NO_DATA"/"ERR:...". */
@@ -76,8 +76,10 @@ object AutoBackup {
         val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(Date())
         val name = "نسخة-$stamp.mmbackup"
         val json = String(snap.readBytes(), Charsets.UTF_8)
-        val email = Regex("\\"account_email\\"\\s*:\\s*\\"([^\\"]*)\\"").find(json)?.groupValues?.get(1)
-            ?: Regex("\\"email\\"\\s*:\\s*\\"([^\\"]*)\\"").find(json)?.groupValues?.get(1) ?: ""
+        val email = try {
+            val o = org.json.JSONObject(json)
+            o.optString("account_email").ifEmpty { o.optString("email") }
+        } catch (e: Exception) { "" }
         return try {
             if (Build.VERSION.SDK_INT >= 29) {
                 val res = c.contentResolver
