@@ -698,13 +698,14 @@ class MainActivity : AppCompatActivity() {
                     val text = o.optString("text", "")
                     val src = o.optString("src", "")
                     val b64 = o.optString("b64", "")
-                    if (writePublicTree("Download/ذاكرتي/$section", name, text, src, b64)) ok++ else fail++
+                    val srcApp = o.optString("srcApp", "")
+                    if (writePublicTree("Download/ذاكرتي/$section", name, text, src, b64, srcApp)) ok++ else fail++
                 }
             } catch (e: Exception) { writeErr("export-tree", e); return "{\"error\":\"${e.message}\"}" }
             return "{\"ok\":$ok,\"fail\":$fail}"
         }
 
-        private fun writePublicTree(rel: String, name: String, text: String, src: String, b64: String): Boolean {
+        private fun writePublicTree(rel: String, name: String, text: String, src: String, b64: String, srcApp: String): Boolean {
             return try {
                 val res = contentResolver
                 val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?"
@@ -723,7 +724,12 @@ class MainActivity : AppCompatActivity() {
                     }
                     res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
                 }
-                val bytes = if (b64.isNotEmpty()) android.util.Base64.decode(b64, android.util.Base64.DEFAULT) else null
+                val appFile = if (srcApp.isNotEmpty()) java.io.File(filesDir, "app/" + srcApp.replace("/", "_")) else null
+                val bytes = when {
+                    appFile != null && appFile.exists() && appFile.length() > 0L -> appFile.readBytes()
+                    b64.isNotEmpty() -> android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                    else -> null
+                }
                 res.openOutputStream(uri, "wt")?.use { out ->
                     if (bytes != null && bytes.isNotEmpty()) out.write(bytes)
                     else {
