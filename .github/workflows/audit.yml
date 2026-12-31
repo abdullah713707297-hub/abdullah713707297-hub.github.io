@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'shots (tour كامل) أو me (من أنا + OCR)'
+        description: "shots (tour كامل) أو me أو screens أو flow"
         required: false
         default: 'shots'
 jobs:
