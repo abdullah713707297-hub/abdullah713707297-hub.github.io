@@ -779,3 +779,20 @@ section.screen.tab:not([hidden]){animation:mmIn .26s ease both}
 html[data-theme="light"] .hm-greet b{background:linear-gradient(90deg,#8a6a1f,#c9a34e,#8a6a1f);background-size:200% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion: reduce){.hm-greet b{animation:none}}
+
+/* ===== رأس جديد: سطر تحية + سطر بحث، بدون شرائح ولا شريط سفلي ===== */
+.hm-head{display:block;padding:10px 14px 4px}
+.hm-top{display:flex;align-items:center;gap:10px}
+.hm-head .searchbar{padding:8px 0 2px;margin:0;display:flex}
+.hm-head .searchbar input{flex:1 1 auto;border-radius:14px}
+.app{padding-bottom:calc(24px + var(--safe-b,0px)) !important}
+.screens{padding-bottom:24px}
+.add-hero{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 6px;padding:14px;border-radius:20px;
+  border:1px dashed rgba(217,183,106,.55);background:rgba(217,183,106,.07);color:inherit;text-align:start}
+html[data-theme="light"] .add-hero{background:rgba(217,183,106,.12);border-color:rgba(138,106,31,.35)}
+.add-hero:active{transform:scale(.99)}
+.ah-plus{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;
+  background:linear-gradient(140deg,#f0d79a,#d9b76a);color:#1a1405;flex:0 0 auto;font-weight:700}
+.ah-txt{min-width:0}
+.ah-txt b{display:block;font-size:14.5px}
+.ah-txt small{color:var(--muted);font-size:11.5px}
