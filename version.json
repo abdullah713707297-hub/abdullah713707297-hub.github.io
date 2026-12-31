@@ -1,8 +1,10 @@
 {
-  "version": "3.8.5",
-  "apk_version_code": 64,
+  "version": "3.8.7",
+  "apk_version_code": 66,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2026-12-31T20:45:00+03:00",
-  "notes": "إصلاح النسخة التلقائية + شاشة النسخ الاحتياطي الجديدة + بطاقة «عن ذاكرتي» + إصلاح زر التحديث",
-  "versionCode": 64
+  "built": "2027-01-01T00:47:00+03:00",
+  "notes": "نسخة مشفّرة بمجلداتها الثمانية داخل Download/My Memory Backup + إصلاح مجلد النسخ التلقائي + شاشة النسخ الجديدة + بطاقة «عن ذاكرتي» + إصلاح زر التحديث",
+  "versionCode": 66,
+  "apk_sha256": "e52f5e283eab1bfa9481f146fcdb6b32253b96446e9fe96193b9b40b9979b8b8",
+  "apk_size": 33815923
 }
