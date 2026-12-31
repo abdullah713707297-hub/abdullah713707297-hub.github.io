@@ -2064,7 +2064,7 @@ function wire() {
     else { const d = DB.load(); const last = (d.backups || []).slice(-1)[0]; toast('آخر نسخة: ' + when(last.created_at), 3500); }
   };
   $('#menu-clean').onclick = () => show('clean');
-  $('#menu-tags').onclick = () => show('library');
+  const mTags = $('#menu-tags'); if (mTags) mTags.onclick = () => show('library');
   $('#btn-check-update').onclick = () => checkUpdate(true);
   $('#sheet-backdrop').onclick = closeSheets;
 
