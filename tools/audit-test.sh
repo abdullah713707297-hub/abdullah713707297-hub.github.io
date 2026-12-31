@@ -295,7 +295,9 @@ if [ "$2" = "screens" ]; then
   # عنصر بملف حقيقي في التخزين الداخلي: نثبت أن التصدير ينسخ البايتات فعلًا (نفس حجم test-img.png)
   jsa "(function(){var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){var f=new File([x.response],'صورة-موثقة.png',{type:'image/png'});blobToB64(f).then(function(b64){try{window.MMNative.putAppFile('treetest_صورة-موثقة.png',b64)}catch(e){}S.items.push({id:'tree-test',kind:'image',title:'صورة موثقة',file_path:'treetest/صورة-موثقة.png',file_name:'صورة-موثقة.png',file_size:f.size});console.log('TREEFIX size='+f.size)})};x.send();return 1})()" 10
   # شجرة Download/ذاكرتي: نسخ مقروءة لكل قسم (نرجّع التطبيق للمقدمة أول — الخطوات اللي قبلها تطلع منه)
-  jsa "try{console.log('TREE '+JSON.stringify(exportTreeNow()))}catch(e){console.log('TREEERR '+e.message)}" 8
+  jsa "window.__treeDone=0;try{exportTreeNow().then(function(r){window.__treeRes=JSON.stringify(r);window.__treeDone=1;console.log('TREE '+window.__treeRes)}).catch(function(e){window.__treeDone=-1;console.log('TREEERR '+e.message)})}catch(e){console.log('TREEERR '+e.message)}" 20
+  jsa "console.log('TDONE '+(window.__treeDone||0)+' '+((window.__treeRes)||''))" 1
+  sleep 5
   adb shell content query --uri content://media/external/downloads --projection _display_name:relative_path:_size > "$OUT/tree.txt" 2>&1
   # بطاقة «عن ذاكرتي»: مطوية ثم مفتوحة (فاتح ثم داكن)
   showscr menu
@@ -340,6 +342,7 @@ if [ "$2" = "screens" ]; then
   jsa "console.log('UPDHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
   adb logcat -d 2>/dev/null | grep -o "UPDHINT.*" | tail -1 >> "$OUT/update-hint.txt"
   adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/installed-version.txt" 2>&1
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
   jsa "try{localStorage.removeItem('mm_update_url')}catch(e){}" 1
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 4
   adb logcat -d 2>/dev/null | grep -E "chromium.*CONSOLE" | tail -30 > "$OUT/console.txt"
