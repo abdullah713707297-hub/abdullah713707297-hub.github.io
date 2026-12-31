@@ -1249,6 +1249,8 @@ function openAdd(kind) {
   if (ds) ds.textContent = m.sub;
   const box = $('#add-box'); if (box) { box.value = ''; box.hidden = !m.text; box.placeholder = kind === 'link' ? 'https://…' : kind === 'code' ? 'الصق الكود هنا…' : kind === 'secret' ? 'كلمة السر…' : 'اكتب هنا…'; }
   const drop = $('#add-drop'); if (drop) drop.hidden = !!m.text;
+  const ef = $('#e-file');
+  if (ef) ef.setAttribute('accept', kind === 'image' ? 'image/*' : kind === 'video' ? 'video/*' : kind === 'audio' ? 'audio/*' : '*/*');
   const pk = $('#add-picked'); if (pk) pk.hidden = true;
   const nw = $('#add-note-wrap'); if (nw) nw.hidden = true;
   const sv = $('#add-save'); if (sv) sv.hidden = !m.text;
