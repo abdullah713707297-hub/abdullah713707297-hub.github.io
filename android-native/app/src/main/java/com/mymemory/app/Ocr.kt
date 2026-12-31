@@ -116,6 +116,22 @@ object Ocr {
         return sb.toString()
     }
 
+    /**
+     * قياس فقط: قراءة بإعداد صفحات مختلف (وبتكبير اختياري) بدون تصحيح أرقام.
+     * upscaleTo = 0 يعني بدون تكبير. تُستخدم في اختبار المحرك على الإيميوليتر.
+     */
+    fun textPsm(c: Context, bytes: ByteArray, psm: Int, upscaleTo: Int = 0, maxSide: Int = 1600): String {
+        return try {
+            val src = decode(bytes, maxSide) ?: return ""
+            val bmp = if (upscaleTo > 0) upscale(src, upscaleTo) else src
+            val out = run(bmp, psm, c)
+            try { if (bmp !== src) bmp.recycle(); src.recycle() } catch (e: Exception) { }
+            out
+        } catch (e: Throwable) {
+            android.util.Log.i("MyMemory", "ocr psm$psm failed $e"); ""
+        }
+    }
+
     /** القراءة القديمة كما هي (مرجع للمقارنة فقط). */
     fun textRaw(c: Context, bytes: ByteArray, maxSide: Int = 1600): String {
         return try {
