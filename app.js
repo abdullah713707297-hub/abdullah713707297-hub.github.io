@@ -1253,7 +1253,8 @@ function openAdd(kind) {
   if (ef) ef.setAttribute('accept', kind === 'image' ? 'image/*' : kind === 'video' ? 'video/*' : kind === 'audio' ? 'audio/*' : '*/*');
   const pk = $('#add-picked'); if (pk) pk.hidden = true;
   const nw = $('#add-note-wrap'); if (nw) nw.hidden = true;
-  const sv = $('#add-save'); if (sv) sv.hidden = !m.text;
+  const an = $('#add-note'); if (an) an.value = '';
+  const sv = $('#add-save'); if (sv) { sv.hidden = !m.text; sv.textContent = 'أضف الآن'; }
   const st = $('#add-status'); if (st) { st.hidden = true; st.textContent = ''; }
   show('add');
   if (m.text) setTimeout(() => { try { box.focus(); } catch (e) { } }, 250);
@@ -1286,36 +1287,25 @@ async function addCreateRow(row) {
   logActivity('إضافة', KIND_NAME[saved.kind] + ': ' + (saved.title || ''));
   return saved;
 }
-async function addPagePicked(f) {
+function addPagePicked(f) {
+  /* ما نرفع ولا نضيف شي هنا: نعرض المعاينة ونخليه يكتب ملاحظته ويضغط حفظ */
+  S.pendingFile = f; S.addPickedId = null;
   const kind = S.addKind;
   const pk = $('#add-picked'), img = $('#add-preview'), nm = $('#add-picked-name'), mt = $('#add-picked-meta');
   if (pk) pk.hidden = false;
   if (nm) nm.textContent = f.name;
-  if (mt) mt.textContent = bytes(f.size) + ' · جارٍ الحفظ…';
+  if (mt) mt.textContent = bytes(f.size) + ' · جاهز للحفظ';
   if (img) {
     if (kind === 'image' && f.type && f.type.indexOf('image/') === 0) {
       try { img.src = URL.createObjectURL(f); img.classList.add('on'); } catch (e) { img.classList.remove('on'); }
     } else { img.classList.remove('on'); }
   }
-  try {
-    progress(3, 'جارٍ الرفع…');
-    const id = uuid();
-    const path = await uploadFile(f, id, (p) => progress(3 + p * 92, 'جارٍ الرفع… ' + Math.round(p * 100) + '%'));
-    const row = { id, kind, title: f.name, body: '', tags: [], folder_id: S.folderId,
-      file_path: path, file_name: f.name, file_mime: f.type, file_size: f.size };
-    const ins = await rest('items', { method: 'POST', body: row });
-    const saved = (ins && ins[0]) || row;
-    pushItemFront(saved); S.addPickedId = saved.id;
-    saveCache(); refreshLists(); logActivity('إضافة', KIND_NAME[kind] + ': ' + f.name);
-    progress(null);
-    if (mt) mt.textContent = bytes(f.size) + ' · انحفظ على جهازك';
-    const nw = $('#add-note-wrap'); if (nw) nw.hidden = false;
-    const st = $('#add-status'); if (st) { st.hidden = false; st.textContent = 'انضاف العنصر. الملاحظة تنحفظ لحالها.'; }
-  } catch (e) {
-    progress(null);
-    if (mt) mt.textContent = 'ما انحفظ';
-    toast('ما انحفظ الملف: ' + e.message, 4200);
-  }
+  const nw = $('#add-note-wrap'); if (nw) nw.hidden = false;
+  const sv = $('#add-save'); if (sv) { sv.hidden = false; sv.textContent = 'حفظ'; }
+  const st = $('#add-status');
+  if (st) { st.hidden = false; st.textContent = 'اكتب ملاحظتك (اختياري) وبعدين اضغط حفظ.'; }
+  const dt = $('#add-drop-txt'); if (dt) dt.textContent = 'اضغط لتغيير الملف';
+  const ds = $('#add-drop-sub'); if (ds) ds.textContent = f.name;
 }
 function openEdit(it) {
   S.addKind = it.kind; S.editId = it.id; S.pendingFile = null;
@@ -1996,6 +1986,24 @@ function wire() {
   const addSave = $('#add-save');
   if (addSave) addSave.onclick = async () => {
     const box = $('#add-box'); const v = (box && box.value || '').trim();
+    const pf = S.pendingFile;
+    if (pf) {
+      const noteEl = $('#add-note');
+      const nv = (noteEl && noteEl.value || '').trim();
+      addSave.disabled = true;
+      try {
+        progress(3, 'جارٍ الرفع…');
+        const fid = uuid();
+        const path = await uploadFile(pf, fid, (p) => progress(3 + p * 92, 'جارٍ الرفع… ' + Math.round(p * 100) + '%'));
+        await addCreateRow({ id: fid, kind: S.addKind, title: pf.name, body: nv, tags: [], folder_id: S.folderId,
+          file_path: path, file_name: pf.name, file_mime: pf.type, file_size: pf.size });
+        progress(null);
+        S.pendingFile = null; S.addPickedId = null;
+        show('home');
+      } catch (e) { progress(null); toast('ما انحفظ الملف: ' + e.message, 4200); }
+      finally { addSave.disabled = false; }
+      return;
+    }
     if (!v) { toast('اكتب شي أول'); return; }
     const kind = S.addKind;
     addSave.disabled = true;
