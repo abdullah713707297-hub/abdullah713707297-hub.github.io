@@ -2345,7 +2345,6 @@ function wire() {
   const abkNow = $('#btn-auto-bk-now'); if (abkNow) abkNow.onclick = () => {
     let r = ''; try { r = window.MMNative.runAutoBackupNow() || ''; } catch (e) { r = ''; }
     toast(r && r.indexOf('نسخة') >= 0 ? 'انحفظت نسخة جديدة' : 'ما قدرت أسوي نسخة', 3000);
-    try { exportTreeNow().then(tr => console.log('TREE ' + JSON.stringify(tr))).catch(() => { }); } catch (e) { }
     renderAutoBackup();
   };
   document.querySelectorAll('#bk-roots input[data-root]').forEach(i => {
@@ -2541,7 +2540,6 @@ window.MM = Object.assign({
   onError(msg) { progress(null); try { window.MMNative.recordError(msg); } catch (e) { } toast('ما تم: ' + msg, 8000); },
   onBackupDone(n) {
     progress(null);
-    try { exportTreeNow().then(tr => console.log('TREE ' + JSON.stringify(tr))).catch(() => { }); } catch (e) { }
     const d = DB.load();
     (d.backups = d.backups || []).push({ id: uuid(), created_at: nowISO(), items_count: (d.items || []).length, files_count: n, bytes: 0, encrypted: lastBackupEncrypted });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
