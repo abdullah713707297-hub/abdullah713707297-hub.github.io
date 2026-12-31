@@ -44,10 +44,11 @@ if [ "$2" = "update" ]; then
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 6
   for i in 1 2 3 4 5 6 7 8 9 10; do
     adb logcat -c >/dev/null 2>&1
-    jsa "console.log('READY '+(document.getElementById('wc-skip')?1:0))" 2
-    if adb logcat -d 2>/dev/null | grep -q "READY "; then echo "READY after $i"; break; fi
+    jsa "window.__jserr=window.__jserr||[];window.addEventListener('error',function(e){window.__jserr.push(e.message)});var b=document.getElementById('wc-create');console.log('READY state='+document.readyState+' btn='+(b?1:0)+' on='+(b?typeof b.onclick:'-')+' err='+window.__jserr.length)" 2
+    if adb logcat -d 2>/dev/null | grep -q "READY state=.* on=function"; then echo "READY after $i"; break; fi
     sleep 3
   done
+  adb logcat -d 2>/dev/null | grep -o "READY state=.*" | tail -2
   jsa "document.getElementById('wc-create').click()" 3
   jsa "(function(){var f=function(i,v){var x=document.getElementById(i);if(x){x.value=v;x.dispatchEvent(new Event('input'))}};f('wc-first','Abdullah');f('wc-last','Musleh');f('wc-email','abdullah@test.com');var g=document.getElementById('wc-create-go');if(g)g.click();return 1})()" 8
   jsa "console.log('AFTERONB home='+(document.getElementById('screen-home')?1:0)+' items='+((window.S&&S.items)?S.items.length:'na'))" 1
