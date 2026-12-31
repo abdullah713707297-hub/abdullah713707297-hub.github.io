@@ -297,7 +297,7 @@ function show(name, noPush) {
   if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
   const sbEl = $('.searchbar.home-search');
-  if (sbEl) sbEl.classList.toggle('on', ['home', 'recent'].includes(name));
+  if (sbEl) sbEl.classList.toggle('on', name === 'recent');
   syncBottomNav();
   const fabEl = document.getElementById('btn-add-fab');
   if (fabEl) fabEl.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(name);
@@ -439,6 +439,7 @@ function renderHome() {
   set('#st-storage', 'مستخدم ' + bytes(used));
   set('#st-free', total ? ('متاح ' + bytes(free)) : '');
   set('#st-total-line', total ? ('من ' + bytes(total)) : '');
+  set('#menu-storage-line', total ? ('ذاكرتي ' + bytes(used) + ' · متاح ' + bytes(free) + ' من ' + bytes(total)) : ('ذاكرتي ' + bytes(used)));
   const bar = $('#st-bar'); if (bar) bar.style.width = (total ? Math.min(100, (total - free) / total * 100) : 0) + '%';
   const st = $('#st-sync'); if (st) st.textContent = syncLabel();
   const sw = $('#btn-auto-bk-2');
@@ -1791,6 +1792,13 @@ function wire() {
     if (open) $('#search').focus();
   };
   const btnMenu = $('#btn-menu'); if (btnMenu) btnMenu.onclick = () => show('menu');
+  const mSearch = $('#menu-search');
+  if (mSearch) mSearch.onclick = () => { S.query = ''; show('recent'); setTimeout(() => { const si = $('#search'); if (si) { try { si.focus(); } catch (e) { } } }, 200); };
+  const mStore = $('#menu-storage');
+  if (mStore) mStore.onclick = () => {
+    const line = $('#menu-storage-line');
+    toast(line && line.textContent ? line.textContent : 'ما قدرت أقرأ مساحة الجهاز', 4000);
+  };
   const setMenuRow = $('#settings-menu-row'); if (setMenuRow) setMenuRow.onclick = () => show('menu');
   const hmAv = $('#hm-avatar'); if (hmAv) hmAv.onclick = () => show('aboutme');
   const hmGr = document.querySelector('.hm-greet'); if (hmGr) { hmGr.style.cursor = 'pointer'; hmGr.onclick = () => show('home'); }
@@ -2125,6 +2133,13 @@ function wire() {
 
 /* ---------------- boot ---------------- */
 async function boot() {
+  /* هجرة لمرة واحدة: تحويل الوضع للداكن لكل من عنده اختيار قديم، وبعدها اختياره يثبت */
+  try {
+    if (!LS.get('mm_theme_migrated_v2', null)) {
+      LS.set('mm_theme', 'dark');
+      LS.set('mm_theme_migrated_v2', '1');
+    }
+  } catch (e) { }
   applyTheme(LS.get('mm_theme', 'dark'));
   S.lang = LS.get('mm_lang', 'ar');
   if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
