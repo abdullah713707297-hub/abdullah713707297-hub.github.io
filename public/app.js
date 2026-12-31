@@ -280,6 +280,8 @@ function accountLabel() {
 
 function show(name) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
+  const fabEl = document.getElementById('btn-add-fab');
+  if (fabEl) fabEl.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(name);
   const app = $('#app');
   if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean', 'menu', 'about', 'aboutme'].includes(name)) {
     app.hidden = false;
@@ -406,7 +408,9 @@ function renderBackupCard() {
   set('#bk-size', last ? bytes(last.bytes) : '—');
   set('#bk-enc', last ? (last.encrypted ? 'نعم' : 'لا') : '—');
   set('#bk-last', last ? ('آخر نسخة: ' + when(last.created_at) + ' · ' + bytes(last.bytes)) : 'ما سويت نسخة بعد');
-  const sb = $('#btn-share-backup'); if (sb) sb.hidden = !last;
+  let hasNative = false;
+  try { hasNative = !!(window.MMNative && window.MMNative.hasLastBackup && window.MMNative.hasLastBackup()); } catch (e) { }
+  const sb = $('#btn-share-backup'); if (sb) sb.hidden = !(last || hasNative);
 }
 
 async function renderClean() {
@@ -935,6 +939,11 @@ async function openItem(it) {
 async function shareItem(it) {
   const text = it.title + (it.url ? '\n' + it.url : '') + (it.body ? '\n' + it.body.slice(0, 200) : '');
   try {
+    if (it.file_path && window.MMNative && window.MMNative.shareOut) {
+      /* الملف على الجهاز: نفتح ورقة المشاركة في أندرويد (درايف، واتساب، جوال ثاني) */
+      window.MMNative.shareOut(flatName(it.file_path), it.file_name || 'ملف', it.file_mime || 'application/octet-stream');
+      return;
+    }
     if (it.file_path) {
       const url = await signedUrl(it.file_path);
       if (navigator.share) { await navigator.share({ title: it.title, text: it.title, url }); return; }
@@ -1503,6 +1512,11 @@ function applyTheme(t) {
   LS.set('mm_theme', t);
 }
 const CHANGELOG = {
+  '3.7.0': [
+    'شلنا شريط الأزرار العلوي — البحث صار جنب القائمة في الرأس',
+    'زر إضافة دائري ثابت تحت، و«الرئيسية / الحديثة / المجلدات» صارت في القائمة',
+    'زر «مشاركة» في الملفات يفتح ورقة المشاركة في أندرويد (درايف، واتساب، جوال ثاني)'
+  ],
   '3.6.9': [
     '«تنظيف المساحة» ما يعرض ملفات التطبيق الداخلية — كان ممكن تحذف ملف يكسر النسخ التلقائي',
     '«اللغة» في الإعدادات بخط عربي بس'
@@ -1595,6 +1609,17 @@ function wire() {
   });
   $('#btn-add').onclick = () => openSheet('sheet-add');
   const addTop = $('#btn-add-top'); if (addTop) addTop.onclick = () => openSheet('sheet-add');
+  const fabBtn = $('#btn-add-fab'); if (fabBtn) fabBtn.onclick = () => openSheet('sheet-add');
+  const hdrSearch = $('#btn-search-hdr');
+  if (hdrSearch) hdrSearch.onclick = () => {
+    show('home');
+    const sb = $('.searchbar.home-search');
+    if (sb) {
+      sb.classList.add('on');
+      const inp = $('#search');
+      if (inp) setTimeout(() => { try { inp.focus(); } catch (e) { } }, 90);
+    }
+  };
   const searchTop = $('#btn-search-top');
   if (searchTop) searchTop.onclick = () => {
     const sb = $('.searchbar.home-search'); if (!sb) return;
