@@ -153,14 +153,14 @@
   </header>
 
   <button class="fab" id="btn-add-fab" aria-label="إضافة جديدة">+</button>
+  <div class="searchbar home-search" id="searchbar">
+    <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
+    <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+    <button class="icon-btn" id="btn-filter" aria-label="تصفية">▽</button>
+  </div>
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
-      <div class="searchbar home-search">
-        <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
-        <button class="icon-btn" id="btn-clear-search" hidden>×</button>
-        <button class="icon-btn" id="btn-filter" aria-label="تصفية">▽</button>
-      </div>
       <div class="reminder" id="reminder" hidden>
         <span id="reminder-text">—</span>
         <button class="chip" id="btn-reminder-backup">سوِّ نسخة</button>
