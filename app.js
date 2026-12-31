@@ -1159,13 +1159,21 @@ function initImageViewer() {
       if (VZ && VZ.s <= 1.02) { VZ.s = 1; VZ.x = 0; VZ.y = 0; imgvApply(); }
     }
   };
-  v.addEventListener('pointerup', up);
-  v.addEventListener('pointercancel', up);
-  v.addEventListener('dblclick', () => {
+  let lastTap = 0, lastPos = null;
+  v.addEventListener('pointerup', (e) => {
+    up(e);
+    /* دبل تاب يدوي: ما نعتمد على حدث dblclick */
     if (!VZ) return;
-    if (VZ.s > 1.05) { VZ.s = 1; VZ.x = 0; VZ.y = 0; } else { VZ.s = 2.5; }
-    imgvApply();
+    const now = Date.now();
+    const p = { x: e.clientX, y: e.clientY };
+    const near = lastPos && Math.abs(p.x - lastPos.x) < 40 && Math.abs(p.y - lastPos.y) < 40;
+    if (now - lastTap < 320 && near) {
+      if (VZ.s > 1.05) { VZ.s = 1; VZ.x = 0; VZ.y = 0; } else { VZ.s = 2.5; }
+      imgvApply(); lastTap = 0; lastPos = null; return;
+    }
+    lastTap = now; lastPos = p;
   });
+  v.addEventListener('pointercancel', up);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && VZ) closeImageViewer(); });
 }
 function openItem(it) {
