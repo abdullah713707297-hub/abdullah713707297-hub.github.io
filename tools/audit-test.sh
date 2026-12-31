@@ -48,7 +48,10 @@ if [ "$2" = "update" ]; then
     if adb logcat -d 2>/dev/null | grep -q "READY "; then echo "READY after $i"; break; fi
     sleep 3
   done
-  jsa "(function(){var s=document.getElementById('wc-skip');if(s){s.click();return 1}return 0})()" 5
+  jsa "document.getElementById('wc-create').click()" 3
+  jsa "(function(){var f=function(i,v){var x=document.getElementById(i);if(x){x.value=v;x.dispatchEvent(new Event('input'))}};f('wc-first','Abdullah');f('wc-last','Musleh');f('wc-email','abdullah@test.com');var g=document.getElementById('wc-create-go');if(g)g.click();return 1})()" 8
+  jsa "console.log('AFTERONB home='+(document.getElementById('screen-home')?1:0)+' items='+((window.S&&S.items)?S.items.length:'na'))" 1
+  shot sc-upd-0-after-onboarding.png
   jsa "quickAdd({kind:'note',title:'قبل التحديث',body:'بيانات لازم تبقى بعد التحديث'}).then(function(r){console.log('PREOK '+(S.items||[]).length)}).catch(function(e){console.log('PREERR '+e.message)})" 6
   adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-before.txt" 2>&1
   shot sc-upd-1-before.png
