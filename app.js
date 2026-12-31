@@ -1269,20 +1269,8 @@ async function showVersions(it) {
 }
 
 function openItemMenu(it) {
-  const opts = [
-    ['تعديل', () => { closeSheets(); openEdit(it); }],
-    ['نقل إلى مجلد…', () => moveToFolder(it)],
-    [it.favorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة', () => toggleFav(it)],
-    ['حذف', () => softDelete(it)]
-  ];
-  $('#list-title').textContent = it.title || KIND_NAME[it.kind];
-  const body = $('#list-body'); body.innerHTML = '';
-  opts.forEach(([label, fn]) => {
-    const b = el('div', 'item', `<div class="meta"><b>${esc(label)}</b></div>`);
-    b.onclick = () => { closeSheets(); fn(); };
-    body.appendChild(b);
-  });
-  openSheet('sheet-list');
+  /* ⋯ على كل عنصر يفتح نفس ورقة الإجراءات: تعديل / تنزيل / النسخ السابقة / مشاركة / مفضلة / حذف */
+  return openItemSheet(it);
 }
 async function moveToFolder(it) {
   const body = $('#list-body'); body.innerHTML = '';
