@@ -1915,8 +1915,8 @@ function wire() {
   $('#btn-clean-b').onclick = () => show('clean');
   $('#btn-clean-scan').onclick = () => renderClean();
   $('#btn-restore-main').onclick = () => startRestoreFlow();
-  $('#btn-vault-folder').onclick = () => { S.kindFilter = 'secret'; show('recent'); };
-  $('#btn-tags').onclick = () => { show('library'); };
+  const bvf = $('#btn-vault-folder'); if (bvf) bvf.onclick = () => { S.kindFilter = 'secret'; show('recent'); };
+  const btg = $('#btn-tags'); if (btg) btg.onclick = () => { show('library'); };
   $('#recent-clear').onclick = () => { S.kindFilter = null; S.query = ''; renderRecent(); };
   $('#btn-filter').onclick = () => {
     const body = $('#list-body'); body.innerHTML = '';
