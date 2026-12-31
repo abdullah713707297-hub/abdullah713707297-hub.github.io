@@ -167,11 +167,28 @@ if [ "$2" = "screens" ]; then
   reopensheet() { jsa "closeSheets()" 1; jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMG')}else{openItemMenu(it)}return 1})()" 2; }
   # عنصر ثاني للاختبار حتى يبقى عنصر بعد «حذف»
   jsa "(function(){function mk(b){var f=new File([b],'صورة-اختبار-2.png',{type:'image/png'});openAdd('image');addPagePicked(f);document.getElementById('add-save').click();}var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){mk(x.response)};x.send();return 1})()" 7
-  reopensheet; sleep 2; reopensheet; sleep 1; tilecoords; . /tmp/tc.sh
-  adb shell input tap $T1; sleep 3; shot sc-00u-tap-edit.png; back; sleep 1
-  reopensheet; adb shell input tap $T2; sleep 3; shot sc-00v-tap-vers.png
-  jsa "closeSheets()" 1; reopensheet; adb shell input tap $T3; sleep 3; shot sc-00y-tap-fav.png
-  jsa "closeSheets()" 1; reopensheet; adb shell input tap $T4; sleep 3; shot sc-00z-tap-delete.png
+  # سجل النقرات (capture) عشان نعرف وين توصل كل لمسة فعلية
+  jsa "window.__clicks=[];document.addEventListener('click',function(e){var t=e.target;var n=t&&t.closest?t.closest('[id]'):null;console.log('CLICK '+(n?n.id:(t?t.tagName:'?'))+' '+Math.round(e.clientX)+','+Math.round(e.clientY))},true)" 1
+  opensheets() { jsa "(function(){var o=[];document.querySelectorAll('.sheet').forEach(function(s){if(!s.hidden)o.push(s.id)});console.log('OPEN '+o.join(','))})()" 1; }
+  reopensheet; sleep 2; tilecoords; . /tmp/tc.sh
+  opensheets
+  for n in 1 2 3 4; do
+    eval "P=\$T$n"
+    reopensheet; sleep 2
+    adb shell input tap $P; sleep 3
+    shot "sc-tap$n.png"
+    adb logcat -d 2>/dev/null | grep -o 'CLICK [^ ]* [0-9,]*' | tail -1 > "$OUT/click-$n.txt"
+    echo "TAP$n=$P -> $(cat "$OUT/click-$n.txt")"
+    opensheets
+    jsa "closeSheets()" 1
+  done
+  # فحص إضافي: فتح الورقة مرتين متتاليتين ثم الضغط — هل لمسة ثانية تنبلع؟
+  reopensheet; sleep 1; reopensheet; sleep 2
+  adb shell input tap $T3; sleep 3
+  shot sc-tap-double-open.png
+  adb logcat -d 2>/dev/null | grep -o 'CLICK [^ ]* [0-9,]*' | tail -1 > "$OUT/click-double.txt"
+  echo "DOUBLE tap=$T3 -> $(cat "$OUT/click-double.txt")"
+  jsa "closeSheets()" 1
   # تنزيل ومشاركة بضغطة إصبع كذلك
   jsa "closeSheets()" 1; reopensheet
   jsa "(function(){var e=document.getElementById('iv-dl');var r=e.getBoundingClientRect();var d=window.devicePixelRatio||1;var h=document.querySelector('#sheet-item .sheet-handle');h.textContent='TAP '+Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d);h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:9px';return 1})()" 1
