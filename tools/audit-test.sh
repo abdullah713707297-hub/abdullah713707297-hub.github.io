@@ -27,6 +27,7 @@ tapxy() {
 back() { adb shell input keyevent 4; sleep 2; }
 
 adb install -r app-release.apk || exit 1
+adb shell pm clear com.mymemory.app >/dev/null 2>&1
 adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
 adb shell pm grant com.mymemory.app android.permission.RECORD_AUDIO
 adb shell pm grant com.mymemory.app android.permission.CAMERA
