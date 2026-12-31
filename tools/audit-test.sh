@@ -82,7 +82,8 @@ fi
 # وضع الوظائف: نقر حقيقي عبر JS على العناصر نفسها (بدون إحداثيات)
 if [ "$2" = "flow" ]; then
   jsc() {
-    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es js "$1" >/dev/null 2>&1
+    B=$(printf '%s' "$1" | base64 -w0)
+    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$B" >> "$OUT/js-errors.txt" 2>&1
     sleep "${2:-2}"
   }
   state() { jsc "console.log('FLOW $1 items='+S.items.length+' active='+activeItems().length+' trash='+trashedItems().length)" 1; }
