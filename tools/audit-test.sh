@@ -120,10 +120,11 @@ if [ "$2" = "screens" ]; then
   jsa "try{var b=document.getElementById('boot');b.style.opacity='';b.style.display='';b.classList.add('hide')}catch(e){}" 1
   adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "closeSheets()" | base64 -w0)" >/dev/null 2>&1
   sleep 2; shot sc-00-home.png
-  # اختبار السحب: أحداث pointer صناعية تنقل أول بطاقة فوق البطاقة الثالثة، ثم نطبع الترتيب في توست
-  jsa "(function(){var g=document.getElementById('cat-grid');var c=g.children[0],o=g.children[2];var r=c.getBoundingClientRect(),ro=o.getBoundingClientRect();var cx=r.left+r.width/2,cy=r.top+r.height/2,ox=ro.left+ro.width/2,oy=ro.top+ro.height/2;var ev=function(t,x,y){return new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,button:0,isPrimary:true})};c.dispatchEvent(ev('pointerdown',cx,cy));for(var i=1;i<=4;i++){c.dispatchEvent(ev('pointermove',cx+(ox-cx)*i/4,cy+(oy-cy)*i/4))}c.dispatchEvent(ev('pointerup',ox,oy));return 1})()" 2
-  jsa "try{toast('الترتيب: '+(localStorage.getItem('mm_cat_order')||'بدون'))}catch(e){document.title='ERR '+e.message}" 2
+  # اختبار السحب بلمسة حقيقية: من مركز أول بطاقة (يمين) إلى مركز الثالثة (يسار الصف الثاني)
+  adb shell input swipe 230 212 85 308 800; sleep 2
+  jsa "try{toast('الترتيب: '+(localStorage.getItem('mm_cat_order')||'بدون')+' | PE='+(typeof PointerEvent))}catch(e){document.title='ERR '+e.message}" 2
   shot sc-00g-drag.png
+  jsa "try{localStorage.removeItem('mm_cat_order');renderHome()}catch(e){}" 2
   showscr() {
     adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es screen "$1" >/dev/null 2>&1
     sleep 3
