@@ -2042,6 +2042,14 @@ function wire() {
     toast(line && line.textContent ? line.textContent : 'ما قدرت أقرأ مساحة الجهاز', 4000);
   };
   const setMenuRow = $('#settings-menu-row'); if (setMenuRow) setMenuRow.onclick = () => show('menu');
+  const aboutTog = $('#mm-about-toggle');
+  if (aboutTog) aboutTog.onclick = () => {
+    const body = $('#mm-about-body'), car = $('#mm-about-caret');
+    const open = body ? body.hidden : false;
+    if (body) body.hidden = !open;
+    aboutTog.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (car) car.textContent = open ? '⌃' : '⌄';
+  };
   const hmAv = $('#hm-avatar'); if (hmAv) hmAv.onclick = () => show('aboutme');
   const hmGr = document.querySelector('.hm-greet'); if (hmGr) { hmGr.style.cursor = 'pointer'; hmGr.onclick = () => show('home'); }
   document.querySelectorAll('.am-acc-head').forEach(hd => hd.onclick = () => {
