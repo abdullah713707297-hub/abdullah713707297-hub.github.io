@@ -132,6 +132,27 @@ object Ocr {
         }
     }
 
+    /**
+     * قراءة بعد إضافة هامش أبيض حول الصورة: Tesseract يسقط أحيانًا أول سطر ملتصق بحافة الصورة.
+     */
+    fun textPadded(c: Context, bytes: ByteArray, padPct: Int = 12, maxSide: Int = 1600): String {
+        return try {
+            val src = decode(bytes, maxSide) ?: return ""
+            val pad = (src.height * padPct / 100).coerceAtLeast(10)
+            val w = src.width + pad * 2
+            val h = src.height + pad * 2
+            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(out)
+            cv.drawColor(android.graphics.Color.WHITE)
+            cv.drawBitmap(src, pad.toFloat(), pad.toFloat(), null)
+            val txt = run(out, PSM_AUTO, c)
+            try { out.recycle(); src.recycle() } catch (e: Exception) { }
+            txt
+        } catch (e: Throwable) {
+            android.util.Log.i("MyMemory", "ocr pad failed $e"); ""
+        }
+    }
+
     /** القراءة القديمة كما هي (مرجع للمقارنة فقط). */
     fun textRaw(c: Context, bytes: ByteArray, maxSide: Int = 1600): String {
         return try {
