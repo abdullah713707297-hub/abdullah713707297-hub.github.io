@@ -57,6 +57,41 @@ if [ "$2" = "me" ]; then
   exit 0
 fi
 
+# وضع الفيديو: يسجل ٢٠ ثانية تبين الخلفية المتحركة وضغطات البطاقات وتنقل الشاشات
+if [ "$2" = "video" ]; then
+  jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  jsa "document.getElementById('wc-create').click()"
+  jsa "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jsa "document.getElementById('wc-create-go').click()" 6
+  jsa "closeSheets()" 2
+  jsa "show('home')" 3
+  adb shell rm -f /sdcard/mm.mp4 >/dev/null 2>&1
+  adb shell screenrecord --bit-rate 2000000 --time-limit 24 /sdcard/mm.mp4 &
+  REC=$!
+  sleep 2
+  # ضغطة على بطاقة (تبين تصغير الضغط) ثم رجوع
+  SZ=$(adb shell wm size | sed 's/.*: //'); W=$(echo "$SZ" | cut -dx -f1); H=$(echo "$SZ" | cut -dx -f2)
+  X=$(python3 -c "print(int($W*0.25))"); Y=$(python3 -c "print(int($H*0.29))")
+  adb shell input tap $X $Y; sleep 1
+  adb shell input keyevent 4; sleep 2
+  # مربع الإضافة
+  X=$(python3 -c "print(int($W*0.5))"); Y=$(python3 -c "print(int($H*0.18))")
+  adb shell input tap $X $Y; sleep 2
+  adb shell input keyevent 4; sleep 2
+  # تنقل: الحديثة ثم رجوع للرئيسية (ظهور الشاشة)
+  jsa "show('recent')" 3
+  jsa "show('home')" 3
+  # ضغطة طويلة على بطاقة (حالة الضغط الكاملة)
+  X=$(python3 -c "print(int($W*0.75))"); Y=$(python3 -c "print(int($H*0.29))")
+  adb shell input swipe $X $Y $X $Y 700; sleep 2
+  adb shell input keyevent 4; sleep 2
+  wait $REC || true
+  adb pull /sdcard/mm.mp4 "$OUT/motion.mp4" >/dev/null 2>&1 || adb shell "cat /sdcard/mm.mp4" > "$OUT/motion.mp4"
+  ls -l "$OUT/motion.mp4" 2>/dev/null
+  adb logcat -d 2>/dev/null | grep -E "chromium.*CONSOLE" | tail -20 > "$OUT/console.txt"
+  exit 0
+fi
+
 # وضع الشاشات: يفتح كل شاشة بالاسم عبر JS داخل الـWebView (بناء debug فقط) ويصوّرها
 if [ "$2" = "screens" ]; then
   jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
