@@ -1182,15 +1182,16 @@ function initImageViewer() {
 }
 function openItem(it) {
   if (it && it.kind === 'image' && it.file_path) { openImageViewer(it); return; }
-  return openItemSheet(it);
+  return openItemSheet(it, true);
 }
-async function openItemSheet(it) {
+async function openItemSheet(it, light) {
+  /* light=true: ورقة الإجراءات الخفيفة من زر ⋯ — أزرار بس بدون معاينة ولا ملاحظة */
   const box = $('#item-body');
-  box.innerHTML = `<div class="iv-head"><h3>${esc(it.title || KIND_NAME[it.kind])}</h3>
+  box.innerHTML = `<div class="iv-head"><h3 dir="auto">${esc(it.title || KIND_NAME[it.kind])}</h3>
     <div class="row gap"><button class="icon-btn" id="iv-close">×</button></div></div>
-    <p class="small muted">${KIND_NAME[it.kind] || it.kind} · ${when(it.created_at)}${it.folder_id ? ' · ' + esc(folderName(it.folder_id)) : ''}</p>
+    ${light ? '' : `<p class="small muted">${KIND_NAME[it.kind] || it.kind} · ${when(it.created_at)}${it.folder_id ? ' · ' + esc(folderName(it.folder_id)) : ''}</p>
     <div class="iv-media" id="iv-media"></div>
-    <div id="iv-content"></div>
+    <div id="iv-content"></div>`}
     <div class="iv-actions">
       ${it.kind !== 'secret' ? '<button class="chip" id="iv-edit">تعديل</button>' : ''}
       ${it.file_path ? '<button class="chip" id="iv-dl">تنزيل</button>' : ''}
@@ -1210,7 +1211,8 @@ async function openItemSheet(it) {
   $('#iv-dl') && ($('#iv-dl').onclick = async () => { try { await downloadFile(it.file_path, it.file_name); } catch (e) { toast('ما نزل: ' + e.message); } });
   $('#iv-vers') && ($('#iv-vers').onclick = () => showVersions(it));
 
-  const content = $('#iv-content');
+  const content = light ? null : $('#iv-content');
+  if (!content) return;
   if (it.kind === 'secret') {
     content.innerHTML = `<div class="secret-box"><p class="small muted">${esc(it.secret_hint || 'كلمة سر مشفّرة')}</p>
       <div class="secret-val" id="sv">••••••••</div>
