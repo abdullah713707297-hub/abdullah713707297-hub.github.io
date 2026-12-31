@@ -1214,6 +1214,7 @@ async function openImageViewer(it) {
     if (img) img.src = url;
   } catch (e) { toast('ما فتحنا الصورة: ' + e.message); return; }
   VZ = { s: 1, x: 0, y: 0, it: it };
+  if (img) { img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; }
   imgvApply();
   v.hidden = false; v.classList.add('on');
   const opts = $('#imgv-opts');
