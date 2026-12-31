@@ -1,8 +1,8 @@
 {
-  "version": "3.7.7",
-  "apk_version_code": 56,
+  "version": "3.7.8",
+  "apk_version_code": 57,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2026-12-31T13:42:00+03:00",
-  "notes": "حركات: عدادات متدحرجة، سحب البطاقات لترتيبها، ونوابض أخف",
-  "versionCode": 56
+  "built": "2026-12-31T14:26:00+03:00",
+  "notes": "تأكيد عربي نظيف عند حفظ ترتيب البطاقات، بدون أي نص تطويري",
+  "versionCode": 57
 }
