@@ -170,15 +170,18 @@ window.onerror = function (m, src, ln, col) {
 <div class="app" id="app" hidden>
   <header class="topbar app-top hm-head">
     <div class="hm-top">
-      <button class="hm-menu" id="btn-menu" aria-label="القائمة"><span data-ic="ellipsis-vertical"></span></button>
       <button class="hm-avatar" id="hm-avatar" aria-label="ملفي"><img src="bg-memory.jpg" alt=""></button>
-      <div class="hm-greet">
-        <b id="hm-hello">مساء الخير</b>
-        <span>مرحباً بعودتك</span>
+      <div class="hm-brand">
+        <b class="hm-title">ذاكرتي</b>
+        <span class="hm-sub" id="hm-hello">صباح الخير</span>
       </div>
-      <button class="hm-bell" id="btn-bell" aria-label="التنبيهات"><span data-ic="bell"></span><i class="bell-dot" id="bell-dot" hidden></i></button>
+      <div class="hm-acts">
+        <button class="hm-ico" id="btn-bell" aria-label="التنبيهات"><span data-ic="bell"></span><i class="bell-dot" id="bell-dot" hidden></i></button>
+        <button class="hm-ico" id="btn-search" aria-label="البحث"><span data-ic="search"></span></button>
+        <button class="hm-ico" id="btn-menu" aria-label="القائمة"><span data-ic="ellipsis-vertical"></span></button>
+      </div>
     </div>
-    <div class="searchbar home-search on" id="searchbar">
+    <div class="searchbar home-search" id="searchbar">
       <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
       <button class="icon-btn" id="btn-clear-search" hidden>×</button>
     </div>
