@@ -119,6 +119,8 @@ if [ "$2" = "screens" ]; then
   # صورة حقيقية (test-img.png مرفقة بالصفحة) بنفس المسار: اختيار → معاينة + ملاحظة + حفظ
   jsa "(function(){function mk(b){var f=new File([b],'صورة-اختبار.png',{type:'image/png'});openAdd('image');addPagePicked(f);var n=document.getElementById('add-note');if(n)n.value='ملاحظة على الصورة';console.log('PEND '+(S.pendingFile?'yes':'no')+' items='+S.items.length);}try{var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){mk(x.response)};x.onerror=function(){console.log('XHRFAIL')};x.send();}catch(e){console.log('XHRERR '+e.message)}})()" 6
   shot sc-00i-picked.png
+  jsa "(function(){function r(id){var e=document.getElementById(id);if(!e)return id+':none';var b=e.getBoundingClientRect();return id+' '+Math.round(b.left)+','+Math.round(b.top)+' '+Math.round(b.width)+'x'+Math.round(b.height)}var st=document.getElementById('add-status');if(st){st.hidden=false;st.textContent=r('add-picked')+' | '+r('add-preview')+' | '+r('add-picked-name')+' dir='+getComputedStyle(document.getElementById('add-picked')).direction}})()" 1
+  shot sc-00t-layout.png
   jsa "document.getElementById('add-save').click()" 9
   shot sc-00n-after-save.png
   jsa "console.log('IMGCOUNT '+S.items.filter(function(x){return x.kind==='image'&&x.file_path}).length)" 1
