@@ -1,7 +1,8 @@
 {
- "version": "3.6.9",
- "apk_version_code": 48,
- "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
- "built": "2026-12-31T06:58:00+03:00",
- "notes": "3.6.9: «تنظيف المساحة» ما يعرض ملفات التطبيق الداخلية (كان ممكن تحذف ملف يكسر النسخ التلقائي) + «اللغة» في الإعدادات بخط عربي بس."
+  "version": "3.7.5",
+  "apk_version_code": 53,
+  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
+  "built": "2026-12-31T12:30:00+03:00",
+  "notes": "واجهة أنظف: بحث في سطر التحية، مربع إضافة بارز، بدون شريط سفلي",
+  "versionCode": 54
 }
