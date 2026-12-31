@@ -118,6 +118,10 @@ if [ "$2" = "screens" ]; then
   jsa "openAdd('image')" 2
   jsa "(function(){try{var dt=new DataTransfer();dt.items.add(new File([new Uint8Array([137,80,78,71,13,10,26,10])],'test.png',{type:'image/png'}));var f=document.getElementById('e-file');f.files=dt.files;f.dispatchEvent(new Event('change'));return 1}catch(e){document.title='ERR '+e.message;return 0}})()" 5
   shot sc-00i-picked.png
+  jsa "(function(){var n=document.getElementById('add-note');n.value='ملاحظة على الصورة';n.dispatchEvent(new Event('input'));return 1})()" 2
+  shot sc-00m-add-note-typed.png
+  jsa "document.getElementById('add-save').click()" 6
+  shot sc-00n-after-save.png
   jsa "openAdd('note')" 2
   shot sc-00f-add-note.png
   jsa "show('home')" 1
