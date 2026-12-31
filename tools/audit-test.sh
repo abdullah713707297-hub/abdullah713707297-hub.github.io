@@ -116,30 +116,31 @@ if [ "$2" = "screens" ]; then
   shot sc-00h-picker.png
   adb shell input keyevent 4; sleep 2
   jsa "openAdd('image')" 2
-  jsa "(function(){try{var dt=new DataTransfer();dt.items.add(new File([new Uint8Array([137,80,78,71,13,10,26,10])],'test.png',{type:'image/png'}));var f=document.getElementById('e-file');f.files=dt.files;f.dispatchEvent(new Event('change'));return 1}catch(e){document.title='ERR '+e.message;return 0}})()" 5
+  # صورة حقيقية (test-img.png مرفقة بالصفحة) بنفس المسار: اختيار → معاينة + ملاحظة + حفظ
+  jsa "(function(){function mk(b){var f=new File([b],'صورة-اختبار.png',{type:'image/png'});openAdd('image');addPagePicked(f);var n=document.getElementById('add-note');if(n)n.value='ملاحظة على الصورة';console.log('PEND '+(S.pendingFile?'yes':'no')+' items='+S.items.length);}try{var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){mk(x.response)};x.onerror=function(){console.log('XHRFAIL')};x.send();}catch(e){console.log('XHRERR '+e.message)}})()" 6
   shot sc-00i-picked.png
-  jsa "(function(){var n=document.getElementById('add-note');n.value='ملاحظة على الصورة';n.dispatchEvent(new Event('input'));return 1})()" 2
-  shot sc-00m-add-note-typed.png
-  jsa "document.getElementById('add-save').click()" 6
+  jsa "document.getElementById('add-save').click()" 9
   shot sc-00n-after-save.png
-  # عارض الصور: ضغط العنصر يفتح الصورة بملء الشاشة، والرجوع يقفلها
+  jsa "console.log('IMGCOUNT '+S.items.filter(function(x){return x.kind==='image'&&x.file_path}).length)" 1
+  # العارض: الضغط على العنصر يفتح الصورة بملء الشاشة
   jsa "closeSheets()" 2
-  jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){toast('NO_IMAGE_ITEM');return 0}openItem(it);return 1})()" 4
+  jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMAGE_ITEM');return 0}openItem(it);return 1})()" 5
   shot sc-00o-viewer.png
+  jsa "(function(){var v=document.getElementById('imgv');var r=v.getBoundingClientRect();var cs=getComputedStyle(v);console.log('VZST '+cs.position+' '+Math.round(r.width)+'x'+Math.round(r.height)+' vp='+innerWidth+'x'+innerHeight)})()" 1
   SZ2=$(adb shell wm size | sed 's/.*: //'); W2=$(echo "$SZ2" | cut -dx -f1); H2=$(echo "$SZ2" | cut -dx -f2)
   XC=$(python3 -c "print(int($W2*0.5))"); YC=$(python3 -c "print(int($H2*0.5))")
-  adb shell input tap $XC $YC; sleep 0.2; adb shell input tap $XC $YC; sleep 2
+  XB=$(python3 -c "print(int($W2*0.85))")
+  adb shell input tap $XC $YC; sleep 0.15; adb shell input tap $XC $YC; sleep 2
   shot sc-00p-viewer-zoom.png
-  jsa "document.title='VZ '+(document.getElementById('imgv').hidden?'hidden':'open')+' / '+(document.getElementById('imgv-img').style.transform||'none')" 1
-  dumpui vz1; grep -o 'VZ [a-z0-9 ().,-]*' "$OUT/ui-vz1.xml" | head -2
-  adb shell input tap 120 140; sleep 2
+  jsa "console.log('VZS '+(document.getElementById('imgv-img').style.transform||'none'))" 1
+  adb shell input tap $XB 70; sleep 2
   shot sc-00q-viewer-closed.png
+  jsa "console.log('VZCLOSED '+(document.getElementById('imgv').hidden?'yes':'no'))" 1
   # زر ⋯ على عنصر في القائمة يفتح ورقة الإجراءات الستة
   jsa "closeSheets()" 2
-  jsa "(function(){var b=document.querySelector('[data-act=\"menu\"]');if(!b){toast('NO_MENU_BTN');return 0}b.click();return 1})()" 3
+  jsa "(function(){var b=document.querySelector('[data-act=\"menu\"]');if(!b){console.log('NO_MENU_BTN');return 0}b.click();return 1})()" 3
   shot sc-00r-menu-sheet.png
-  jsa "document.title='BTNS '+Array.from(document.querySelectorAll('#sheet-item .iv-actions .chip')).map(function(x){return x.textContent.trim()}).join('|')" 1
-  dumpui bt1; grep -o 'BTNS [^<]*' "$OUT/ui-bt1.xml" | head -2
+  jsa "console.log('BTNS '+Array.from(document.querySelectorAll('#sheet-item .iv-actions .chip')).map(function(x){return x.textContent.trim()}).join('|'))" 1
   jsa "closeSheets()" 2
   jsa "openAdd('note')" 2
   shot sc-00f-add-note.png
