@@ -946,6 +946,19 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 .bk-hero-txt{margin:0;font-size:11px;line-height:1.75;color:rgba(255,255,255,.80)}
 .bk-hero .btn-gold{width:100%}
 .bk-hero .bk-restore{margin-top:2px}
+/* شبكة مصغرات الصور والفيديو */
+.list.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0}
+.media-tile{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:var(--glass2);
+  border:1px solid var(--line);cursor:pointer}
+.mt-media{width:100%;height:100%;object-fit:cover;display:block;background:#0e1a16}
+.mt-missing{background:linear-gradient(140deg,var(--emerald-soft),var(--glass2))}
+.mt-bar{position:absolute;inset-inline:0;bottom:0;padding:22px 10px 8px;
+  background:linear-gradient(to top,rgba(6,20,16,.78),rgba(6,20,16,0));color:#fff}
+.mt-name{font-size:11px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-acts{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:6px}
+.mt-btn{width:32px;height:32px;border-radius:12px;border:none;display:grid;place-items:center;font-size:15px;
+  background:rgba(10,26,22,.62);color:#fff;backdrop-filter:blur(6px);cursor:pointer}
+.mt-btn.on{color:#ffd979}
 /* زر الإضافة داخل كل قسم */
 .sec-add{display:flex;gap:10px;margin:0 0 12px;flex-wrap:wrap}
 .sec-add-btn{flex:1 1 0;min-width:132px;display:flex;align-items:center;justify-content:center;gap:8px;
