@@ -474,13 +474,15 @@ function renderHome() {
   const used = live.reduce((a, i) => a + Number(i.file_size || 0), 0);
   let total = 0, free = 0;
   try { const o = JSON.parse((window.MMNative && window.MMNative.deviceStorage && window.MMNative.deviceStorage()) || '{}'); total = Number(o.total || 0); free = Number(o.free || 0); } catch (e) { }
-  set('#st-storage', 'مستخدم ' + '\u2066' + bytes(used) + '\u2069');
-  set('#st-free', total ? ('متاح ' + '\u2066' + bytes(free) + '\u2069') : '');
-  set('#st-total-line', total ? ('من ' + bytes(total)) : '');
-  const iso = s => '\u2066' + s + '\u2069'; /* عزل الأرقام والوحدات حتى ما ينعكس ترتيبها داخل نص عربي */
-  set('#menu-storage-line', total
-    ? ('المستخدم ' + iso(bytes(used)) + ' · المتاح ' + iso(bytes(free)) + ' من ' + iso(bytes(total)))
-    : ('المستخدم ' + iso(bytes(used))));
+  /* الأرقام والوحدات داخل <span dir="ltr"> حتى لا ينقلب ترتيبها داخل النص العربي */
+  const num = v => '<span class="num" dir="ltr">' + v + '</span>';
+  const setH = (id, h) => { const n = $(id); if (n) n.innerHTML = h; };
+  setH('#st-storage', 'مستخدم ' + num(bytes(used)));
+  setH('#st-free', total ? ('متاح ' + num(bytes(free))) : '');
+  setH('#st-total-line', total ? ('من ' + num(bytes(total))) : '');
+  setH('#menu-storage-line', total
+    ? ('المستخدم ' + num(bytes(used)) + ' · المتاح ' + num(bytes(free)) + ' من ' + num(bytes(total)))
+    : ('المستخدم ' + num(bytes(used))));
   const bar = $('#st-bar'); if (bar) bar.style.width = (total ? Math.min(100, (total - free) / total * 100) : 0) + '%';
   const st = $('#st-sync'); if (st) st.textContent = syncLabel();
   const sw = $('#btn-auto-bk-2');
