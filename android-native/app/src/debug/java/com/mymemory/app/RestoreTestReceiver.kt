@@ -15,7 +15,11 @@ class RestoreTestReceiver : BroadcastReceiver() {
             if (intent.action == "com.mymemory.app.SHOW") {
                 try {
                     val screen = intent.getStringExtra("screen") ?: ""
-                    val js = if (screen.isNotEmpty()) "show('" + screen + "')" else (intent.getStringExtra("js") ?: "")
+                    val b64 = intent.getStringExtra("jsb64") ?: ""
+                    val js = if (b64.isNotEmpty())
+                        String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), Charsets.UTF_8)
+                    else if (screen.isNotEmpty()) "show('" + screen + "')"
+                    else (intent.getStringExtra("js") ?: "")
                     android.util.Log.i("MyMemory", "SHOW js=$js")
                     MainActivity.instance?.evalJs(js)
                 } catch (e: Exception) {
