@@ -715,12 +715,12 @@ html[data-theme="light"] .add-drop{background:#fff;border-color:rgba(16,60,44,.2
 .add-drop b{font-size:14px}
 .add-drop small{color:var(--muted);font-size:11.5px}
 .add-box{width:100%;border-radius:18px;padding:14px;font-size:14px;line-height:1.6;resize:vertical}
-.add-picked{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:18px;overflow:hidden;box-sizing:border-box;
+.add-picked{display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;padding:12px;border-radius:18px;overflow:hidden;box-sizing:border-box;
   background:rgba(255,255,255,.05);border:1px solid var(--line)}
 html[data-theme="light"] .add-picked{background:#fff}
-.add-picked img{width:56px;height:56px;max-width:56px;max-height:56px;flex:0 0 56px;box-sizing:border-box;border-radius:14px;object-fit:cover;display:none;border:1px solid var(--line);background:#0b1220}
+.add-picked img{width:48px;height:48px;max-width:48px;max-height:48px;flex:0 0 48px;box-sizing:border-box;border-radius:12px;object-fit:cover;display:none;border:1px solid var(--line);background:#0b1220}
 .add-picked img.on{display:block}
-.ap-txt{min-width:0;flex:1 1 auto;overflow:hidden}
+.ap-txt{min-width:0;flex:1 1 auto;overflow:hidden;text-align:right}
 .ap-txt b{display:block;font-size:13.5px;overflow-wrap:anywhere}
 .ap-txt small{color:var(--muted);font-size:11.5px}
 .add-note-wrap{display:block;margin-top:14px}
