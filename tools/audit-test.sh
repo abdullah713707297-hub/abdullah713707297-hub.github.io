@@ -135,6 +135,17 @@ if [ "$2" = "screens" ]; then
   jsa "(function(){var o=localStorage.getItem('mm_cat_order');toast(o?('ORDER_OK '+(JSON.parse(o).join(','))):'ORDER_NONE')})()" 2
   shot sc-00g-drag-assert.png
   jsa "try{localStorage.removeItem('mm_cat_order');renderHome()}catch(e){}" 2
+  # ثبات الثيم: ضغط زر المظهر ثم إعادة تشغيل التطبيق — لازم يبقى الاختيار
+  jsa "document.getElementById('menu-theme').click()" 3
+  shot sc-00j-theme-light.png
+  jsa "document.title='TH '+(localStorage.getItem('mm_theme')||'-')+' / '+(localStorage.getItem('mm_theme_migrated_v2')||'-')" 1
+  dumpui th1
+  grep -o 'TH [a-z0-9 /-]*' "$OUT/ui-th1.xml" | head -2
+  adb shell am force-stop com.mymemory.app; sleep 1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 9
+  shot sc-00k-theme-after-relaunch.png
+  jsa "document.getElementById('menu-theme').click()" 3
+  shot sc-00l-theme-dark-back.png
   showscr() {
     adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es screen "$1" >/dev/null 2>&1
     sleep 3
