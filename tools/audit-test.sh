@@ -148,9 +148,11 @@ if [ "$2" = "screens" ]; then
   shot sc-00r2-sheet-assert.png
   # ضغطات إصبع حقيقية على البلاطات: نحسب إحداثياتها داخل الصفحة ونضربها بـ adb input tap
   tilecoords() {
-    jsa "(function(){var ids=['iv-edit','iv-vers','iv-fav','iv-del'];var o=[];ids.forEach(function(id){var e=document.getElementById(id);if(!e){o.push('-1,-1');return;}var r=e.getBoundingClientRect();var d=window.devicePixelRatio||1;o.push(Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d));});var h=document.querySelector('#sheet-item .sheet-handle');if(h){h.textContent='TAP '+o.join(';');h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:9px'}return 1})()" 1
+    jsa "(function(){var ids=['iv-edit','iv-vers','iv-fav','iv-del'];var o=[];ids.forEach(function(id){var e=document.getElementById(id);var r=e?e.getBoundingClientRect():{left:-2,right:-2,top:-2,bottom:-2};var d=window.devicePixelRatio||1;o.push(Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d));});document.title='TAP='+o.join(';');var h=document.querySelector('#sheet-item .sheet-handle');if(h){h.textContent='TAP='+o.join(';');h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:10px'}return 1})()" 2
     dumpui tc
-    C=$(grep -o 'TAP [0-9,;-]*' "$OUT/ui-tc.xml" | head -1 | sed 's/TAP //')
+    shot sc-00t-coords.png
+    C=$(grep -o 'TAP=[0-9,;-]*' "$OUT/ui-tc.xml" | head -1 | sed 's/TAP=//')
+    [ -z "$C" ] && C=$(grep -o 'TAP=[0-9,;-]*' "$OUT/ui-tc.xml" | sed -n 2p | sed 's/TAP=//')
     echo "COORDS=$C"
     echo "$C" | tr ';' '\n' | awk 'NF{print "T"NR"="$0}' | tr ',' ' ' > /tmp/tc.sh
     cat /tmp/tc.sh
@@ -158,7 +160,7 @@ if [ "$2" = "screens" ]; then
   reopensheet() { jsa "closeSheets()" 1; jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMG')}else{openItemMenu(it)}return 1})()" 2; }
   # عنصر ثاني للاختبار حتى يبقى عنصر بعد «حذف»
   jsa "(function(){function mk(b){var f=new File([b],'صورة-اختبار-2.png',{type:'image/png'});openAdd('image');addPagePicked(f);document.getElementById('add-save').click();}var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){mk(x.response)};x.send();return 1})()" 7
-  reopensheet; tilecoords; . /tmp/tc.sh
+  reopensheet; sleep 2; reopensheet; sleep 1; tilecoords; . /tmp/tc.sh
   adb shell input tap $T1; sleep 3; shot sc-00u-tap-edit.png; back; sleep 1
   reopensheet; adb shell input tap $T2; sleep 3; shot sc-00v-tap-vers.png
   jsa "closeSheets()" 1; reopensheet; adb shell input tap $T3; sleep 3; shot sc-00y-tap-fav.png
