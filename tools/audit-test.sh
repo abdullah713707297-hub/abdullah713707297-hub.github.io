@@ -55,6 +55,31 @@ if [ "$2" = "me" ]; then
   exit 0
 fi
 
+# وضع الشاشات: يفتح كل شاشة بالاسم عبر JS داخل الـWebView (بناء debug فقط) ويصوّرها
+if [ "$2" = "screens" ]; then
+  tapid wc-create w1 || tapxy 0.5 0.58; sleep 3
+  tapid wc-first f1 || tapxy 0.5 0.48; adb shell input text "Abdullah"; sleep 1
+  tapid wc-last f2 || tapxy 0.5 0.57; adb shell input text "Musleh"; sleep 1
+  tapid wc-email f3 || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; sleep 1
+  adb shell input keyevent 4; sleep 2
+  tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 4; shot sc-00-home.png
+  showscr() {
+    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es js "$1" >/dev/null 2>&1
+    sleep 3
+  }
+  for pair in "menu:menu" "aboutme:aboutme" "settings:settings" "backup:backup" "recent:recent" "favorites:favorites" "trash:trash" "clean:clean" "about:about"; do
+    name=${pair%%:*}; scr=${pair##*:}
+    showscr "show('$scr')"
+    shot "sc-$name.png"
+    showscr "document.querySelector('#menu-log') && (document.querySelector('#menu-log').style.outline='2px solid red')"
+  done
+  showscr "show('home')"
+  shot sc-99-home-again.png
+  adb logcat -d 2>/dev/null | grep "SHOW js" | tail -12 > "$OUT/show-log.txt"
+  cat "$OUT/show-log.txt"
+  exit 0
+fi
+
 # 1) «لدي حساب» ببريد غير مسجّل: لازم يدخل والبيانات تبقى (ما أحد ينقفل برا بياناته)
 tap "لدي حساب" w0 || tapxy 0.5 0.71; sleep 3; shot 00d-signin-sheet.png
 tapid wc-si-email f0 || tapxy 0.5 0.58; adb shell input text "abdullah@test.com"; sleep 1
