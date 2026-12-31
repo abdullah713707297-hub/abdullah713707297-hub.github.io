@@ -1,8 +1,8 @@
 {
-  "version": "3.7.6",
-  "apk_version_code": 55,
+  "version": "3.7.7",
+  "apk_version_code": 56,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2026-12-31T13:26:00+03:00",
-  "notes": "هيدر جديد: أيقونات دائرية واسم التطبيق في المنتصف، والبحث صار أيقونة عدسة",
-  "versionCode": 55
+  "built": "2026-12-31T13:42:00+03:00",
+  "notes": "حركات: عدادات متدحرجة، سحب البطاقات لترتيبها، ونوابض أخف",
+  "versionCode": 56
 }
