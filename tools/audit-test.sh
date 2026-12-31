@@ -42,11 +42,21 @@ if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
   uidump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-$1.xml" 2>/dev/null; }
   tapp() { uidump "$1"; T=$(python3 tools/tap_text.py "$2" 2>/dev/null | tail -1); echo "TAP_$1=$T"; case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T; return 0;; esac; return 1; }
+  # ينتظر ظهور نص في الشجرة (التحميل يختلف من تشغيل لتشغيل)
+  waitfor() {
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      uidump "$1-$i"
+      if grep -q "$2" /tmp/ui.xml 2>/dev/null; then echo "READY_$1=$i"; return 0; fi
+      sleep 3
+    done
+    echo "MISS_$1"; return 1
+  }
   adb uninstall com.mymemory.app >/dev/null 2>&1
   adb install -r app-release62.apk || exit 1
   adb shell pm clear com.mymemory.app >/dev/null 2>&1
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 9
   shot upd-0-welcome.png
+  waitfor welcome "إنشاء حساب"
   tapp welcome "إنشاء حساب"
   sleep 3; shot upd-1-form.png
   fill() {
