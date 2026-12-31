@@ -1097,6 +1097,13 @@ async function signedUrl(path) {
   const u = URL.createObjectURL(b); OBJ_URLS[path] = u; return u;
 }
 async function downloadFile(path, name) {
+  if (NATIVE && window.MMNative && window.MMNative.saveOut) {
+    try {
+      const ok = window.MMNative.saveOut(flatName(path), name || 'file', '');
+      toast(ok ? 'انحفظ في مجلد التنزيلات' : 'ما انحفظ الملف');
+      return;
+    } catch (e) { }
+  }
   const u = await signedUrl(path);
   const a = document.createElement('a'); a.href = u; a.download = name || 'file';
   document.body.appendChild(a); a.click(); a.remove();
@@ -1192,7 +1199,16 @@ async function openItemSheet(it, light) {
     ${light ? '' : `<p class="small muted">${KIND_NAME[it.kind] || it.kind} · ${when(it.created_at)}${it.folder_id ? ' · ' + esc(folderName(it.folder_id)) : ''}</p>
     <div class="iv-media" id="iv-media"></div>
     <div id="iv-content"></div>`}
-    <div class="iv-actions">
+    ${light ? '<div class="iv-actions tiles">'
+      + (it.kind !== 'secret' ? '<button class="iv-tile" id="iv-edit"><span>✏️</span><b>تعديل</b></button>' : '')
+      + (it.file_path ? '<button class="iv-tile" id="iv-dl"><span>⬇️</span><b>تنزيل</b></button>' : '')
+      + (it.file_path ? '<button class="iv-tile" id="iv-vers"><span>🗂️</span><b>النسخ السابقة</b></button>' : '')
+      + (it.kind === 'link' ? '<button class="iv-tile" id="iv-open"><span>🔗</span><b>فتح الرابط</b></button>' : '')
+      + '<button class="iv-tile" id="iv-share"><span>📤</span><b>مشاركة</b></button>'
+      + '<button class="iv-tile" id="iv-fav"><span>' + (it.favorite ? '★' : '☆') + '</span><b>مفضلة</b></button>'
+      + '<button class="iv-tile danger" id="iv-del"><span>🗑️</span><b>حذف</b></button>'
+      + '</div>'
+      : `<div class="iv-actions">
       ${it.kind !== 'secret' ? '<button class="chip" id="iv-edit">تعديل</button>' : ''}
       ${it.file_path ? '<button class="chip" id="iv-dl">تنزيل</button>' : ''}
       ${it.file_path ? '<button class="chip" id="iv-vers">النسخ السابقة</button>' : ''}
@@ -1200,7 +1216,7 @@ async function openItemSheet(it, light) {
       <button class="chip" id="iv-share">مشاركة</button>
       <button class="chip" id="iv-fav">${it.favorite ? '★ مفضلة' : '☆ مفضلة'}</button>
       <button class="chip danger" id="iv-del">حذف</button>
-    </div>`;
+    </div>`}`;
   openSheet('sheet-item');
   $('#iv-close').onclick = closeSheets;
   $('#iv-edit') && ($('#iv-edit').onclick = () => { closeSheets(); openEdit(it); });
