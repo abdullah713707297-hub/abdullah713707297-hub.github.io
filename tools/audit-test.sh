@@ -146,21 +146,29 @@ if [ "$2" = "screens" ]; then
   shot sc-00r-menu-sheet.png
   jsa "(function(){var s=document.getElementById('sheet-item');var h=s.querySelector('.sheet-handle');var t='SHEET cls='+s.className+' media='+(document.getElementById('iv-media')?'yes':'no')+' tiles='+document.querySelectorAll('#sheet-item .iv-tile').length+' chips='+document.querySelectorAll('#sheet-item .iv-actions .chip').length;if(h){h.textContent=t;h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:9px;text-align:center'}})()" 1
   shot sc-00r2-sheet-assert.png
-  # ضغطات حقيقية على البلاطات الستة في ورقة ⋯
+  # ضغطات إصبع حقيقية على البلاطات: نحسب إحداثياتها داخل الصفحة ونضربها بـ adb input tap
+  tilecoords() {
+    jsa "(function(){var ids=['iv-edit','iv-vers','iv-fav','iv-del'];var o=[];ids.forEach(function(id){var e=document.getElementById(id);if(!e){o.push('-1,-1');return;}var r=e.getBoundingClientRect();var d=window.devicePixelRatio||1;o.push(Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d));});var h=document.querySelector('#sheet-item .sheet-handle');if(h){h.textContent='TAP '+o.join(';');h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:9px'}return 1})()" 1
+    dumpui tc
+    C=$(grep -o 'TAP [0-9,;-]*' "$OUT/ui-tc.xml" | head -1 | sed 's/TAP //')
+    echo "COORDS=$C"
+    echo "$C" | tr ';' '\n' | awk 'NF{print "T"NR"="$0}' | tr ',' ' ' > /tmp/tc.sh
+    cat /tmp/tc.sh
+  }
   reopensheet() { jsa "closeSheets()" 1; jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMG')}else{openItemMenu(it)}return 1})()" 2; }
-  tap "تعديل" b1; sleep 2; shot sc-00u-tap-edit.png
-  jsa "(function(){var b=document.getElementById('iv-edit');if(!b){console.log('NO_EDIT_BTN');return 0}b.click();return 1})()" 3; shot sc-00u2-js-edit.png; back; sleep 1; reopensheet
-  tap "النسخ السابقة" b2; sleep 2; shot sc-00v-tap-vers.png
-  jsa "(function(){var b=document.getElementById('iv-vers');if(!b){console.log('NO_VERS_BTN');return 0}b.click();return 1})()" 3; shot sc-00v2-js-vers.png; jsa "closeSheets()" 1; reopensheet
-  tap "تنزيل" b3; sleep 4; shot sc-00w-tap-download.png
-  adb shell ls -l /sdcard/Download/ > "$OUT/downloads-after.txt" 2>&1; cat "$OUT/downloads-after.txt" | tail -5
+  # عنصر ثاني للاختبار حتى يبقى عنصر بعد «حذف»
+  jsa "(function(){function mk(b){var f=new File([b],'صورة-اختبار-2.png',{type:'image/png'});openAdd('image');addPagePicked(f);document.getElementById('add-save').click();}var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){mk(x.response)};x.send();return 1})()" 7
+  reopensheet; tilecoords; . /tmp/tc.sh
+  adb shell input tap $T1; sleep 3; shot sc-00u-tap-edit.png; back; sleep 1
+  reopensheet; adb shell input tap $T2; sleep 3; shot sc-00v-tap-vers.png
+  jsa "closeSheets()" 1; reopensheet; adb shell input tap $T3; sleep 3; shot sc-00y-tap-fav.png
+  jsa "closeSheets()" 1; reopensheet; adb shell input tap $T4; sleep 3; shot sc-00z-tap-delete.png
+  # تنزيل ومشاركة بضغطة إصبع كذلك
   jsa "closeSheets()" 1; reopensheet
-  tap "مشاركة" b4; sleep 3; shot sc-00x-tap-share.png; back; sleep 1; jsa "closeSheets()" 1; reopensheet
-  tap "مفضلة" b5; sleep 3; shot sc-00y-tap-fav.png
-  jsa "closeSheets()" 1; reopensheet
-  jsa "(function(){var b=document.getElementById('iv-fav');if(!b){console.log('NO_FAV_BTN');return 0}b.click();return 1})()" 3; shot sc-00y2-js-fav.png; jsa "closeSheets()" 1; reopensheet
-  tap "حذف" b6; sleep 3; shot sc-00z-tap-delete.png
-  jsa "console.log('BTNS '+Array.from(document.querySelectorAll('#sheet-item .iv-actions .chip')).map(function(x){return x.textContent.trim()}).join('|'))" 1
+  jsa "(function(){var e=document.getElementById('iv-dl');var r=e.getBoundingClientRect();var d=window.devicePixelRatio||1;var h=document.querySelector('#sheet-item .sheet-handle');h.textContent='TAP '+Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d);h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:9px';return 1})()" 1
+  dumpui td; DT=$(grep -o 'TAP [0-9,]*' "$OUT/ui-td.xml" | head -1 | sed 's/TAP //' | tr ',' ' '); echo "DL=$DT"
+  adb shell input tap $DT; sleep 4; shot sc-00w-tap-download.png
+  adb shell ls -l /sdcard/Download/ > "$OUT/downloads-after.txt" 2>&1; tail -5 "$OUT/downloads-after.txt"
   jsa "closeSheets()" 2
   jsa "openAdd('note')" 2
   shot sc-00f-add-note.png
