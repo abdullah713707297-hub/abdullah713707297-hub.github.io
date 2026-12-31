@@ -854,3 +854,12 @@ html[data-theme="light"] .hcard.dragging{box-shadow:0 18px 34px rgba(16,60,44,.1
 .imgv-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 .imgv-stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform .06s linear;will-change:transform}
 .imgv-hint{margin:0;padding:0 0 calc(14px + env(safe-area-inset-bottom));text-align:center;color:rgba(234,242,255,.55);font-size:12px}
+
+/* ---- بلاطات ورقة الإجراءات ---- */
+.iv-actions.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.iv-tile{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 10px;border-radius:16px;
+  background:var(--glass);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13.5px}
+.iv-tile span{font-size:17px;line-height:1}
+.iv-tile b{font-weight:600}
+.iv-tile:active{transform:scale(.98);background:var(--emerald-soft)}
+.iv-tile.danger{color:#ff9a9a;border-color:rgba(255,120,120,.28)}
