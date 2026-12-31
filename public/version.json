@@ -1,8 +1,8 @@
 {
-  "version": "3.8.6",
-  "apk_version_code": 65,
+  "version": "3.8.5",
+  "apk_version_code": 64,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
   "built": "2026-12-31T20:45:00+03:00",
-  "notes": "شجرة Download/ذاكرتي بالأقسام + بطاقة «عن ذاكرتي» القابلة للطي + ترتيب بطاقة النسخة التلقائي + زر «ملف آخر»",
-  "versionCode": 65
+  "notes": "إصلاح النسخة التلقائية + شاشة النسخ الاحتياطي الجديدة + بطاقة «عن ذاكرتي» + إصلاح زر التحديث",
+  "versionCode": 64
 }
