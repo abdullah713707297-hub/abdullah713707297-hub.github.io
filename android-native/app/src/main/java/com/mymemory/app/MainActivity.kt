@@ -1,6 +1,7 @@
 package com.mymemory.app
 
 import android.content.Intent
+import android.provider.MediaStore
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -680,6 +681,56 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) { "{}" }
         }
         @JavascriptInterface fun runAutoBackupNow(): String = AutoBackup.runNow(this@MainActivity)
+
+        /**
+         * يكتب نسخًا مقروءة من محتوى المستخدم في Download/ذاكرتي/<القسم>/<الاسم>.
+         * الواردة من الواجهة: [{"section":"الصور","name":"x.jpg","src":"/path"},{"section":"النصوص","name":"عنوان.txt","text":"..."}]
+         * المقفّل/المشفّر لا يُرسل من الواجهة أصلًا. الكتابة idempotent: نفس الاسم يُستبدل، ما يتكرر.
+         */
+        @JavascriptInterface fun exportTree(json: String): String {
+            var ok = 0; var fail = 0
+            try {
+                val arr = org.json.JSONArray(json)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val section = o.optString("section").ifEmpty { "ملفات" }
+                    val name = o.optString("name").ifEmpty { "ملف-$i.txt" }
+                    val text = o.optString("text", "")
+                    val src = o.optString("src", "")
+                    if (writePublicTree("Download/ذاكرتي/$section", name, text, src)) ok++ else fail++
+                }
+            } catch (e: Exception) { writeErr("export-tree", e); return "{\"error\":\"${e.message}\"}" }
+            return "{\"ok\":$ok,\"fail\":$fail}"
+        }
+
+        private fun writePublicTree(rel: String, name: String, text: String, src: String): Boolean {
+            return try {
+                val res = contentResolver
+                val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?"
+                var id: Long? = null
+                res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    arrayOf(MediaStore.MediaColumns._ID), sel, arrayOf("$rel/", name), null)?.use { c ->
+                    if (c.moveToFirst()) id = c.getLong(0)
+                }
+                val uri = if (id != null) android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id!!)
+                else {
+                    val v = android.content.ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                        put(MediaStore.MediaColumns.MIME_TYPE, if (src.isNotEmpty()) "application/octet-stream" else "text/plain")
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, rel)
+                        put(MediaStore.MediaColumns.IS_PENDING, 1)
+                    }
+                    res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
+                }
+                res.openOutputStream(uri, "wt")?.use { out ->
+                    val f = if (src.isNotEmpty()) java.io.File(src) else null
+                    if (f != null && f.exists()) f.inputStream().use { it.copyTo(out) }
+                    else out.write(text.toByteArray(Charsets.UTF_8))
+                }
+                res.update(uri, android.content.ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                true
+            } catch (e: Exception) { writeErr("export-write", e); false }
+        }
 
         /** Real installed versionName (e.g. 3.6.2-native) so the UI never shows a stale hardcoded number. */
         @JavascriptInterface fun appVersionName(): String {
