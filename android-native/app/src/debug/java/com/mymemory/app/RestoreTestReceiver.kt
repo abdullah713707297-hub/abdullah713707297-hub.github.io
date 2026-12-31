@@ -32,6 +32,8 @@ class RestoreTestReceiver : BroadcastReceiver() {
                     android.util.Log.i("MyMemory", "OCR_P4 chars=${p4.length} text=" + p4.replace("\n", " | "))
                     android.util.Log.i("MyMemory", "OCR_P11 chars=${p11.length} text=" + p11.replace("\n", " | "))
                     android.util.Log.i("MyMemory", "OCR_UP2 chars=${up2.length} text=" + up2.replace("\n", " | "))
+                    val pad = Ocr.textPadded(c, bytes)
+                    android.util.Log.i("MyMemory", "OCR_PAD chars=${pad.length} text=" + pad.replace("\n", " | "))
                     android.util.Log.i("MyMemory", "OCR_TEST chars=${full.length} ms=${t3 - t2} text=" + full.replace("\n", " | "))
                 } catch (e: Exception) {
                     android.util.Log.i("MyMemory", "OCR_TEST failed $e")
