@@ -671,3 +671,11 @@ html[data-theme="light"] .bnav{background:rgba(255,255,255,.97);border-color:rgb
   color:#1a1405;background:linear-gradient(150deg,var(--gold2),var(--gold));box-shadow:0 12px 26px rgba(169,124,34,.40);border:0}
 .bn-add:active{transform:scale(.94)}
 .app{padding-bottom:calc(100px + var(--safe-b,0px))}
+
+/* ضبط شريط التنقل السفلي على الشاشات الضيقة */
+.bnav{padding:7px 6px;gap:2px}
+.bn{font-size:8.5px;padding:4px 1px;gap:1px;min-width:0;white-space:nowrap;overflow:hidden;letter-spacing:0}
+.bn span{font-size:18px}
+.bn-add{flex:0 0 48px;width:48px;height:48px;margin-top:-14px;font-size:26px;border-radius:16px}
+.app{padding-bottom:calc(128px + var(--safe-b,0px))}
+.hm-storage .row.between:first-child{align-items:baseline;gap:6px}
