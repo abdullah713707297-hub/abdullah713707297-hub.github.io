@@ -919,3 +919,37 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 #screen-settings .profile-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;
   direction:ltr;text-align:start;unicode-bidi:plaintext;font-size:15px}
 #screen-settings .profile-card p{margin:2px 0 0;font-size:10.5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+/* ---- بطاقة «عن ذاكرتي» أسفل الدرج ---- */
+.mm-about-card{margin:12px 0 10px;padding:14px;border-radius:20px;
+  background:var(--glass2);border:1px solid var(--line);box-shadow:0 10px 24px rgba(16,60,44,.06)}
+.mm-about-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mm-about-head b{font-size:13.5px;color:var(--ink)}
+.mm-about-ico{flex:0 0 26px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  font-size:13px;background:var(--emerald-soft);color:var(--emerald)}
+.mm-about-txt{font-size:11px;line-height:1.75;color:var(--muted);margin:0 0 10px}
+.mm-about-feats{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mm-about-feats li{position:relative;padding-inline-start:15px;font-size:11px;line-height:1.6;color:var(--ink)}
+.mm-about-feats li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--emerald);font-weight:700;font-size:10px}
+/* ---- شاشة النسخ الاحتياطي: بطاقات مرتبة بنفس أسلوب الإعدادات ---- */
+#screen-backup{padding-bottom:26px}
+.bk-hero{margin:2px 0 12px;padding:16px 14px;border-radius:22px;
+  background:radial-gradient(circle at 90% -20%, rgba(217,183,106,.30), transparent 58%),
+    linear-gradient(140deg,#0f6a50 0%,#0a3f31 55%,#062a20 100%);
+  border:1px solid rgba(217,183,106,.30);box-shadow:0 16px 34px rgba(6,42,32,.30);display:grid;gap:10px}
+.bk-hero-head{display:flex;align-items:center;gap:9px}
+.bk-hero-head b{color:#fff;font-size:15px}
+.bk-hero-ico{flex:0 0 30px;width:30px;height:30px;border-radius:11px;display:grid;place-items:center;font-size:15px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff}
+.bk-hero-txt{margin:0;font-size:11px;line-height:1.75;color:rgba(255,255,255,.80)}
+.bk-hero .btn-gold{width:100%}
+.bk-hero .bk-restore{margin-top:2px}
+.bk-card{margin:0 0 10px;padding:14px;border-radius:20px;background:var(--glass2);border:1px solid var(--line);
+  box-shadow:0 10px 24px rgba(16,60,44,.06)}
+.bk-card-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.bk-card-head b{font-size:13px;color:var(--ink)}
+.bk-ico{flex:0 0 26px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:13px;
+  background:var(--emerald-soft);color:var(--emerald)}
+.bk-spacer{flex:1 1 auto}
+.bk-meta{display:grid;gap:6px}
+.bk-meta .row{padding:0}
+.bk-card .hint{margin:6px 0 0}
