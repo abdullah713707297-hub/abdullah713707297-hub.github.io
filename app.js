@@ -385,15 +385,51 @@ const CATS = [
   { kind: 'audio', label: 'التسجيلات', ico: '🎙️', cls: 'green' }
 ];
 
+const ICON_PATHS = {
+  "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />",
+  "chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
+  "ellipsis-vertical": "<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"12\" cy=\"5\" r=\"1\" /> <circle cx=\"12\" cy=\"19\" r=\"1\" />",
+  "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />",
+  "film": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> <path d=\"M7 3v18\" /> <path d=\"M3 7.5h4\" /> <path d=\"M3 12h18\" /> <path d=\"M3 16.5h4\" /> <path d=\"M17 3v18\" /> <path d=\"M17 7.5h4\" /> <path d=\"M17 16.5h4\" />",
+  "folder": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />",
+  "hard-drive": "<path d=\"M10 16h.01\" /> <path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /> <path d=\"M21.946 12.013H2.054\" /> <path d=\"M6 16h.01\" />",
+  "heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />",
+  "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
+  "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />",
+  "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />",
+  "link": "<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\" /> <path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\" /> <path d=\"m9 15 6-6\" />",
+  "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />",
+  "mic": "<path d=\"M12 19v3\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />",
+  "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",
+  "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />",
+  "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+};
+function hydrateIcons(root) {
+  const scope = root || document;
+  scope.querySelectorAll('[data-ic]').forEach(el => {
+    if (el.dataset.icDone) return;
+    const name = el.dataset.ic;
+    const size = Number(el.dataset.icSize || 0) || (el.closest('.bn') ? 20 : el.closest('.mm-ico') ? 20 : 22);
+    const svg = ic(name, size);
+    if (svg) { el.innerHTML = svg; el.dataset.icDone = '1'; }
+  });
+}
+function ic(name, size) {
+  const p = ICON_PATHS[name];
+  const s = size || 22;
+  if (!p) return '';
+  return '<svg class="lu" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+}
+
 const HOME_CARDS = [
-  { key: 'note', label: 'النصوص', ico: '📝', cls: 'c-teal' },
-  { key: 'image', label: 'الصور', ico: '🖼️', cls: 'c-purple' },
-  { key: 'file', label: 'الملفات', ico: '📁', cls: 'c-amber' },
-  { key: 'video', label: 'الفيديوهات', ico: '🎬', cls: 'c-pink' },
-  { key: 'audio', label: 'التسجيلات', ico: '🎙️', cls: 'c-green' },
-  { key: 'link', label: 'الروابط', ico: '🔗', cls: 'c-blue' },
-  { key: 'fav', label: 'المفضلة', ico: '💗', cls: 'c-rose' },
-  { key: 'secret', label: 'المحفوظات المشفرة', ico: '🔐', cls: 'c-violet' }
+  { key: 'note', label: 'النصوص', ico: '📝', icon: 'file-text', cls: 'c-teal' },
+  { key: 'image', label: 'الصور', ico: '🖼️', icon: 'image', cls: 'c-purple' },
+  { key: 'file', label: 'الملفات', ico: '📁', icon: 'folder', cls: 'c-amber' },
+  { key: 'video', label: 'الفيديوهات', ico: '🎬', icon: 'film', cls: 'c-pink' },
+  { key: 'audio', label: 'التسجيلات', ico: '🎙️', icon: 'mic', cls: 'c-green' },
+  { key: 'link', label: 'الروابط', ico: '🔗', icon: 'link', cls: 'c-blue' },
+  { key: 'fav', label: 'المفضلة', ico: '💗', icon: 'heart', cls: 'c-rose' },
+  { key: 'secret', label: 'المحفوظات المشفرة', ico: '🔐', icon: 'lock', cls: 'c-violet' }
 ];
 function syncBottomNav() {
   document.querySelectorAll('.bnav .bn').forEach(b => {
@@ -420,7 +456,7 @@ function renderHome() {
       const n = c.key === 'fav' ? live.filter(i => i.favorite).length
         : live.filter(i => i.kind === c.key).length;
       const b = el('button', 'hcard ' + c.cls,
-        `<span class="hc-ico">${c.ico}</span><b>${c.label}</b><small>${n} عنصر</small>`);
+        `<span class="hc-ico">${ic(c.icon, 24)}</span><b>${c.label}</b><small>${n} عنصر</small>`);
       b.onclick = () => {
         if (c.key === 'fav') { show('favorites'); return; }
         S.kindFilter = c.key; S.query = ''; show('recent');
@@ -2153,6 +2189,7 @@ async function boot() {
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try { wire(); } catch (e) { try { window.__mmErr && window.__mmErr('WIRE: ' + (e && (e.stack || e.message))); } catch (x) { } }
+  try { hydrateIcons(); } catch (e) { }
   requestAnimationFrame(() => requestAnimationFrame(() => {
     setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 1200);
   }));
