@@ -339,7 +339,11 @@ function closeSearch() {
   const f1 = document.getElementById('btn-add-fab');
   if (f1) f1.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(S.route);
 }
-function openSheet(id) { $('#sheet-backdrop').hidden = false; $('#' + id).hidden = false; }
+function openSheet(id) {
+  $('#sheet-backdrop').hidden = false;
+  const sh = $('#' + id);
+  if (sh) { sh.hidden = false; try { sh.scrollTop = 0; } catch (e) { } }
+}
 function closeSheets() {
   $('#sheet-backdrop').hidden = true;
   $$('.sheet').forEach(s => s.hidden = true);
