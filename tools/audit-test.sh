@@ -111,6 +111,12 @@ if [ "$2" = "screens" ]; then
   jsa "document.documentElement.setAttribute('data-theme','dark')" 1
   jsa "openAdd('image')" 3
   shot sc-00e-add-image.png
+  jsa "openAdd('image')" 2
+  jsa "document.getElementById('add-drop').click()" 5
+  shot sc-00h-picker.png
+  adb shell input keyevent 4; sleep 2
+  jsa "(function(){try{var dt=new DataTransfer();dt.items.add(new File([new Uint8Array([137,80,78,71,13,10,26,10])],'test.png',{type:'image/png'}));var f=document.getElementById('e-file');f.files=dt.files;f.dispatchEvent(new Event('change'));return 1}catch(e){document.title='ERR '+e.message;return 0}})()" 5
+  shot sc-00i-picked.png
   jsa "openAdd('note')" 2
   shot sc-00f-add-note.png
   jsa "show('home')" 1
