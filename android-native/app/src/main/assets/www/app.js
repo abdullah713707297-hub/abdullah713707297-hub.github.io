@@ -287,6 +287,7 @@ function show(name, noPush) {
   $$('section.screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
   const live = document.querySelector('section.screen.tab:not([hidden])');
   if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
+  if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
   const fabEl = document.getElementById('btn-add-fab');
   if (fabEl) fabEl.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(name);
   const app = $('#app');
@@ -310,6 +311,19 @@ function show(name, noPush) {
   }
   window.scrollTo(0, 0);
   if (S.lang === 'en') setTimeout(() => translateNode(document.body, true), 60);
+}
+function openSearch() {
+  S.searchOpen = true;
+  show('home');
+  const sb = $('.searchbar.home-search'); if (sb) sb.classList.add('on');
+  const inp = $('#search');
+  if (inp) setTimeout(() => { try { inp.focus(); } catch (e) { } }, 90);
+}
+function closeSearch() {
+  S.searchOpen = false; S.query = '';
+  const inp = $('#search'); if (inp) inp.value = '';
+  const c = $('#btn-clear-search'); if (c) c.hidden = true;
+  const sb = $('.searchbar.home-search'); if (sb) sb.classList.remove('on');
 }
 function openSheet(id) { $('#sheet-backdrop').hidden = false; $('#' + id).hidden = false; }
 function closeSheets() {
@@ -518,6 +532,7 @@ async function importSharedFile(j) {
 }
 
 function goBack() {
+  if (S.searchOpen) { closeSearch(); refreshLists(); show('home', true); return; }
   const prev = NAV.pop();
   show(prev && prev !== S.route ? prev : 'home', true);
 }
@@ -722,7 +737,7 @@ function renderRecent() {
   const t = $('#recent-title'); if (t) t.textContent = cat ? cat.label : (S.query ? 'نتائج البحث' : 'الحديثة');
   const cl = $('#recent-clear'); if (cl) cl.hidden = !S.kindFilter && !S.query;
   list.forEach(i => box.appendChild(itemRow(i)));
-  if (!list.length) box.appendChild(el('div', 'empty', 'ما فيه شيء هنا.'));
+  if (!list.length) box.appendChild(el('div', 'empty', S.query ? ('ما لقينا شيء عن «' + S.query + '».') : 'ما فيه شيء هنا.'));
 }
 
 function renderLibrary() {
@@ -1623,15 +1638,7 @@ function wire() {
   const addTop = $('#btn-add-top'); if (addTop) addTop.onclick = () => openSheet('sheet-add');
   const fabBtn = $('#btn-add-fab'); if (fabBtn) fabBtn.onclick = () => openSheet('sheet-add');
   const hdrSearch = $('#btn-search-hdr');
-  if (hdrSearch) hdrSearch.onclick = () => {
-    show('home');
-    const sb = $('.searchbar.home-search');
-    if (sb) {
-      sb.classList.add('on');
-      const inp = $('#search');
-      if (inp) setTimeout(() => { try { inp.focus(); } catch (e) { } }, 90);
-    }
-  };
+  if (hdrSearch) hdrSearch.onclick = openSearch;
   const searchTop = $('#btn-search-top');
   if (searchTop) searchTop.onclick = () => {
     const sb = $('.searchbar.home-search'); if (!sb) return;
@@ -1688,7 +1695,7 @@ function wire() {
     $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== 'recent'; });
     renderRecent();
   });
-  $('#btn-clear-search').onclick = () => { $('#search').value = ''; S.query = ''; $('#btn-clear-search').hidden = true; refreshLists(); };
+  $('#btn-clear-search').onclick = () => { closeSearch(); refreshLists(); show('home', true); };
   const bs = $('#btn-scan'); if (bs) bs.onclick = () => startScan();
   const sm = $('#scan-more'); if (sm) sm.onclick = () => window.MMNative.takePhotoNow();
   const sd = $('#scan-done'); if (sd) sd.onclick = () => finishScan();
