@@ -75,10 +75,15 @@ if [ "$2" = "screens" ]; then
   showscr "show('home')"
   shot sc-99-home-again.png
   # عرض جوال أحدث (360dp) للتأكد إن الرأس ما ينكسر
-  adb shell wm size 720x1280 >/dev/null 2>&1; adb shell wm density 320 >/dev/null 2>&1; sleep 4
+  adb shell wm size 1080x2400 >/dev/null 2>&1; adb shell wm density 480 >/dev/null 2>&1; sleep 5
+  { adb shell wm size; adb shell wm density; } > "$OUT/screen-size.txt" 2>&1; cat "$OUT/screen-size.txt"
   showscr home; shot sc-360-home.png
   showscr menu; shot sc-360-menu.png
   showscr recent; shot sc-360-recent.png
+  showscr settings; shot sc-360-settings.png
+  showscr "show('home')"; sleep 2
+  adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "document.getElementById('btn-search-hdr').click()" | base64 -w0)" >/dev/null 2>&1; sleep 2
+  shot sc-360-search.png
   adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
   cat "$OUT/show-log.txt"
   exit 0
