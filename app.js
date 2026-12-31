@@ -630,6 +630,7 @@ function renderBackupCard() {
   set('#bk-when', last ? when(last.created_at) : '—');
   set('#bk-size', last ? bytes(last.bytes) : '—');
   set('#bk-enc', last ? (last.encrypted ? 'نعم' : 'لا') : '—');
+  { const meta = $('#bk-meta'), empty = $('#bk-empty'); if (meta) meta.hidden = !last; if (empty) empty.hidden = !!last; }
   set('#bk-last', last ? ('آخر نسخة: ' + when(last.created_at) + ' · ' + bytes(last.bytes)) : 'ما سويت نسخة بعد');
   let hasNative = false;
   try { hasNative = !!(window.MMNative && window.MMNative.hasLastBackup && window.MMNative.hasLastBackup()); } catch (e) { }
