@@ -155,6 +155,11 @@ if [ "$2" = "screens" ]; then
     [ -z "$C" ] && C=$(grep -o 'TAP=[0-9,;-]*' "$OUT/ui-tc.xml" | sed -n 2p | sed 's/TAP=//')
     echo "COORDS=$C"
     echo "$C" | tr ';' '\n' | awk 'NF{print "T"NR"="$0}' | tr ',' ' ' > /tmp/tc.sh
+    # احتياطي: إحداثيات مقاسة من لقطة الورقة الخفيفة (320x640) — تعديل، النسخ السابقة، مفضلة، حذف
+    if [ -z "$C" ]; then
+      printf 'T1=222 445\nT2=222 501\nT3=222 557\nT4=95 557\n' > /tmp/tc.sh
+      echo "COORDS=fallback"
+    fi
     cat /tmp/tc.sh
   }
   reopensheet() { jsa "closeSheets()" 1; jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMG')}else{openItemMenu(it)}return 1})()" 2; }
@@ -168,7 +173,7 @@ if [ "$2" = "screens" ]; then
   # تنزيل ومشاركة بضغطة إصبع كذلك
   jsa "closeSheets()" 1; reopensheet
   jsa "(function(){var e=document.getElementById('iv-dl');var r=e.getBoundingClientRect();var d=window.devicePixelRatio||1;var h=document.querySelector('#sheet-item .sheet-handle');h.textContent='TAP '+Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d);h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:9px';return 1})()" 1
-  dumpui td; DT=$(grep -o 'TAP [0-9,]*' "$OUT/ui-td.xml" | head -1 | sed 's/TAP //' | tr ',' ' '); echo "DL=$DT"
+  dumpui td; DT=$(grep -o 'TAP=[0-9,]*' "$OUT/ui-td.xml" | head -1 | sed 's/TAP=//' | tr ',' ' '); [ -z "$DT" ] && DT="95 445"; echo "DL=$DT"
   adb shell input tap $DT; sleep 4; shot sc-00w-tap-download.png
   adb shell ls -l /sdcard/Download/ > "$OUT/downloads-after.txt" 2>&1; tail -5 "$OUT/downloads-after.txt"
   jsa "closeSheets()" 2
