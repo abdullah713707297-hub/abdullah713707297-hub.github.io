@@ -1,8 +1,8 @@
 {
-  "version": "3.8.2",
-  "apk_version_code": 61,
+  "version": "3.8.1",
+  "apk_version_code": 60,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2026-12-31T18:00:00+03:00",
-  "notes": "ورقة إجراءات العنصر: ارتفاع محدود وتمرير داخلي وتظهر فوق شريط التنقل — والمعاينة تبان أول",
-  "versionCode": 61
+  "built": "2026-12-31T16:52:00+03:00",
+  "notes": "تصغير مصغّرة الملف المختار وتقييدها داخل بطاقة الملف في صفحة الإضافة",
+  "versionCode": 60
 }
