@@ -61,14 +61,24 @@ if [ "$2" = "update" ]; then
   sleep 3; shot upd-1-form.png
   fill() {
     adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
-    uidump "field$1"
-    C=$(python3 tools/ui_field.py "$1" 2>/dev/null | tail -1)
-    echo "FIELD$1=$C"
-    case "$C" in [0-9]*" "[0-9]*) adb shell input tap $C; sleep 2; adb shell input text "$2"; sleep 2;; esac
+    for try in 1 2 3; do
+      uidump "field$1-$try"
+      C=$(python3 tools/ui_field.py "$1" 2>/dev/null | tail -1)
+      echo "FIELD$1_$try=$C"
+      case "$C" in
+        [0-9]*" "[0-9]*)
+          adb shell input tap $C; sleep 2; adb shell input text "$2"; sleep 2
+          adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
+          uidump "check$1-$try"
+          if grep -q "$2" /tmp/ui.xml 2>/dev/null; then echo "FILLED_$1"; return 0; fi
+          ;;
+      esac
+    done
+    echo "FILL_FAIL_$1"; return 1
   }
   fill 0 Abdullah
   fill 1 Musleh
-  fill 2 abdullah@test.com
+  fill -1 abdullah@test.com
   adb shell input keyevent 111; sleep 2
   shot upd-1b-filled.png
   tapp go "ابدأ"
