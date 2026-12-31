@@ -288,6 +288,9 @@ function show(name, noPush) {
   const live = document.querySelector('section.screen.tab:not([hidden])');
   if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
+  const sbEl = $('.searchbar.home-search');
+  if (sbEl) sbEl.classList.toggle('on', ['home', 'recent'].includes(name));
+  syncBottomNav();
   const fabEl = document.getElementById('btn-add-fab');
   if (fabEl) fabEl.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(name);
   const app = $('#app');
@@ -374,16 +377,46 @@ const CATS = [
   { kind: 'audio', label: 'التسجيلات', ico: '🎙️', cls: 'green' }
 ];
 
+const HOME_CARDS = [
+  { key: 'note', label: 'النصوص', ico: '📝', cls: 'c-teal' },
+  { key: 'image', label: 'الصور', ico: '🖼️', cls: 'c-purple' },
+  { key: 'file', label: 'الملفات', ico: '📁', cls: 'c-amber' },
+  { key: 'video', label: 'الفيديوهات', ico: '🎬', cls: 'c-pink' },
+  { key: 'audio', label: 'التسجيلات', ico: '🎙️', cls: 'c-green' },
+  { key: 'link', label: 'الروابط', ico: '🔗', cls: 'c-blue' },
+  { key: 'fav', label: 'المفضلة', ico: '💗', cls: 'c-rose' },
+  { key: 'secret', label: 'المحفوظات المشفرة', ico: '🔐', cls: 'c-violet' }
+];
+function syncBottomNav() {
+  document.querySelectorAll('.bnav .bn').forEach(b => {
+    const t = b.dataset.tab;
+    const on = (t === S.route) || (t === 'recent' && S.route === 'recent' && S.kindFilter !== 'secret') ||
+      (b.dataset.vault && S.route === 'recent' && S.kindFilter === 'secret');
+    b.classList.toggle('on', !!on);
+  });
+}
+function greetText() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'صباح الخير';
+  if (h >= 12 && h < 17) return 'طاب يومك';
+  return 'مساء الخير';
+}
 function renderHome() {
   const live = activeItems();
+  const set0 = (id, v) => { const n = $(id); if (n) n.textContent = v; };
+  set0('#hm-hello', greetText());
   const grid = $('#cat-grid');
   if (grid) {
     grid.innerHTML = '';
-    CATS.forEach(c => {
-      const n = live.filter(i => i.kind === c.kind).length;
-      const b = el('button', 'cat ' + c.cls,
-        `<span class="cat-txt"><b>${c.label}</b><small>${n} عنصر</small></span><span class="cat-ico">${c.ico}</span>`);
-      b.onclick = () => { S.kindFilter = c.kind; show('recent'); };
+    HOME_CARDS.forEach(c => {
+      const n = c.key === 'fav' ? live.filter(i => i.favorite).length
+        : live.filter(i => i.kind === c.key).length;
+      const b = el('button', 'hcard ' + c.cls,
+        `<span class="hc-ico">${c.ico}</span><b>${c.label}</b><small>${n} عنصر</small>`);
+      b.onclick = () => {
+        if (c.key === 'fav') { show('favorites'); return; }
+        S.kindFilter = c.key; S.query = ''; show('recent');
+      };
       grid.appendChild(b);
     });
   }
@@ -393,10 +426,19 @@ function renderHome() {
   set('#m-tags', Array.from(new Set(live.flatMap(i => i.tags || []))).length + ' تصنيف');
   set('#m-fav', live.filter(i => i.favorite).length + ' عنصر');
   const used = live.reduce((a, i) => a + Number(i.file_size || 0), 0);
-  set('#st-storage', bytes(used));
-  set('#st-count', live.length + ' عنصر');
-  const bar = $('#st-bar'); if (bar) bar.style.width = Math.min(100, used / (2 * 1024 * 1024 * 1024) * 100) + '%';
+  let total = 0, free = 0;
+  try { const o = JSON.parse((window.MMNative && window.MMNative.deviceStorage && window.MMNative.deviceStorage()) || '{}'); total = Number(o.total || 0); free = Number(o.free || 0); } catch (e) { }
+  set('#st-storage', 'مستخدم ' + bytes(used));
+  set('#st-free', total ? ('متاح ' + bytes(free)) : '');
+  set('#st-total-line', total ? ('من ' + bytes(total)) : '');
+  const bar = $('#st-bar'); if (bar) bar.style.width = (total ? Math.min(100, (total - free) / total * 100) : 0) + '%';
   const st = $('#st-sync'); if (st) st.textContent = syncLabel();
+  const sw = $('#btn-auto-bk-2');
+  if (sw) {
+    let on = false;
+    try { on = !!(window.MMNative && window.MMNative.autoBackupEnabled && window.MMNative.autoBackupEnabled()); } catch (e) { }
+    sw.classList.toggle('on', on); sw.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
   const recent = $('#home-recent');
   if (recent) {
     recent.innerHTML = '';
@@ -1635,7 +1677,7 @@ function wire() {
     }
     const tab = e.target.closest('[data-tab]');
     if (tab) { show(tab.dataset.tab);
-      document.querySelectorAll('#quickbar .qb').forEach(b => b.classList.toggle('on', !!b.dataset.tab && b.dataset.tab === tab.dataset.tab));
+      syncBottomNav();
       return; }
     const add = e.target.closest('[data-add]');
     if (add) { openAdd(add.dataset.add); return; }
@@ -1645,13 +1687,21 @@ function wire() {
   const fabBtn = $('#btn-add-fab'); if (fabBtn) fabBtn.onclick = () => openSheet('sheet-add');
   const hdrSearch = $('#btn-search-hdr');
   if (hdrSearch) hdrSearch.onclick = openSearch;
+  /* شريط التنقّل السفلي */
+  const vaultBtn = document.querySelector('.bn[data-vault]');
+  if (vaultBtn) vaultBtn.onclick = () => { S.kindFilter = 'secret'; S.query = ''; show('recent'); };
+  const abk2 = $('#btn-auto-bk-2');
+  if (abk2) abk2.onclick = () => { const a = $('#btn-auto-bk'); if (a) a.click(); else { try { const on = !window.MMNative.autoBackupEnabled(); window.MMNative.setAutoBackup(on); renderAutoBackup(); } catch (e) { } } };
   const searchTop = $('#btn-search-top');
   if (searchTop) searchTop.onclick = () => {
     const sb = $('.searchbar.home-search'); if (!sb) return;
     const open = sb.classList.toggle('on');
     if (open) $('#search').focus();
   };
-  $('#btn-menu').onclick = () => show('menu');
+  const btnMenu = $('#btn-menu'); if (btnMenu) btnMenu.onclick = () => show('menu');
+  const setMenuRow = $('#settings-menu-row'); if (setMenuRow) setMenuRow.onclick = () => show('menu');
+  const hmAv = $('#hm-avatar'); if (hmAv) hmAv.onclick = () => show('aboutme');
+  const hmGr = document.querySelector('.hm-greet'); if (hmGr) { hmGr.style.cursor = 'pointer'; hmGr.onclick = () => show('home'); }
   document.querySelectorAll('.am-acc-head').forEach(hd => hd.onclick = () => {
     const acc = hd.parentElement, body = acc.querySelector('.am-acc-body'), car = acc.querySelector('.am-caret');
     const on = body.classList.toggle('on'); if (car) car.textContent = on ? '⌃' : '⌄';
@@ -1688,6 +1738,15 @@ function wire() {
   $('#btn-new-folder').onclick = newFolder;
   $('#sort').onchange = (e) => { S.sort = e.target.value; renderLibrary(); };
   $('#btn-empty-trash').onclick = emptyTrash;
+  document.querySelectorAll('.hm-chips .chip-f').forEach(ch => {
+    ch.onclick = () => {
+      document.querySelectorAll('.hm-chips .chip-f').forEach(x => x.classList.toggle('on', x === ch));
+      const v = ch.dataset.chip;
+      S.query = '';
+      if (v === 'image' || v === 'file') S.kindFilter = v; else S.kindFilter = null;
+      show('recent');
+    };
+  });
   $('#search').addEventListener('input', (e) => {
     S.query = e.target.value.trim();
     $('#btn-clear-search').hidden = !S.query;
@@ -1906,7 +1965,7 @@ function wire() {
 
 /* ---------------- boot ---------------- */
 async function boot() {
-  applyTheme(LS.get('mm_theme', 'light'));
+  applyTheme(LS.get('mm_theme', 'dark'));
   S.lang = LS.get('mm_lang', 'ar');
   if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
   const av = $('#app-version'); if (av) av.textContent = VERSION;
