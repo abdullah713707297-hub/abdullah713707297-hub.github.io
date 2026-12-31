@@ -821,3 +821,7 @@ html[data-theme="light"] .hm-ico{background:#fff;border-color:rgba(169,124,34,.3
 .hm-ico .bell-dot{position:absolute;top:4px;inset-inline-start:5px;width:9px;height:9px;border-radius:50%;
   background:linear-gradient(145deg,#f2d79a,#d9b76a);box-shadow:0 0 0 2px rgba(8,14,28,.6)}
 html[data-theme="light"] .hm-ico .bell-dot{box-shadow:0 0 0 2px #fff}
+
+/* عزل الأرقام والوحدات اللاتينية داخل النص العربي */
+.num{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+#menu-storage-line{display:block;text-align:start}
