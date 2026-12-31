@@ -35,6 +35,26 @@ adb shell am start -n com.mymemory.app/.MainActivity
 sleep 9
 # first run: welcome screen + local account
 shot 00-welcome.png
+# وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
+if [ "$2" = "me" ]; then
+  shot me-00-welcome.png
+  tapid wc-create w1 || tapxy 0.5 0.58; sleep 3
+  tapid wc-first f1 || tapxy 0.5 0.48; adb shell input text "Abdullah"; sleep 1
+  tapid wc-last f2 || tapxy 0.5 0.57; adb shell input text "Musleh"; sleep 1
+  tapid wc-email f3 || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; sleep 1
+  adb shell input keyevent 4; sleep 2
+  tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 4; shot me-01-home.png
+  tapid btn-menu m1 || tapxy 0.2 0.08; sleep 3; shot me-02-menu.png
+  tap "من أنا" m2 || tapxy 0.5 0.63; sleep 3; shot me-03-me.png
+  adb shell input swipe 160 500 160 200 300; sleep 1; shot me-04-me-scrolled.png
+  adb push ocr-test.png /sdcard/Download/ocr-test.png >/dev/null 2>&1
+  adb shell am broadcast -a com.mymemory.app.OCRTEST -n com.mymemory.app/.RestoreTestReceiver --es path "/sdcard/Download/ocr-test.png" >/dev/null 2>&1
+  sleep 12
+  adb logcat -d 2>/dev/null | grep -E "OCR_(RAW|PRE|TEST)" | tail -6 > "$OUT/ocr-test.txt"
+  cat "$OUT/ocr-test.txt"
+  exit 0
+fi
+
 # 1) «لدي حساب» ببريد غير مسجّل: لازم يدخل والبيانات تبقى (ما أحد ينقفل برا بياناته)
 tap "لدي حساب" w0 || tapxy 0.5 0.71; sleep 3; shot 00d-signin-sheet.png
 tapid wc-si-email f0 || tapxy 0.5 0.58; adb shell input text "abdullah@test.com"; sleep 1
