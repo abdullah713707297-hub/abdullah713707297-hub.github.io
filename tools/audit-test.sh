@@ -130,7 +130,7 @@ if [ "$2" = "screens" ]; then
   SZ2=$(adb shell wm size | sed 's/.*: //'); W2=$(echo "$SZ2" | cut -dx -f1); H2=$(echo "$SZ2" | cut -dx -f2)
   XC=$(python3 -c "print(int($W2*0.5))"); YC=$(python3 -c "print(int($H2*0.5))")
   XB=$(python3 -c "print(int($W2*0.85))")
-  adb shell input tap $XC $YC; sleep 0.15; adb shell input tap $XC $YC; sleep 2
+  adb shell "input tap $XC $YC; input tap $XC $YC"; sleep 3
   shot sc-00p-viewer-zoom.png
   jsa "console.log('VZS '+(document.getElementById('imgv-img').style.transform||'none'))" 1
   adb shell input tap $XB 70; sleep 2
