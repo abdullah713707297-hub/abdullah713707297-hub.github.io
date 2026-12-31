@@ -79,6 +79,64 @@ if [ "$2" = "screens" ]; then
   exit 0
 fi
 
+# وضع الوظائف ٢: التذكير على ملاحظة + مشاركة ملف + ورقة مشاركة النسخة
+if [ "$2" = "flow2" ]; then
+  jsc() {
+    B=$(printf '%s' "$1" | base64 -w0)
+    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$B" >> "$OUT/js-errors.txt" 2>&1
+    sleep "${2:-2}"
+  }
+  shot flow2-00-welcome.png
+  jsc "document.getElementById('wc-create').click()"
+  jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jsc "document.getElementById('wc-create-go').click()" 5
+  shot flow2-01-home.png
+  jsc "console.log('FLOW2 share-api='+typeof navigator.share)" 1
+
+  # ملف تجريبي عبر نفس مسار الاختيار، ثم فتحه وضغط «مشاركة»
+  jsc "quickAdd({kind:'file',title:'ملف مشاركة txt',body:'',file:new File([new Blob(['hello memory'])],'share-test.txt',{type:'text/plain'})})" 5
+  jsc "console.log('FLOW2 after-file items='+S.items.length+' kinds='+S.items.map(function(i){return i.kind}).join(','))" 1
+  jsc "show('recent')" 2
+  shot flow2-02-recent.png
+  jsc "document.querySelectorAll('#recent-list .item')[0].click()" 3
+  shot flow2-03-file-open.png
+  jsc "document.getElementById('iv-share').click()" 4
+  shot flow2-04-file-share-result.png
+
+  # ملاحظة بتذكير بعد ٣ دقائق
+  jsc "document.getElementById('btn-add-top').click()"
+  jsc "document.querySelectorAll('#sheet-add .add-grid button')[0].click()"
+  jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('e-title','تذكير الاختبار');s('e-body','افحص الإشعار');var d=new Date(Date.now()+180000);var p=function(n){return (n<10?'0':'')+n};s('e-remind',d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()));return 1})()"
+  shot flow2-05-remind-filled.png
+  jsc "document.getElementById('edit-form').requestSubmit()" 5
+  jsc "console.log('FLOW2 remind_at='+activeItems().filter(function(i){return i.remind_at}).map(function(i){return i.title+'@'+i.remind_at}).join('|'))" 1
+  adb shell dumpsys alarm 2>/dev/null | grep -i mymemory | head -8 > "$OUT/flow2-alarm.txt"
+
+  # نسخة احتياطية ثم ورقة مشاركتها
+  adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver >/dev/null 2>&1
+  sleep 10
+  jsc "show('backup')" 3
+  shot flow2-06-backup.png
+  jsc "console.log('FLOW2 sharebtn-hidden='+document.getElementById('btn-share-backup').hidden)" 1
+  jsc "document.getElementById('btn-share-backup').click()" 5
+  shot flow2-07-backup-share-sheet.png
+  adb shell dumpsys activity activities 2>/dev/null | grep -E "ChooserActivity|ResolverActivity" | head -3 > "$OUT/flow2-chooser.txt"
+  adb shell input keyevent 4; sleep 2
+
+  # انتظار التذكير ثم فحص الإشعارات
+  sleep 150
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1; sleep 3
+  shot flow2-08-notifications.png
+  adb shell dumpsys notification --noredact 2>/dev/null | grep -i -B2 -A6 "تذكير الاختبار" | head -20 > "$OUT/flow2-notif.txt"
+  adb shell input keyevent 4; sleep 1
+  adb logcat -d 2>/dev/null | grep -E "FLOW2 " | tail -20 > "$OUT/flow2-log.txt"
+  cat "$OUT/flow2-log.txt"
+  echo ---alarm---; cat "$OUT/flow2-alarm.txt"
+  echo ---notif---; cat "$OUT/flow2-notif.txt"
+  echo ---chooser---; cat "$OUT/flow2-chooser.txt"
+  exit 0
+fi
+
 # وضع الوظائف: نقر حقيقي عبر JS على العناصر نفسها (بدون إحداثيات)
 if [ "$2" = "flow" ]; then
   jsc() {
