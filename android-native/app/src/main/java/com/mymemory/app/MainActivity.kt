@@ -697,13 +697,14 @@ class MainActivity : AppCompatActivity() {
                     val name = o.optString("name").ifEmpty { "ملف-$i.txt" }
                     val text = o.optString("text", "")
                     val src = o.optString("src", "")
-                    if (writePublicTree("Download/ذاكرتي/$section", name, text, src)) ok++ else fail++
+                    val b64 = o.optString("b64", "")
+                    if (writePublicTree("Download/ذاكرتي/$section", name, text, src, b64)) ok++ else fail++
                 }
             } catch (e: Exception) { writeErr("export-tree", e); return "{\"error\":\"${e.message}\"}" }
             return "{\"ok\":$ok,\"fail\":$fail}"
         }
 
-        private fun writePublicTree(rel: String, name: String, text: String, src: String): Boolean {
+        private fun writePublicTree(rel: String, name: String, text: String, src: String, b64: String): Boolean {
             return try {
                 val res = contentResolver
                 val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?"
@@ -722,10 +723,14 @@ class MainActivity : AppCompatActivity() {
                     }
                     res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
                 }
+                val bytes = if (b64.isNotEmpty()) android.util.Base64.decode(b64, android.util.Base64.DEFAULT) else null
                 res.openOutputStream(uri, "wt")?.use { out ->
-                    val f = if (src.isNotEmpty()) java.io.File(src) else null
-                    if (f != null && f.exists()) f.inputStream().use { it.copyTo(out) }
-                    else out.write(text.toByteArray(Charsets.UTF_8))
+                    if (bytes != null && bytes.isNotEmpty()) out.write(bytes)
+                    else {
+                        val f = if (src.isNotEmpty()) java.io.File(src) else null
+                        if (f != null && f.exists() && f.length() > 0L) f.inputStream().use { it.copyTo(out) }
+                        else out.write(text.toByteArray(Charsets.UTF_8))
+                    }
                 }
                 res.update(uri, android.content.ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
                 true
