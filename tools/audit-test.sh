@@ -443,6 +443,18 @@ if [ "$2" = "screens" ]; then
   # زر التحديث: يقرأ النسخة المنشورة ويقارنها بالمثبتة
   jsa "try{localStorage.setItem('mm_theme','light');document.documentElement.setAttribute('data-theme','light')}catch(e){}" 1
   showscr menu; shot sc-menu-about-light.png
+  # شبكة مصغرات الصور + زر الإضافة داخل القسم
+  jsa "(function(){var c=document.createElement('canvas');c.width=420;c.height=420;var x=c.getContext('2d');var g=x.createLinearGradient(0,0,420,420);g.addColorStop(0,'#33d6b4');g.addColorStop(1,'#0f6a50');x.fillStyle=g;x.fillRect(0,0,420,420);x.fillStyle='#fff';x.font='bold 64px sans-serif';x.fillText('MY MEMORY',40,230);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة الاختبار',body:'',file:new File([b],'test-image.png',{type:'image/png'})})})})()" 8
+  jsa "S.kindFilter='image';S.query='';show('recent')" 4
+  sleep 2; shot sc-images-grid.png
+  jsa "console.log('GRID tiles='+document.querySelectorAll('#recent-list .media-tile').length+' imgs='+document.querySelectorAll('#recent-list .mt-media').length+' src='+((document.querySelector('#recent-list .mt-media')||{}).src||'').slice(0,12)+' addbtn='+document.querySelectorAll('#sec-add .sec-add-btn').length)" 1
+  adb logcat -d 2>/dev/null | grep -o "GRID .*" | tail -1 > "$OUT/grid.txt"
+  jsa "document.querySelector('#recent-list .media-tile').click()" 3
+  shot sc-images-viewer.png
+  adb shell input keyevent 4; sleep 2
+  jsa "document.getElementById('btn-theme')&&0;document.documentElement.setAttribute('data-theme','dark');document.body.classList.add('dark')" 2
+  jsa "show('recent')" 2
+  sleep 1; shot sc-images-grid-dark.png
   jsa "document.getElementById('btn-check-update').click()" 10
   shot sc-update-check.png
   jsa "console.log('UPHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
