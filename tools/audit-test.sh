@@ -49,13 +49,17 @@ if [ "$2" = "update" ]; then
   shot upd-0-welcome.png
   tapp welcome "إنشاء حساب"
   sleep 3; shot upd-1-form.png
-  tapp first "الاسم الأول"
-  sleep 1; adb shell input text "Abdullah"; sleep 1
-  tapp last "اسم العائلة"
-  sleep 1; adb shell input text "Musleh"; sleep 1
-  tapp email "البريد"
-  sleep 1; adb shell input text "abdullah@test.com"; sleep 1
-  adb shell input keyevent 111; sleep 1
+  fill() {
+    adb shell input keyevent 111 >/dev/null 2>&1; sleep 1
+    uidump "field$1"
+    C=$(python3 tools/ui_field.py "$1" 2>/dev/null | tail -1)
+    echo "FIELD$1=$C"
+    case "$C" in [0-9]*" "[0-9]*) adb shell input tap $C; sleep 2; adb shell input text "$2"; sleep 2;; esac
+  }
+  fill 0 Abdullah
+  fill 1 Musleh
+  fill 2 abdullah@test.com
+  adb shell input keyevent 111; sleep 2
   shot upd-1b-filled.png
   tapp go "ابدأ"
   sleep 7; shot upd-2-after-onboard.png
