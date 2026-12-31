@@ -885,7 +885,7 @@ function renderAbout() {
 }
 
 /* ---------------- update ---------------- */
-const UPDATE_URL = 'https://abdullah713707297-hub.github.io/version.json';
+const UPDATE_URL = (function(){ try { var o = localStorage.getItem('mm_update_url'); if (o) return o; } catch (e) { } return 'https://abdullah713707297-hub.github.io/version.json'; })();
 
 function localCode() {
   try { if (NATIVE && window.MMNative.appVersionCode) return Number(window.MMNative.appVersionCode()) || 0; } catch (e) { }
@@ -1965,6 +1965,25 @@ function renderChangelog() {
   pick.forEach(t => { const li = document.createElement('li'); li.textContent = t; box.appendChild(li); });
 }
 
+/* ---------------- شجرة Download/ذاكرتي: نسخ مقروءة لكل قسم ---------------- */
+const TREE_SECTION = { image: 'الصور', note: 'النصوص', video: 'الفيديوهات', file: 'الملفات', link: 'الروابط', audio: 'التسجيلات', pdf: 'المستندات', doc: 'المستندات', code: 'النصوص' };
+function exportTreeNow() {
+  if (!NATIVE || !window.MMNative || !window.MMNative.exportTree) return { ok: 0, fail: 0, skipped: 'no-native' };
+  const out = [];
+  const list = (S.items || []).filter(i => !i.deleted_at);
+  for (const it of list) {
+    if (it.kind === 'secret' || it.locked || it.secret) continue;   // المقفّل/المشفّر ما يطلع مكشوف
+    const sec = TREE_SECTION[it.kind] || 'ملفات';
+    const base = (it.title || it.file_name || ('عنصر-' + it.id)).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
+    if (it.file_path && it.file_name) out.push({ section: sec, name: it.file_name, src: it.file_path, text: '' });
+    else {
+      const body = it.kind === 'link' ? (it.url || it.body || '') : (it.body || '');
+      out.push({ section: sec, name: base + '.txt', text: (it.title ? it.title + '\n\n' : '') + body });
+    }
+  }
+  try { return JSON.parse(window.MMNative.exportTree(JSON.stringify(out)) || '{}'); } catch (e) { return { ok: 0, fail: 0 }; }
+}
+
 function renderAutoBackup() {
   const btn = $('#btn-auto-bk'); if (!btn) return;
   if (!NATIVE) { btn.textContent = 'في التطبيق فقط'; btn.disabled = true; return; }
@@ -2304,6 +2323,7 @@ function wire() {
   const abkNow = $('#btn-auto-bk-now'); if (abkNow) abkNow.onclick = () => {
     let r = ''; try { r = window.MMNative.runAutoBackupNow() || ''; } catch (e) { r = ''; }
     toast(r && r.indexOf('نسخة') >= 0 ? 'انحفظت نسخة جديدة' : 'ما قدرت أسوي نسخة', 3000);
+    try { const tr = exportTreeNow(); console.log('TREE ' + JSON.stringify(tr)); } catch (e) { }
     renderAutoBackup();
   };
   document.querySelectorAll('#bk-roots input[data-root]').forEach(i => {
@@ -2499,6 +2519,7 @@ window.MM = Object.assign({
   onError(msg) { progress(null); try { window.MMNative.recordError(msg); } catch (e) { } toast('ما تم: ' + msg, 8000); },
   onBackupDone(n) {
     progress(null);
+    try { const tr = exportTreeNow(); console.log('TREE ' + JSON.stringify(tr)); } catch (e) { }
     const d = DB.load();
     (d.backups = d.backups || []).push({ id: uuid(), created_at: nowISO(), items_count: (d.items || []).length, files_count: n, bytes: 0, encrypted: lastBackupEncrypted });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
