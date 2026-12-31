@@ -12,6 +12,16 @@ class RestoreTestReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             val path = intent.getStringExtra("path") ?: ""
+            if (intent.action == "com.mymemory.app.SHOW") {
+                try {
+                    val js = intent.getStringExtra("js") ?: ""
+                    android.util.Log.i("MyMemory", "SHOW js=$js")
+                    MainActivity.instance?.evalJs(js)
+                } catch (e: Exception) {
+                    android.util.Log.i("MyMemory", "SHOW failed $e")
+                } finally { pending.finish() }
+                return@Thread
+            }
             if (intent.action == "com.mymemory.app.OCRTEST") {
                 try {
                     val f = File(path)
