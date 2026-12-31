@@ -1977,7 +1977,7 @@ async function boot() {
     document.body.style.paddingBottom = (96 + inset) + 'px';
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
-  wire();
+  try { wire(); } catch (e) { try { window.__mmErr && window.__mmErr('WIRE: ' + (e && (e.stack || e.message))); } catch (x) { } }
   setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 350);
   try { await loadAll(); } catch (e) { }
   setTimeout(() => { try { scheduleBackupNudge(); } catch (e) { } }, 2500);
