@@ -2434,6 +2434,8 @@ function wire() {
     $('#enc-pass').value = ''; $('#enc-pass2').value = '';
     openSheet('sheet-enc');
   };
+  // في المتصفح ما فيه تشفير على الجهاز — نخفي البطاقة بدل زر ما يسوي شي
+  if (!NATIVE && $('#bk-enc-card')) $('#bk-enc-card').hidden = true;
   if ($('#btn-enc-backup')) $('#btn-enc-backup').onclick = () => encOpen('backup');
   if ($('#btn-enc-restore')) $('#btn-enc-restore').onclick = () => encOpen('restore');
   if ($('#btn-enc-cancel')) $('#btn-enc-cancel').onclick = closeSheets;
