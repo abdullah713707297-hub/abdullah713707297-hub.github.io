@@ -539,6 +539,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         /** Shares the last backup straight from the document the system gave us. */
+        /** مساحة الجهاز الحقيقية: الإجمالي والمتاح بالبايت. */
+        @JavascriptInterface fun deviceStorage(): String {
+            return try {
+                val st = android.os.StatFs(android.os.Environment.getDataDirectory().path)
+                "{\"total\":" + (st.blockCountLong * st.blockSizeLong) + ",\"free\":" + (st.availableBlocksLong * st.blockSizeLong) + "}"
+            } catch (e: Exception) { "{}" }
+        }
+
         /** هل فيه نسخة أخيرة على الجهاز (نسخة تلقائية أو يدوية)؟ */
         @JavascriptInterface fun hasLastBackup(): Boolean = File(filesDir, "last_backup.json").exists()
 
