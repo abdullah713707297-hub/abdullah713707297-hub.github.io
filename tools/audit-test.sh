@@ -148,17 +148,19 @@ if [ "$2" = "screens" ]; then
   shot sc-00r2-sheet-assert.png
   # ضغطات إصبع حقيقية على البلاطات: نحسب إحداثياتها داخل الصفحة ونضربها بـ adb input tap
   tilecoords() {
-    jsa "(function(){var ids=['iv-edit','iv-vers','iv-fav','iv-del'];var o=[];ids.forEach(function(id){var e=document.getElementById(id);var r=e?e.getBoundingClientRect():{left:-2,right:-2,top:-2,bottom:-2};var d=window.devicePixelRatio||1;o.push(Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d));});document.title='TAP='+o.join(';');var h=document.querySelector('#sheet-item .sheet-handle');if(h){h.textContent='TAP='+o.join(';');h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:10px'}return 1})()" 2
-    dumpui tc
+    rm -f /tmp/tc.sh
+    jsa "(function(){var ids=['iv-edit','iv-vers','iv-fav','iv-del'];var o=[];ids.forEach(function(id){var e=document.getElementById(id);var r=e?e.getBoundingClientRect():{left:-2,right:-2,top:-2,bottom:-2};var d=window.devicePixelRatio||1;o.push(Math.round((r.left+r.right)/2*d)+','+Math.round((r.top+r.bottom)/2*d));});console.log('TAPC '+o.join(';'));return 1})()" 2
+    sleep 1
+    C=$(adb logcat -d 2>/dev/null | grep -o 'TAPC [0-9,;-]*' | tail -1 | sed 's/TAPC //')
     shot sc-00t-coords.png
-    C=$(grep -o 'TAP=[0-9,;-]*' "$OUT/ui-tc.xml" | head -1 | sed 's/TAP=//')
-    [ -z "$C" ] && C=$(grep -o 'TAP=[0-9,;-]*' "$OUT/ui-tc.xml" | sed -n 2p | sed 's/TAP=//')
     echo "COORDS=$C"
-    echo "$C" | tr ';' '\n' | awk 'NF{print "T"NR"="$0}' | tr ',' ' ' > /tmp/tc.sh
-    # احتياطي: إحداثيات مقاسة من لقطة الورقة الخفيفة (320x640) — تعديل، النسخ السابقة، مفضلة، حذف
-    if [ -z "$C" ]; then
-      printf 'T1=95 445\nT2=95 501\nT3=95 557\nT4=222 557\n' > /tmp/tc.sh
-      echo "COORDS=fallback"
+    if [ -n "$C" ]; then
+      echo "$C" | tr ';' '\n' | awk 'NF{print "T"NR"="$0}' | tr ',' ' ' > /tmp/tc.sh
+    fi
+    # احتياطي مقاس من لقطة الورقة الخفيفة (320x640): تعديل يمين، النسخ السابقة يسار، مفضلة يمين، حذف يسار
+    if [ ! -s /tmp/tc.sh ]; then
+      printf 'T1=238 444\nT2=82 500\nT3=238 558\nT4=82 558\n' > /tmp/tc.sh
+      echo "COORDS=fallback2"
     fi
     cat /tmp/tc.sh
   }
@@ -238,6 +240,13 @@ if [ "$2" = "screens" ]; then
   # أيقونة التطبيق من شاشة المشغّل
   adb shell input keyevent 3; sleep 4
   shot sc-launcher.png
+  # درج التطبيقات + صفحة معلومات التطبيق: لقطة حقيقية للأيقونة كما يعرضها النظام
+  adb shell input swipe 180 700 180 200 300; sleep 3
+  shot sc-drawer-apps.png
+  adb shell input keyevent 3; sleep 2
+  adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:com.mymemory.app >/dev/null 2>&1; sleep 4
+  shot sc-appinfo-icon.png
+  adb shell input keyevent 3; sleep 2
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 4
   adb logcat -d 2>/dev/null | grep -E "chromium.*CONSOLE" | tail -30 > "$OUT/console.txt"
   adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
