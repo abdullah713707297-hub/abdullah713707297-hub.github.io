@@ -144,23 +144,16 @@
 
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app" hidden>
-  <header class="topbar app-top">
-    <div class="emblem-ring"><svg class="emblem-word" aria-hidden="true"><use href="#emblem-name-min"/></svg></div>
-    <div class="head-center">
-      <h1>ذاكرتي</h1>
-      <p>مخزنك الخاص لكل ما يهمك</p>
+  <header class="topbar app-top hm-head">
+    <button class="hm-avatar" id="hm-avatar" aria-label="ملفي"><img src="me.webp" alt=""></button>
+    <div class="hm-greet">
+      <b id="hm-hello">مساء الخير</b>
+      <span>مرحباً بعودتك</span>
     </div>
-    <div class="head-actions">
-      <button class="round-btn" id="btn-bell" aria-label="التنبيهات">🔔<i class="bell-dot" id="bell-dot" hidden></i></button>
-      <div class="head-pill">
-        <button class="pill-btn" id="btn-search-hdr" aria-label="البحث">⌕</button>
-        <span class="pill-sep"></span>
-        <button class="pill-btn" id="btn-menu" aria-label="القائمة">☰</button>
-      </div>
-    </div>
+    <button class="hm-bell" id="btn-bell" aria-label="التنبيهات">🔔<i class="bell-dot" id="bell-dot" hidden></i></button>
   </header>
 
-  <button class="fab" id="btn-add-fab" aria-label="إضافة جديدة">+</button>
+
   <div class="searchbar home-search" id="searchbar">
     <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
     <button class="icon-btn" id="btn-clear-search" hidden>×</button>
@@ -169,24 +162,27 @@
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
+      <div class="hm-chips">
+        <button class="chip-f on" data-chip="all">الكل</button>
+        <button class="chip-f" data-chip="image">الصور</button>
+        <button class="chip-f" data-chip="file">الملفات</button>
+        <button class="chip-f" data-chip="new">الأحدث</button>
+      </div>
+      <div class="hm-grid" id="cat-grid"></div>
+      <div class="card glass hm-storage">
+        <div class="row between"><span class="small muted">مساحة التخزين</span><span class="small" id="st-total-line">—</span></div>
+        <div class="bar"><i id="st-bar"></i></div>
+        <div class="row between small muted"><span id="st-storage">0 B</span><span id="st-free">—</span></div>
+      </div>
+      <div class="card glass hm-sync">
+        <span class="hs-ico">☁</span>
+        <div class="hs-txt"><b>النسخ التلقائي</b><small id="st-sync">—</small></div>
+        <button class="switch" id="btn-auto-bk-2" aria-pressed="false"><i></i></button>
+      </div>
       <div class="reminder" id="reminder" hidden>
         <span id="reminder-text">—</span>
         <button class="chip" id="btn-reminder-backup">سوِّ نسخة</button>
       </div>
-      <div class="cat-grid" id="cat-grid"></div>
-      <div class="mini-grid">
-        <button class="mini" data-tab="trash"><span class="mini-ico">🗑</span><b>المحذوفات</b><small id="m-trash">0 عنصر</small></button>
-        <button class="mini" id="btn-vault-folder"><span class="mini-ico">🔒</span><b>المحفوظات</b><small id="m-secrets">مجلد مشفّر</small></button>
-        <button class="mini" id="btn-tags"><span class="mini-ico">🏷</span><b>التصنيفات</b><small id="m-tags">0 تصنيف</small></button>
-        <button class="mini" data-tab="favorites"><span class="mini-ico">★</span><b>المفضلة</b><small id="m-fav">0 عنصر</small></button>
-      </div>
-      <div class="card glass storage-card">
-        <div class="row between"><span class="small muted">مساحة ذاكرتي</span><span class="small" id="st-storage">0</span></div>
-        <div class="bar"><i id="st-bar"></i></div>
-        <div class="row between small muted"><span id="st-sync">محفوظ على جهازك</span><span id="st-count">0 عنصر</span></div>
-      </div>
-      <div class="section-head"><h4>آخر الإضافات</h4><button class="link-btn" data-tab="recent">الكل</button></div>
-      <div class="list" id="home-recent"></div>
     </section>
 
     <!-- RECENT / FILTERED -->
@@ -263,6 +259,11 @@
 
     <!-- SETTINGS -->
     <section class="screen tab" id="screen-settings" data-screen="settings" hidden>
+      <button class="mm-row" id="settings-menu-row" style="margin:6px 0 10px">
+        <span class="mm-ico">☰</span>
+        <span class="mm-txt"><b>القائمة</b><small>النسخ الاحتياطي، تنظيف المساحة، من أنا، المحذوفات…</small></span>
+        <span class="mm-chev">‹</span>
+      </button>
       <div class="card glass profile-card">
         <div class="avatar" id="me-avatar">ذ</div>
         <div><b id="me-name">—</b><p class="small muted" id="me-email">—</p></div>
@@ -339,6 +340,14 @@
       <p class="hint center">اضغط على أي بطاقة تفتحها</p>
     </section>
   </main>
+
+  <nav class="bnav">
+    <button class="bn on" data-tab="home" aria-label="الرئيسية"><span>⌂</span><i>الرئيسية</i></button>
+    <button class="bn" data-tab="recent" aria-label="العناصر"><span>▦</span><i>العناصر</i></button>
+    <button class="bn-add" id="btn-add-fab" aria-label="إضافة">+</button>
+    <button class="bn" data-vault="1" aria-label="المحفوظات"><span>🔒</span><i>المحفوظات</i></button>
+    <button class="bn" data-tab="settings" aria-label="الإعدادات"><span>⚙</span><i>الإعدادات</i></button>
+  </nav>
 
     <!-- MENU (full page) -->
     <section class="screen tab" id="screen-menu" data-screen="menu" hidden>
