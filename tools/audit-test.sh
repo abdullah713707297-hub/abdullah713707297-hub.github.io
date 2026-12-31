@@ -449,8 +449,22 @@ if [ "$2" = "screens" ]; then
   sleep 2; shot sc-images-grid.png
   jsa "console.log('GRID tiles='+document.querySelectorAll('#recent-list .media-tile').length+' imgs='+document.querySelectorAll('#recent-list .mt-media').length+' src='+((document.querySelector('#recent-list .mt-media')||{}).src||'').slice(0,12)+' addbtn='+document.querySelectorAll('#sec-add .sec-add-btn').length)" 1
   adb logcat -d 2>/dev/null | grep -o "GRID .*" | tail -1 > "$OUT/grid.txt"
+  # صورة عريضة (600×300) لإثبات أن العارض يعرضها كاملة بلا قص
+  jsa "(function(){var c=document.createElement('canvas');c.width=600;c.height=300;var x=c.getContext('2d');x.fillStyle='#7aa2ff';x.fillRect(0,0,600,300);x.fillStyle='#0b1220';x.font='bold 54px sans-serif';x.fillText('WIDE 600x300',60,170);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة عريضة',body:'',file:new File([b],'wide-test.png',{type:'image/png'})})})})()" 8
+  jsa "S.kindFilter='image';S.query='';show('recent')" 4
+  sleep 2
+  jsa "console.log('GRIDH '+Array.from(document.querySelectorAll('#recent-list .media-tile')).map(function(t){return Math.round(t.getBoundingClientRect().height)}).join(','))" 1
+  adb logcat -d 2>/dev/null | grep -o "GRIDH .*" | tail -1 >> "$OUT/grid.txt"
+  shot sc-images-grid2.png
   jsa "document.querySelector('#recent-list .media-tile').click()" 3
   shot sc-images-viewer.png
+  jsa "console.log('VIEWBOX '+JSON.stringify((function(){var i=document.getElementById('imgv-img');var r=i.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),nw:i.naturalWidth,nh:i.naturalHeight}})()))" 1
+  adb logcat -d 2>/dev/null | grep -o "VIEWBOX .*" | tail -1 > "$OUT/viewbox.txt"
+  jsa "closeImageViewer()" 2
+  jsa "(function(){var it=activeItems().filter(function(i){return i.title==='صورة عريضة'})[0];if(it)openItem(it);return 1})()" 4
+  shot sc-viewer-wide.png
+  jsa "console.log('VIEWWIDE '+JSON.stringify((function(){var i=document.getElementById('imgv-img');var r=i.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),nw:i.naturalWidth,nh:i.naturalHeight}})()))" 1
+  adb logcat -d 2>/dev/null | grep -o "VIEWWIDE .*" | tail -1 >> "$OUT/viewbox.txt"
   jsa "closeImageViewer()" 2
   jsa "applyTheme('dark')" 3
   jsa "S.kindFilter='image';S.query='';show('recent')" 3
