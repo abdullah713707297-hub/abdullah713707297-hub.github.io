@@ -292,6 +292,8 @@ if [ "$2" = "screens" ]; then
   # صورة حقيقية عبر مسار الإضافة الفعلي (quickAdd) — تنسخ بايتاتها إلى التخزين الداخلي
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 3
   jsa "(function(){var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){var f=new File([x.response],'صورة-حقيقية.png',{type:'image/png'});Promise.resolve(quickAdd({kind:'image',title:'صورة-حقيقية',file:f})).then(function(){console.log('QA_OK path='+(S.items.filter(function(i){return i.title==='صورة-حقيقية'})[0]||{}).file_path)}).catch(function(e){console.log('QA_ERR '+e.message)})};x.send();return 1})()" 10
+  # عنصر بملف حقيقي في التخزين الداخلي: نثبت أن التصدير ينسخ البايتات فعلًا (نفس حجم test-img.png)
+  jsa "(function(){var x=new XMLHttpRequest();x.open('GET','test-img.png',true);x.responseType='blob';x.onload=function(){var f=new File([x.response],'صورة-موثقة.png',{type:'image/png'});IDB.put('idb://tree-test',{blob:f,name:f.name,mime:f.type,size:f.size}).then(function(){S.items.push({id:'tree-test',kind:'image',title:'صورة موثقة',file_path:'idb://tree-test',file_name:'صورة-موثقة.png',file_size:f.size});console.log('TREEFIX size='+f.size)}).catch(function(e){console.log('TREEFIXERR '+e.message)})};x.send();return 1})()" 8
   # شجرة Download/ذاكرتي: نسخ مقروءة لكل قسم (نرجّع التطبيق للمقدمة أول — الخطوات اللي قبلها تطلع منه)
   jsa "try{console.log('TREE '+JSON.stringify(exportTreeNow()))}catch(e){console.log('TREEERR '+e.message)}" 8
   adb shell content query --uri content://media/external/downloads --projection _display_name:relative_path:_size > "$OUT/tree.txt" 2>&1
