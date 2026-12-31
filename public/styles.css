@@ -43,7 +43,7 @@ textarea{resize:vertical;line-height:1.7}
 .danger{color:var(--danger)}
 
 /* boot */
-.boot{position:fixed;inset:0;z-index:80;overflow:hidden;background:#06132b;transition:opacity .45s}
+.boot{position:fixed;inset:0;z-index:80;overflow:hidden;background:#06132b url(bg-memory.jpg) center/cover no-repeat;transition:opacity .45s}
 .boot.hide{opacity:0;pointer-events:none}
 .boot-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03)}
 .boot-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,10,26,.30),rgba(4,10,26,.10) 42%,rgba(4,10,26,.80))}
