@@ -42,6 +42,15 @@ if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
   uidump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-$1.xml" 2>/dev/null; }
   tapp() { uidump "$1"; T=$(python3 tools/tap_text.py "$2" 2>/dev/null | tail -1); echo "TAP_$1=$T"; case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T; return 0;; esac; return 1; }
+  open_drawer() {
+    for i in 1 2 3; do
+      tapp "menu$i" "القائمة" || adb shell input tap 32 63
+      sleep 3
+      uidump "drawer$i"
+      if grep -q "تحديث" /tmp/ui.xml 2>/dev/null; then echo "DRAWER_OK=$i"; return 0; fi
+    done
+    echo DRAWER_FAIL; return 1
+  }
   hidekb() { if adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true"; then adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; fi; }
   # ينتظر ظهور نص في الشجرة (التحميل يختلف من تشغيل لتشغيل)
   waitfor() {
@@ -87,8 +96,8 @@ if [ "$2" = "update" ]; then
   adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-before.txt" 2>&1
   # بدون نت: زر التحديث يقول «ما فيه اتصال»
   adb shell svc wifi disable; adb shell svc data disable; sleep 4
-  tapp menu-off "القائمة" || adb shell input tap 32 63
-  sleep 3; shot upd-3-drawer.png
+  open_drawer
+  shot upd-3-drawer.png
   tapp update-off "تحديث"
   sleep 9; shot upd-4-offline.png
   adb shell svc wifi enable; adb shell svc data enable; sleep 14
@@ -96,8 +105,7 @@ if [ "$2" = "update" ]; then
   adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow; sleep 2
   adb shell input keyevent 3; sleep 2
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 5
-  tapp menu-on "القائمة" || adb shell input tap 32 63
-  sleep 3
+  open_drawer
   tapp update-on "تحديث"
   sleep 55; shot upd-5-installer.png
   uidump installer
