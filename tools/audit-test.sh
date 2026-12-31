@@ -39,48 +39,47 @@ sleep 7
 shot 00-welcome.png
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
 if [ "$2" = "update" ]; then
-  # نسخة release موقّعة vc=62 (بدون جسر الاختبار) — كل التفاعل بلمس حقيقي عبر uiautomator
+  # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
+  uidump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-$1.xml" 2>/dev/null; }
+  tapp() { uidump "$1"; T=$(python3 tools/tap_text.py "$2" 2>/dev/null | tail -1); echo "TAP_$1=$T"; case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T; return 0;; esac; return 1; }
   adb uninstall com.mymemory.app >/dev/null 2>&1
   adb install -r app-release62.apk || exit 1
   adb shell pm clear com.mymemory.app >/dev/null 2>&1
-  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 9
   shot upd-0-welcome.png
-  T=$(python3 tools/tap_text.py "إنشاء حساب" 2>/dev/null | tail -1); echo "T_create=$T"
-  case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T;; esac; sleep 3
-  shot upd-1-form.png
-  F=$(python3 tools/tap_text.py "الاسم الأول" 2>/dev/null | tail -1); echo "T_first=$F"
-  case "$F" in [0-9]*" "[0-9]*) adb shell input tap $F; sleep 1; adb shell input text "Abdullah";; esac
-  E=$(python3 tools/tap_text.py "البريد" 2>/dev/null | tail -1); echo "T_email=$E"
-  case "$E" in [0-9]*" "[0-9]*) adb shell input tap $E; sleep 1; adb shell input text "abdullah@test.com";; esac
+  tapp welcome "إنشاء حساب"
+  sleep 3; shot upd-1-form.png
+  tapp first "الاسم الأول"
+  sleep 1; adb shell input text "Abdullah"; sleep 1
+  tapp last "اسم العائلة"
+  sleep 1; adb shell input text "Musleh"; sleep 1
+  tapp email "البريد"
+  sleep 1; adb shell input text "abdullah@test.com"; sleep 1
   adb shell input keyevent 111; sleep 1
-  G=$(python3 tools/tap_text.py "ابدأ" 2>/dev/null | tail -1); echo "T_go=$G"
-  case "$G" in [0-9]*" "[0-9]*) adb shell input tap $G;; esac; sleep 6
-  shot upd-2-after-onboard.png
+  shot upd-1b-filled.png
+  tapp go "ابدأ"
+  sleep 7; shot upd-2-after-onboard.png
   adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-before.txt" 2>&1
-  # بدون نت
-  adb shell svc wifi disable; adb shell svc data disable; sleep 3
-  M=$(python3 tools/tap_text.py "القائمة" 2>/dev/null | tail -1); echo "T_menu=$M"
-  case "$M" in [0-9]*" "[0-9]*) adb shell input tap $M;; *) adb shell input tap 32 63;; esac; sleep 3
-  shot upd-3-drawer.png
-  U=$(python3 tools/tap_text.py "تحديث" 2>/dev/null | tail -1); echo "T_update=$U"
-  case "$U" in [0-9]*" "[0-9]*) adb shell input tap $U;; esac; sleep 8
-  shot upd-4-offline.png
-  adb shell svc wifi enable; adb shell svc data enable; sleep 12
-  # مع نت: يرى نسخة أحدث ثم ينزّل ثم نافذة التثبيت
+  # بدون نت: زر التحديث يقول «ما فيه اتصال»
+  adb shell svc wifi disable; adb shell svc data disable; sleep 4
+  tapp menu-off "القائمة" || adb shell input tap 32 63
+  sleep 3; shot upd-3-drawer.png
+  tapp update-off "تحديث"
+  sleep 9; shot upd-4-offline.png
+  adb shell svc wifi enable; adb shell svc data enable; sleep 14
+  # صلاحية التثبيت ممنوحة مسبقًا حتى تظهر نافذة التثبيت نفسها لا شاشة الصلاحية
+  adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow; sleep 2
   adb shell input keyevent 3; sleep 2
-  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 4
-  M=$(python3 tools/tap_text.py "القائمة" 2>/dev/null | tail -1)
-  case "$M" in [0-9]*" "[0-9]*) adb shell input tap $M;; *) adb shell input tap 32 63;; esac; sleep 3
-  U=$(python3 tools/tap_text.py "تحديث" 2>/dev/null | tail -1); echo "T_update2=$U"
-  case "$U" in [0-9]*" "[0-9]*) adb shell input tap $U;; esac
-  sleep 50
-  shot upd-5-installer.png
-  I=$(python3 tools/tap_text.py "Install" 2>/dev/null | tail -1); echo "T_install=$I"
-  case "$I" in [0-9]*" "[0-9]*) adb shell input tap $I;; *) adb shell input keyevent 66;; esac
-  sleep 25
-  shot upd-6-after-install.png
-  adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-after.txt" 2>&1
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 5
+  tapp menu-on "القائمة" || adb shell input tap 32 63
+  sleep 3
+  tapp update-on "تحديث"
+  sleep 55; shot upd-5-installer.png
+  uidump installer
+  tapp install "Install" || tapp install2 "تثبيت" || tapp install3 "تحديث" || adb shell input keyevent 66
+  sleep 30; shot upd-6-after-install.png
+  adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/update-after.txt" 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 6
   shot upd-7-reopen.png
   adb logcat -d > "$OUT/logcat-full.txt" 2>&1
   exit 0
