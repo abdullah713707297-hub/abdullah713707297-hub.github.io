@@ -142,15 +142,16 @@ object Ocr {
         }
     }
 
-    /** يرجّع النص المقروء، أو نص فاضي لو ما قدر. */
-    fun text(c: Context, bytes: ByteArray, maxSide: Int = 2000): String {
+    /**
+     * يرجّع النص المقروء، أو نص فاضي لو ما قدر.
+     * المقاس على صورة الاختبار: PSM_AUTO على الصورة كما هي يعطي ٧٤ حرفًا (سطرين كاملين)،
+     * والمعالجة المسبقة + PSM_SINGLE_BLOCK تعطي ٤١ حرفًا فقط وتفقد أول سطر — فاخترنا الأولى + تصحيح الأرقام.
+     */
+    fun text(c: Context, bytes: ByteArray, maxSide: Int = 1600): String {
         return try {
-            val src = decode(bytes, maxSide) ?: return ""
-            val up = upscale(src, 1200)
-            val bmp = prep(up)
-            var out = run(bmp, PSM_SINGLE_BLOCK, c)
-            if (out.length < 5) out = run(bmp, PSM_AUTO, c)
-            try { bmp.recycle(); if (up !== src) up.recycle(); src.recycle() } catch (e: Exception) { }
+            val bmp = decode(bytes, maxSide) ?: return ""
+            val out = run(bmp, PSM_AUTO, c)
+            try { bmp.recycle() } catch (e: Exception) { }
             fixDigits(out)
         } catch (e: Throwable) {
             android.util.Log.i("MyMemory", "ocr failed $e")
