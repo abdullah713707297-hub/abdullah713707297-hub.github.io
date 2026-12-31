@@ -946,6 +946,14 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 .bk-hero-txt{margin:0;font-size:11px;line-height:1.75;color:rgba(255,255,255,.80)}
 .bk-hero .btn-gold{width:100%}
 .bk-hero .bk-restore{margin-top:2px}
+/* زر الإضافة داخل كل قسم */
+.sec-add{display:flex;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.sec-add-btn{flex:1 1 0;min-width:132px;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 12px;border-radius:16px;border:1px solid var(--line);background:var(--glass2);
+  color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;transition:transform .12s ease}
+.sec-add-btn:active{transform:scale(.98)}
+.sec-add-btn:first-child{background:linear-gradient(140deg,#e6c987,#cfa757);border-color:transparent;color:#20180a}
+.sa-ico{font-size:15px;line-height:1}
 .bk-card .btn.wide + .btn.wide{margin-top:10px}
 .bk-card .btn.wide{margin-bottom:0}
 .bk-card{margin:0 0 10px;padding:14px;border-radius:20px;background:var(--glass2);border:1px solid var(--line);
