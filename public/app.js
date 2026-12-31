@@ -1976,7 +1976,7 @@ function renderAutoBackup() {
   const box = $('#auto-bk-info');
   if (box) {
     const n = Number(info.count || 0);
-    let line = 'تنزل في Download/ذاكرتي-نسخ، ونحتفظ بآخر نسختين بس.';
+    let line = 'نحتفظ بآخر نسختين بس، والملف يبقى لو حذفت التطبيق.';
     if (info.last) {
       const d = new Date(Number(info.last));
       line = 'آخر نسخة تلقائية: ' + d.toLocaleDateString('ar') + ' · ' + n + ' نسخة في المجلد.';
