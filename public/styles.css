@@ -916,5 +916,6 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 #screen-menu .mm-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9.5px}
 #screen-settings .profile-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 #screen-settings .profile-card > div{min-width:0}
-#screen-settings .profile-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
-#screen-settings .profile-card p{margin:2px 0 0;font-size:11px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen-settings .profile-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;
+  direction:ltr;text-align:start;unicode-bidi:plaintext;font-size:15px}
+#screen-settings .profile-card p{margin:2px 0 0;font-size:10.5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
