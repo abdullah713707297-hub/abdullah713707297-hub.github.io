@@ -169,13 +169,13 @@ window.onerror = function (m, src, ln, col) {
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app" hidden>
   <header class="topbar app-top hm-head">
-    <button class="hm-menu" id="btn-menu" aria-label="القائمة">⋮</button>
+    <button class="hm-menu" id="btn-menu" aria-label="القائمة"><span data-ic="ellipsis-vertical"></span></button>
     <button class="hm-avatar" id="hm-avatar" aria-label="ملفي"><img src="bg-memory.jpg" alt=""></button>
     <div class="hm-greet">
       <b id="hm-hello">مساء الخير</b>
       <span>مرحباً بعودتك</span>
     </div>
-    <button class="hm-bell" id="btn-bell" aria-label="التنبيهات">🔔<i class="bell-dot" id="bell-dot" hidden></i></button>
+    <button class="hm-bell" id="btn-bell" aria-label="التنبيهات"><span data-ic="bell"></span><i class="bell-dot" id="bell-dot" hidden></i></button>
   </header>
 
 
@@ -383,11 +383,11 @@ window.onerror = function (m, src, ln, col) {
   </main>
 
   <nav class="bnav">
-    <button class="bn on" data-tab="home" aria-label="الرئيسية"><span>⌂</span><i>الرئيسية</i></button>
-    <button class="bn" data-tab="recent" aria-label="العناصر"><span>▦</span><i>العناصر</i></button>
-    <button class="bn-add" id="btn-add-fab" aria-label="إضافة">+</button>
-    <button class="bn" data-vault="1" aria-label="المحفوظات"><span>🔒</span><i>المحفوظات</i></button>
-    <button class="bn" data-tab="settings" aria-label="الإعدادات"><span>⚙</span><i>الإعدادات</i></button>
+    <button class="bn on" data-tab="home" aria-label="الرئيسية"><span data-ic="house"></span><i>الرئيسية</i></button>
+    <button class="bn" data-tab="recent" aria-label="العناصر"><span data-ic="layout-grid"></span><i>العناصر</i></button>
+    <button class="bn-add" id="btn-add-fab" aria-label="إضافة"><span data-ic="plus"></span></button>
+    <button class="bn" data-vault="1" aria-label="المحفوظات"><span data-ic="lock"></span><i>المحفوظات</i></button>
+    <button class="bn" data-tab="settings" aria-label="الإعدادات"><span data-ic="settings"></span><i>الإعدادات</i></button>
   </nav>
 
     <!-- MENU (full page) -->
@@ -404,12 +404,12 @@ window.onerror = function (m, src, ln, col) {
 
       <div class="mm-list">
         <button class="mm-row" id="menu-search" aria-label="البحث">
-          <span class="mm-ico">⌕</span>
+          <span class="mm-ico" data-ic="search"></span>
           <span class="mm-txt"><b>البحث</b><small>ابحث في كل ما حفظته</small></span>
           <span class="mm-chev">‹</span>
         </button>
         <button class="mm-row" id="menu-storage" aria-label="مساحة التخزين">
-          <span class="mm-ico">▦</span>
+          <span class="mm-ico" data-ic="hard-drive"></span>
           <span class="mm-txt"><b>مساحة التخزين</b><small id="menu-storage-line">—</small></span>
           <span class="mm-chev">‹</span>
         </button>
