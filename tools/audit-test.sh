@@ -144,6 +144,16 @@ if [ "$2" = "screens" ]; then
   shot sc-00s-recent-before-menu.png
   jsa "(function(){var b=document.querySelector('[data-act=\"menu\"]');if(!b){console.log('NO_MENU_BTN');return 0}b.click();return 1})()" 3
   shot sc-00r-menu-sheet.png
+  # ضغطات حقيقية على البلاطات الستة في ورقة ⋯
+  reopensheet() { jsa "closeSheets()" 1; jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMG')}else{openItemMenu(it)}return 1})()" 2; }
+  tap "تعديل" b1; sleep 2; shot sc-00u-tap-edit.png; back; reopensheet
+  tap "النسخ السابقة" b2; sleep 2; shot sc-00v-tap-vers.png; jsa "closeSheets()" 1; reopensheet
+  tap "تنزيل" b3; sleep 4; shot sc-00w-tap-download.png
+  adb shell ls -l /sdcard/Download/ > "$OUT/downloads-after.txt" 2>&1; cat "$OUT/downloads-after.txt" | tail -5
+  jsa "closeSheets()" 1; reopensheet
+  tap "مشاركة" b4; sleep 3; shot sc-00x-tap-share.png; back; sleep 1; jsa "closeSheets()" 1; reopensheet
+  tap "مفضلة" b5; sleep 3; shot sc-00y-tap-fav.png; jsa "closeSheets()" 1; reopensheet
+  tap "حذف" b6; sleep 3; shot sc-00z-tap-delete.png
   jsa "console.log('BTNS '+Array.from(document.querySelectorAll('#sheet-item .iv-actions .chip')).map(function(x){return x.textContent.trim()}).join('|'))" 1
   jsa "closeSheets()" 2
   jsa "openAdd('note')" 2
