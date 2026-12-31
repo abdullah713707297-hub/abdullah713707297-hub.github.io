@@ -242,6 +242,22 @@ if [ "$2" = "screens" ]; then
   jsa "try{localStorage.setItem('mm_theme','light');document.documentElement.setAttribute('data-theme','light')}catch(e){}" 1
   showscr settings; shot sc-settings-light.png
   showscr menu; shot sc-menu-light2.png
+  # النسخة التلقائية: لازم تكتب ملف فعلي في مجلد التنزيلات العام (MediaStore) وتقدر تنعد
+  jsa "try{window.MMNative.setAutoBackup(true);console.log('ABK '+window.MMNative.runAutoBackupNow());console.log('ABKI '+window.MMNative.autoBackupInfo())}catch(e){console.log('ABKERR '+e.message)}" 8
+  adb shell ls -l "/sdcard/Download/ذاكرتي-نسخ/" > "$OUT/autobk-files.txt" 2>&1
+  adb shell content query --uri content://media/external/downloads --projection _display_name:relative_path:_size >> "$OUT/autobk-files.txt" 2>&1
+  adb logcat -d 2>/dev/null | grep -E "ABK |ABKI |auto backup" | tail -6 >> "$OUT/autobk-files.txt"
+  showscr backup; shot sc-backup-light.png
+  jsa "try{localStorage.setItem('mm_theme','dark');document.documentElement.setAttribute('data-theme','dark')}catch(e){}" 1
+  showscr backup; shot sc-backup-dark.png
+  # زر التحديث: يقرأ النسخة المنشورة ويقارنها بالمثبتة
+  jsa "try{localStorage.setItem('mm_theme','light');document.documentElement.setAttribute('data-theme','light')}catch(e){}" 1
+  showscr menu; shot sc-menu-about-light.png
+  jsa "document.getElementById('btn-check-update').click()" 10
+  shot sc-update-check.png
+  jsa "console.log('UPHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
+  adb logcat -d 2>/dev/null | grep -o "UPHINT.*" | tail -2 > "$OUT/update-hint.txt"
+  showscr "show('home')"
   showscr "show('home')"
   shot sc-99-home-again.png
   # عرض جوال أحدث (360dp) للتأكد إن الرأس ما ينكسر
