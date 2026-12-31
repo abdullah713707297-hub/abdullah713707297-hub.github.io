@@ -74,6 +74,11 @@ if [ "$2" = "screens" ]; then
   done
   showscr "show('home')"
   shot sc-99-home-again.png
+  # عرض جوال أحدث (360dp) للتأكد إن الرأس ما ينكسر
+  adb shell wm size 720x1280 >/dev/null 2>&1; adb shell wm density 320 >/dev/null 2>&1; sleep 4
+  showscr home; shot sc-360-home.png
+  showscr menu; shot sc-360-menu.png
+  showscr recent; shot sc-360-recent.png
   adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
   cat "$OUT/show-log.txt"
   exit 0
