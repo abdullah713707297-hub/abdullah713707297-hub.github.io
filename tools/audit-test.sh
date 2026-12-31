@@ -45,7 +45,7 @@ if [ "$2" = "me" ]; then
   adb shell input keyevent 4; sleep 2
   tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 4; shot me-01-home.png
   tapid btn-menu m1 || tapxy 0.2 0.08; sleep 3; shot me-02-menu.png
-  tap "من أنا" m2 || tapxy 0.5 0.63; sleep 3; shot me-03-me.png
+  tap "من أنا" m2 || tapxy 0.5 0.84; sleep 3; shot me-03-me.png
   adb shell input swipe 160 500 160 200 300; sleep 1; shot me-04-me-scrolled.png
   adb push ocr-test.png /sdcard/Download/ocr-test.png >/dev/null 2>&1
   adb shell am broadcast -a com.mymemory.app.OCRTEST -n com.mymemory.app/.RestoreTestReceiver --es path "/sdcard/Download/ocr-test.png" >/dev/null 2>&1
