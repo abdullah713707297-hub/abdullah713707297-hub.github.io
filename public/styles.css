@@ -838,3 +838,6 @@ html[data-theme="light"] .hcard.dragging{box-shadow:0 18px 34px rgba(16,60,44,.1
   section.screen.tab:not([hidden]){animation:none}
   .hcard.dragging{transform:none}
 }
+
+/* اسم الملف: عزل الاتجاه حتى ما ينقلب «42769.jpg» إلى «jpg.42769» */
+#add-picked-name,#e-file-name{unicode-bidi:isolate;text-align:start}
