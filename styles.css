@@ -802,3 +802,21 @@ html[data-theme="light"] .add-hero{background:rgba(217,183,106,.12);border-color
 
 /* سطر التخزين: اتجاه ثابت حتى لا تختلط الأرقام اللاتينية بالنص العربي */
 #menu-storage-line{direction:rtl;unicode-bidi:isolate;display:block;text-align:start}
+
+/* ===== 3.7.6: هيدر بأسلوب «مسلم أذكاري» — أيقونات دائرية + اسم التطبيق في المنتصف ===== */
+.hm-head .hm-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:2px 0 4px}
+.hm-brand{text-align:center;min-width:0;overflow:hidden}
+.hm-title{display:block;font-size:20px;font-weight:800;line-height:1.15;color:var(--ink);letter-spacing:.2px}
+.hm-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-acts{display:flex;align-items:center;gap:8px}
+.hm-ico{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(217,183,106,.45);background:rgba(255,255,255,.05);color:var(--ink);padding:0}
+html[data-theme="light"] .hm-ico{background:#fff;border-color:rgba(169,124,34,.35);box-shadow:0 2px 8px rgba(16,60,44,.06)}
+.hm-ico:active{transform:scale(.94)}
+.hm-ico svg{width:19px;height:19px}
+.hm-head .hm-avatar{width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;
+  border:2px solid rgba(217,183,106,.65);box-shadow:0 0 0 3px rgba(217,183,106,.12)}
+.hm-head .hm-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.hm-ico .bell-dot{position:absolute;top:4px;inset-inline-start:5px;width:9px;height:9px;border-radius:50%;
+  background:linear-gradient(145deg,#f2d79a,#d9b76a);box-shadow:0 0 0 2px rgba(8,14,28,.6)}
+html[data-theme="light"] .hm-ico .bell-dot{box-shadow:0 0 0 2px #fff}
