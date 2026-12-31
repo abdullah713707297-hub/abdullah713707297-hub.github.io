@@ -1,1 +1,8 @@
-{"version": "2.3.0", "apk_version_code": 36, "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk", "built": "2026-12-30T19:45:49+03:00"}
+{
+  "version": "3.7.5",
+  "apk_version_code": 54,
+  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
+  "built": "2026-12-31T12:52:00+03:00",
+  "notes": "واجهة أنظف: بحث في سطر التحية، مربع إضافة بارز، بدون شريط سفلي",
+  "versionCode": 54
+}
