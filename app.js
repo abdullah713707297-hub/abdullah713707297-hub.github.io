@@ -280,6 +280,13 @@ function accountLabel() {
 
 const NAV = [];
 function show(name, noPush) {
+  try {
+    const HIDE_HEAD = ['settings', 'menu', 'about', 'aboutme', 'backup', 'clean', 'welcome', 'lock'];
+    const hh = document.querySelector('.hm-head'), ht = document.getElementById('hm-tools');
+    const hide = HIDE_HEAD.includes(name);
+    if (hh) hh.style.display = hide ? 'none' : '';
+    if (ht) ht.style.display = hide ? 'none' : '';
+  } catch (e) { }
   if (!noPush && S.route && S.route !== name && !['welcome', 'lock'].includes(S.route)) {
     if (NAV[NAV.length - 1] !== S.route) NAV.push(S.route);
     if (NAV.length > 25) NAV.shift();
@@ -1843,7 +1850,27 @@ function wire() {
   if (wcHave) wcHave.onclick = () => { $('#wc-si-email').value = ''; openSheet('sheet-wc-signin'); };
   const wcClose = $('#wc-close'); if (wcClose) wcClose.onclick = closeAccountScreen;
   const accChip = $('#btn-account');
-  if (accChip) accChip.onclick = openAccountScreen;
+  if (accChip) accChip.onclick = () => {
+    const cur = currentAccount();
+    const full = cur ? [cur.first, cur.last].filter(Boolean).join(' ').trim() : '';
+    const nm = full || (S.profile && S.profile.name) || 'بدون حساب';
+    const em = (cur && cur.email) || 'بياناتك محفوظة على هذا الجهاز';
+    const an = $('#ac-name'), ae = $('#ac-email'), aa = $('#ac-avatar');
+    if (an) an.textContent = nm;
+    if (ae) ae.textContent = em;
+    if (aa) aa.textContent = nm.trim().charAt(0);
+    openSheet('sheet-account');
+  };
+  const acClose = $('#ac-close'); if (acClose) acClose.onclick = closeSheets;
+  const acOut = $('#ac-signout');
+  if (acOut) acOut.onclick = () => {
+    closeSheets();
+    try { LS.set(ACCCUR, 'null'); } catch (e) { }
+    accountFromApp = true;
+    const x = document.querySelector('#wc-close'); if (x) x.hidden = false;
+    show('welcome');
+    toast('خرجت من الحساب — بياناتك باقية', 3000);
+  };
   const lockOut = $('#btn-lock-out');
   if (lockOut) lockOut.onclick = () => {
     /* خروج من الحساب فقط: البيانات والقفل يبقون زي ما هم */
