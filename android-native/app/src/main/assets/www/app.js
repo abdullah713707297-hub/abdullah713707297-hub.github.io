@@ -1661,7 +1661,7 @@ function wire() {
   if (mt) mt.addEventListener('click', () => setTimeout(syncMenuTheme, 30));
   syncMenuTheme();
   const mc = $('#menu-close'); if (mc) mc.onclick = () => show('home');
-  const mtitle = $('#menu-title'); if (mtitle) mtitle.onclick = () => openSheet('sheet-me');
+  const mtitle = $('#menu-title'); if (mtitle) mtitle.onclick = () => show('aboutme');
   const mePhone = $('#me-phone'); if (mePhone) mePhone.onclick = () => { try { location.href = 'tel:+966535264774'; } catch (e) { } };
   renderChangelog();
   renderAutoBackup();
