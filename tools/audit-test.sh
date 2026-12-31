@@ -64,18 +64,17 @@ if [ "$2" = "screens" ]; then
   adb shell input keyevent 4; sleep 2
   tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 4; shot sc-00-home.png
   showscr() {
-    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es js "$1" >/dev/null 2>&1
+    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es screen "$1" >/dev/null 2>&1
     sleep 3
   }
   for pair in "menu:menu" "aboutme:aboutme" "settings:settings" "backup:backup" "recent:recent" "favorites:favorites" "trash:trash" "clean:clean" "about:about"; do
     name=${pair%%:*}; scr=${pair##*:}
-    showscr "show('$scr')"
+    showscr "$scr"
     shot "sc-$name.png"
-    showscr "document.querySelector('#menu-log') && (document.querySelector('#menu-log').style.outline='2px solid red')"
   done
   showscr "show('home')"
   shot sc-99-home-again.png
-  adb logcat -d 2>/dev/null | grep "SHOW js" | tail -12 > "$OUT/show-log.txt"
+  adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
   cat "$OUT/show-log.txt"
   exit 0
 fi
