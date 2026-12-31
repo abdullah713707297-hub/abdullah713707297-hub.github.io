@@ -590,6 +590,33 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** ينزّل ملف التطبيق إلى مجلد التنزيلات العام (بدون ورقة مشاركة). */
+        @JavascriptInterface fun saveOut(key: String, name: String, mime: String): Boolean {
+            return try {
+                val f = File(filesDir, "app/" + key)
+                if (!f.exists()) return false
+                val nm = name.ifBlank { key }
+                val m = mime.ifBlank { "application/octet-stream" }
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    val cv = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nm)
+                        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, m)
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                    }
+                    val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
+                    if (uri == null) return false
+                    contentResolver.openOutputStream(uri)?.use { out -> f.inputStream().use { it.copyTo(out) } }
+                    true
+                } else {
+                    val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+                    dir.mkdirs()
+                    val dest = File(dir, nm)
+                    f.inputStream().use { i -> dest.outputStream().use { o -> i.copyTo(o) } }
+                    true
+                }
+            } catch (e: Exception) { writeErr("save-out", e); false }
+        }
+
         /** Shares the last backup straight from the document the system gave us. */
         /** مساحة الجهاز الحقيقية: الإجمالي والمتاح بالبايت. */
         @JavascriptInterface fun deviceStorage(): String {
