@@ -885,7 +885,8 @@ function renderAbout() {
 }
 
 /* ---------------- update ---------------- */
-const UPDATE_URL = (function(){ try { var o = localStorage.getItem('mm_update_url'); if (o) return o; } catch (e) { } return 'https://abdullah713707297-hub.github.io/version.json'; })();
+const UPDATE_URL = 'https://abdullah713707297-hub.github.io/version.json';
+function updateUrlNow() { try { var o = localStorage.getItem('mm_update_url'); if (o) return o; } catch (e) { } return UPDATE_URL; }
 
 function localCode() {
   try { if (NATIVE && window.MMNative.appVersionCode) return Number(window.MMNative.appVersionCode()) || 0; } catch (e) { }
@@ -898,7 +899,7 @@ async function checkUpdate(manual) {
   say('نتأكد من التحديثات…');
   let info = null;
   try {
-    const r = await fetch(UPDATE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const r = await fetch(updateUrlNow() + '?t=' + Date.now(), { cache: 'no-store' });
     info = await r.json();
   } catch (e) { info = null; }
   if (!info || !info.apk_version_code) { say('ما قدرنا نوصل لخادم التحديث. جرّب بعد شوي.'); return; }
