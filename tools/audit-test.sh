@@ -134,6 +134,13 @@ if [ "$2" = "screens" ]; then
   dumpui vz1; grep -o 'VZ [a-z0-9 ().,-]*' "$OUT/ui-vz1.xml" | head -2
   adb shell input tap 120 140; sleep 2
   shot sc-00q-viewer-closed.png
+  # زر ⋯ على عنصر في القائمة يفتح ورقة الإجراءات الستة
+  jsa "closeSheets()" 2
+  jsa "(function(){var b=document.querySelector('[data-act=\"menu\"]');if(!b){toast('NO_MENU_BTN');return 0}b.click();return 1})()" 3
+  shot sc-00r-menu-sheet.png
+  jsa "document.title='BTNS '+Array.from(document.querySelectorAll('#sheet-item .iv-actions .chip')).map(function(x){return x.textContent.trim()}).join('|')" 1
+  dumpui bt1; grep -o 'BTNS [^<]*' "$OUT/ui-bt1.xml" | head -2
+  jsa "closeSheets()" 2
   jsa "openAdd('note')" 2
   shot sc-00f-add-note.png
   jsa "show('home')" 1
