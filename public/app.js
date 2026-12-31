@@ -281,7 +281,7 @@ function accountLabel() {
 const NAV = [];
 function show(name, noPush) {
   try {
-    const HIDE_HEAD = ['settings', 'menu', 'about', 'aboutme', 'backup', 'clean', 'welcome', 'lock'];
+    const HIDE_HEAD = ['settings', 'menu', 'about', 'aboutme', 'backup', 'clean', 'welcome', 'lock', 'add'];
     const hh = document.querySelector('.hm-head'), ht = document.getElementById('hm-tools');
     const hide = HIDE_HEAD.includes(name);
     if (hh) hh.style.display = hide ? 'none' : '';
