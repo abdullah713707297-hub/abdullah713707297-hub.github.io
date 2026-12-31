@@ -120,10 +120,13 @@ if [ "$2" = "screens" ]; then
   jsa "try{var b=document.getElementById('boot');b.style.opacity='';b.style.display='';b.classList.add('hide')}catch(e){}" 1
   adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "closeSheets()" | base64 -w0)" >/dev/null 2>&1
   sleep 2; shot sc-00-home.png
-  # اختبار السحب بلمسة حقيقية: من مركز أول بطاقة (يمين) إلى مركز الثالثة (يسار الصف الثاني)
-  adb shell input swipe 230 212 85 308 800; sleep 2
-  jsa "try{toast('الترتيب: '+(localStorage.getItem('mm_cat_order')||'بدون')+' | PE='+(typeof PointerEvent))}catch(e){document.title='ERR '+e.message}" 2
+  # اختبار السحب بلمسة حقيقية: لقطة نظيفة لتأكيد التطبيق، ثم تحقق داخلي من الترتيب المحفوظ
+  adb shell input swipe 230 212 85 308 800
+  sleep 1
   shot sc-00g-drag.png
+  sleep 3
+  jsa "(function(){var o=localStorage.getItem('mm_cat_order');toast(o?('ORDER_OK '+(JSON.parse(o).join(','))):'ORDER_NONE')})()" 2
+  shot sc-00g-drag-assert.png
   jsa "try{localStorage.removeItem('mm_cat_order');renderHome()}catch(e){}" 2
   showscr() {
     adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es screen "$1" >/dev/null 2>&1
