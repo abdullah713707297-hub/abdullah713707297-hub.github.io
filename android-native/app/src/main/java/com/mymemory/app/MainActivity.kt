@@ -675,7 +675,7 @@ class MainActivity : AppCompatActivity() {
             return try {
                 org.json.JSONObject().put("enabled", AutoBackup.enabled(this@MainActivity))
                     .put("last", last).put("folder", AutoBackup.folder().absolutePath)
-                    .put("count", AutoBackup.folder().listFiles()?.count { it.isFile && it.name.startsWith("نسخة-") } ?: 0)
+                    .put("count", AutoBackup.count(this@MainActivity))
                     .toString()
             } catch (e: Exception) { "{}" }
         }
@@ -711,6 +711,19 @@ class MainActivity : AppCompatActivity() {
 
         /** Downloads the new APK and hands it to the system installer (data stays, same signing key). */
         @JavascriptInterface fun installUpdate(url: String) {
+            // أندرويد 8+ يطلب إذن "تثبيت تطبيقات غير معروفة" لهذا التطبيق. نفحصه قبل التنزيل
+            // ونجهز المستخدم: نفتح له صفحة الإذن مباشرة برسالة واضحة، بدل ما ينفاجأ بنافذة النظام.
+            if (android.os.Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                runOnUiThread {
+                    js("MM.onUpdate('needperm')")
+                    try {
+                        startActivity(android.content.Intent(
+                            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            android.net.Uri.parse("package:$packageName")))
+                    } catch (e: Exception) { }
+                }
+                return
+            }
             Thread {
                 try {
                     val f = java.io.File(cacheDir, "update.apk")
