@@ -761,10 +761,13 @@ html[data-theme="light"] .hm-head .hm-menu{background:#fff;border-color:rgba(16,
 /* ===== حركات هادئة (بأسلوب react-bits، CSS خالص) ===== */
 @keyframes mmFloatGrad{0%{background-position:0% 0%}50%{background-position:100% 60%}100%{background-position:0% 0%}}
 body{background-image:radial-gradient(120% 80% at 20% 0%,rgba(217,183,106,.10),transparent 60%),
-  radial-gradient(120% 90% at 85% 20%,rgba(51,214,180,.08),transparent 60%);
-  background-size:200% 200%;animation:mmFloatGrad 26s ease-in-out infinite}
+  radial-gradient(120% 90% at 85% 20%,rgba(51,214,180,.08),transparent 60%),
+  linear-gradient(180deg, var(--navy) 0%, var(--navy2) 55%, var(--navy) 100%);
+  background-size:200% 200%,200% 200%,100% 100%;background-repeat:no-repeat;
+  animation:mmFloatGrad 26s ease-in-out infinite}
 html[data-theme="light"] body{background-image:radial-gradient(120% 80% at 20% 0%,rgba(16,60,44,.06),transparent 60%),
-  radial-gradient(120% 90% at 85% 20%,rgba(217,183,106,.10),transparent 60%)}
+  radial-gradient(120% 90% at 85% 20%,rgba(217,183,106,.10),transparent 60%),
+  linear-gradient(180deg, #ffffff 0%, #f7fbf9 55%, #ffffff 100%)}
 @media (prefers-reduced-motion: reduce){body{animation:none}}
 .hcard,.mm-row,.chip,.bn,.btn{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
 .hcard:active,.mm-row:active,.chip:active,.btn:active{transform:scale(.985)}
