@@ -1189,7 +1189,7 @@ function initImageViewer() {
 }
 function openItem(it) {
   if (it && it.kind === 'image' && it.file_path) { openImageViewer(it); return; }
-  return openItemSheet(it, true);
+  return openItemSheet(it);
 }
 async function openItemSheet(it, light) {
   /* light=true: ورقة الإجراءات الخفيفة من زر ⋯ — أزرار بس بدون معاينة ولا ملاحظة */
@@ -1299,8 +1299,8 @@ async function showVersions(it) {
 }
 
 function openItemMenu(it) {
-  /* ⋯ على كل عنصر يفتح نفس ورقة الإجراءات: تعديل / تنزيل / النسخ السابقة / مشاركة / مفضلة / حذف */
-  return openItemSheet(it);
+  /* ⋯ على كل عنصر: ورقة خفيفة فيها البلاطات الستة بس — بدون معاينة ولا ملاحظة */
+  return openItemSheet(it, true);
 }
 async function moveToFolder(it) {
   const body = $('#list-body'); body.innerHTML = '';
