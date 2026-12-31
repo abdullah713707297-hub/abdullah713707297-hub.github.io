@@ -100,14 +100,6 @@ tap "المحذوفات" t1 || tapxy 0.85 0.5; sleep 2; shot 13-trash.png
 tap "استعادة" u1 || tapxy 0.62 0.25; sleep 2; shot 14-restored.png
 tap "الرئيسية" h3 || tapxy 0.92 0.17; sleep 2; shot 15-home-count.png
 
-# search
-tap "الحديثة" r3 || tapxy 0.75 0.17; sleep 2
-tapxy 0.25 0.17; sleep 2
-tapid search q1 || tapxy 0.5 0.25
-sleep 1; adb shell input text "audit"; sleep 2; shot 16-search.png
-# الخروج من البحث: زر رجوع واحد (رجوعين يطلع من التطبيق كله)
-adb shell input keyevent 4; sleep 2; shot 16b-search-closed.png
-
 # menu, backup, settings, dark mode
 tap "الرئيسية" h4 || tapxy 0.92 0.17; sleep 2
 tapid btn-menu m1 || tapxy 0.2 0.08
@@ -132,6 +124,15 @@ tap "من أنا" m6 || tapxy 0.5 0.63; sleep 3; shot 24-me.png
 adb shell input swipe 160 500 160 200 300; sleep 1; shot 24b-me-scrolled.png
 adb shell input keyevent 4; sleep 2; shot 25-me-closed.png
 tapid menu-close m7 || tapxy 0.3 0.13; sleep 2; shot 26-menu-closed.png
+
+# search
+tap "الحديثة" r3 || tapxy 0.75 0.17; sleep 2
+tapxy 0.25 0.17; sleep 2
+tapid search q1 || tapxy 0.5 0.25
+sleep 1; adb shell input text "audit"; sleep 2; shot 16-search.png
+# الخروج من البحث: زر رجوع واحد (رجوعين يطلع من التطبيق كله)
+adb shell input keyevent 4; sleep 2; shot 16b-search-closed.png
+
 # restore the item that was in the trash (verify restore really works)
 tap "المحذوفات" t2 || tapxy 0.85 0.5; sleep 2; shot 27-trash-before-restore.png
 tapxy 0.19 0.37; sleep 3; shot 28-after-restore.png
