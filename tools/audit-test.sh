@@ -86,7 +86,7 @@ if [ "$2" = "screens" ]; then
   showscr recent; shot sc-360-recent.png
   showscr settings; shot sc-360-settings.png
   showscr "show('home')"; sleep 2
-  adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "document.getElementById('btn-search-hdr').click()" | base64 -w0)" >/dev/null 2>&1; sleep 2
+  adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "show('home')" | base64 -w0)" >/dev/null 2>&1; sleep 2
   shot sc-360-search.png
   adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
   cat "$OUT/show-log.txt"
@@ -187,11 +187,12 @@ if [ "$2" = "nav" ]; then
   adb shell input keyevent 4; sleep 2; shot nav-09-sheet-closed.png
   jsc "console.log('NAV sheet-open-after-back='+!!document.querySelector('.sheet:not([hidden])')+' route='+S.route)" 1
   # عنوان الرأس يرجّع للرئيسية
-  jsc "show('trash')" 1; jsc "document.querySelector('.app-top .head-center').click()" 2
+  jsc "show('trash')" 1; jsc "document.querySelector('.hm-greet').click()" 2
   jsc "console.log('NAV head-tap route='+S.route)" 1
   # البحث من الرأس: الحقل لازم يبقى ظاهر مع النتائج
-  jsc "show('home')" 1; jsc "document.getElementById('btn-search-hdr').click()" 2; shot nav-10-search-open.png
+  jsc "show('home')" 1; jsc "show('home')" 2; shot nav-10-search-open.png
   jsc "(function(){var x=document.getElementById('search');x.value='تنقّل';x.dispatchEvent(new Event('input'));return 1})()" 3; shot nav-11-search-results.png
+  jsc "console.log('NAV cards='+document.querySelectorAll('#cat-grid .hcard').length+' chips='+document.querySelectorAll('.hm-chips .chip-f').length+' bnav='+document.querySelectorAll('.bnav .bn').length+' total='+document.getElementById('st-total-line').textContent+' sync='+document.getElementById('st-sync').textContent)" 1
   jsc "console.log('NAV searchbar-with-results='+document.getElementById('searchbar').classList.contains('on')+' route='+S.route+' hits='+document.querySelectorAll('#recent-list .item').length)" 1
   adb shell input keyevent 4; sleep 2; shot nav-12-back-from-search.png
   jsc "console.log('NAV after-search-back route='+S.route+' bar='+document.getElementById('searchbar').classList.contains('on'))" 1
@@ -230,7 +231,7 @@ if [ "$2" = "flow" ]; then
   jsc "console.log('FLOW titles='+activeItems().map(function(i){return i.title}).join('|'))" 1
 
   # البحث: لاتيني ثم عربي
-  jsc "document.getElementById('btn-search-hdr').click()"
+  jsc "show('home')"
   jsc "(function(){var x=document.getElementById('search');x.value='zxq1';x.dispatchEvent(new Event('input'));return 1})()" 3
   shot flow-06-search-latin.png
   jsc "(function(){var x=document.getElementById('search');x.value='الاختبار';x.dispatchEvent(new Event('input'));return 1})()" 3
