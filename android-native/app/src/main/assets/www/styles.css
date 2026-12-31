@@ -948,8 +948,9 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 .bk-hero .btn-gold{width:100%}
 .bk-hero .bk-restore{margin-top:2px}
 /* شبكة مصغرات الصور والفيديو */
-.list.grid2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;padding:0;align-items:stretch}
-.media-tile{position:relative;aspect-ratio:1/1;min-height:0;height:100%;border-radius:18px;overflow:hidden;
+.list.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;align-items:start}
+/* مربع ثابت لكل مصغرة بطريقة padding-top (تشتغل على كل نسخ WebView) */
+.media-tile{position:relative;height:0;padding-top:100%;border-radius:18px;overflow:hidden;
   background:var(--glass2);border:1px solid var(--line);cursor:pointer;display:block}
 .mt-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#0e1a16}
 .mt-missing{background:linear-gradient(140deg,var(--emerald-soft),var(--glass2))}
