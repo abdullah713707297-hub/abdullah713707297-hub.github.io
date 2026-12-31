@@ -968,6 +968,29 @@ function renderSecAdd() {
     box.appendChild(b);
   });
 }
+/* شبكة مصغرات للأقسام المرئية (صور/فيديو): الصورة نفسها بدل صف بأيقونة */
+function mediaTile(it) {
+  const d = el('div', 'media-tile');
+  d.dataset.id = it.id;
+  const media = document.createElement(it.kind === 'video' ? 'video' : 'img');
+  if (it.kind === 'video') { media.muted = true; media.playsInline = true; media.preload = 'metadata'; }
+  else { media.loading = 'lazy'; media.alt = it.title || ''; }
+  media.className = 'mt-media';
+  d.appendChild(media);
+  if (it.file_path) {
+    signedUrl(it.file_path).then(u => { media.src = u; }).catch(() => { d.classList.add('mt-missing'); });
+  } else { d.classList.add('mt-missing'); }
+  const bar = el('div', 'mt-bar', `<span class="mt-name" dir="auto">${esc(it.title || it.file_name || '')}</span>`);
+  const acts = el('div', 'mt-acts');
+  const fav = el('button', 'mt-btn' + (it.favorite ? ' on' : ''), it.favorite ? '★' : '☆');
+  fav.onclick = (ev) => { ev.stopPropagation(); toggleFav(it); };
+  const more = el('button', 'mt-btn', '⋯');
+  more.onclick = (ev) => { ev.stopPropagation(); openItemMenu(it); };
+  acts.appendChild(fav); acts.appendChild(more);
+  d.appendChild(bar); d.appendChild(acts);
+  d.onclick = () => openItem(it);
+  return d;
+}
 function renderRecent() {
   const box = $('#recent-list'); if (!box) return;
   box.innerHTML = '';
@@ -984,7 +1007,9 @@ function renderRecent() {
   const t = $('#recent-title'); if (t) t.textContent = cat ? cat.label : (S.query ? 'نتائج البحث' : 'الحديثة');
   const cl = $('#recent-clear'); if (cl) cl.hidden = !S.kindFilter && !S.query;
   renderSecAdd();
-  list.forEach(i => box.appendChild(itemRow(i)));
+  const gridKind = S.kindFilter === 'image' || S.kindFilter === 'video';
+  box.className = gridKind ? 'list grid2' : 'list';
+  list.forEach(i => box.appendChild(gridKind ? mediaTile(i) : itemRow(i)));
   if (!list.length) box.appendChild(el('div', 'empty', S.query ? ('ما لقينا شيء عن «' + S.query + '».') : 'ما فيه شيء هنا.'));
 }
 
