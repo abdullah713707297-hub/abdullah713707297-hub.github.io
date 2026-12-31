@@ -20,6 +20,17 @@ import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        /** مرجع ثابت للاختبار الآلي فقط (بناء debug يستخدمه). لا يؤثر على التطبيق المنشور. */
+        @JvmStatic
+        var instance: MainActivity? = null
+    }
+
+    /** تنفيذ JS داخل الـWebView — يُستخدم من مستقبل الاختبار فقط. */
+    fun evalJs(js: String) {
+        runOnUiThread { try { web.evaluateJavascript(js, null) } catch (e: Throwable) { } }
+    }
+
     private lateinit var web: WebView
     private val engine by lazy { BackupEngine(this) }
     private val io = Executors.newSingleThreadExecutor()
@@ -155,6 +166,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        instance = this
         web = WebView(this)
         setContentView(web)
         WebView.setWebContentsDebuggingEnabled(true)
