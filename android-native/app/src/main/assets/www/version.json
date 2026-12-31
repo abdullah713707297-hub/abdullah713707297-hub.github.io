@@ -1,8 +1,8 @@
 {
-  "version": "3.8.1",
-  "apk_version_code": 60,
+  "version": "3.8.0",
+  "apk_version_code": 59,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2026-12-31T16:35:00+03:00",
-  "notes": "تصغير مصغّرة الملف المختار وتقييدها داخل بطاقة الملف في صفحة الإضافة",
-  "versionCode": 60
+  "built": "2026-12-31T15:40:00+03:00",
+  "notes": "صفحة الإضافة: معاينة الملف + ملاحظة + زر حفظ، والإضافة ما تصير إلا بضغطه — وإصلاح اتجاه اسم الملف",
+  "versionCode": 59
 }
