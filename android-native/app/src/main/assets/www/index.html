@@ -461,17 +461,24 @@ window.onerror = function (m, src, ln, col) {
 
       <div class="card glass">
         <div class="set-row"><span>النسخة المثبّتة</span><span class="small muted" id="menu-version">—</span></div>
-        <div class="mm-about-card">
-          <div class="mm-about-head"><span class="mm-about-ico">ⓘ</span><b>عن ذاكرتي</b></div>
-          <p class="mm-about-txt">مخزنك الخاص على جوالك: تحفظ ملاحظاتك وصورك وملفاتك وروابطك وتسجيلاتك في مكان واحد، وتلاقيها ببحث عربي فوري — بدون حساب وبدون إنترنت.</p>
-          <ul class="mm-about-feats">
-            <li>نصوص وصور وملفات وروابط وتسجيلات صوتية</li>
-            <li>بحث عربي فوري، وحتى داخل نصوص الصور</li>
-            <li>تصوير ورقة وتحويلها PDF</li>
-            <li>قفل بكلمة سر، وفتح بالبصمة أو PIN</li>
-            <li>مجلدات وتصنيفات ومفضلة وسلة محذوفات</li>
-            <li>نسخة احتياطية تاخذها برا الجوال</li>
-          </ul>
+        <div class="mm-about-card" id="mm-about-card">
+          <button class="mm-about-head" id="mm-about-toggle" aria-expanded="false" aria-controls="mm-about-body">
+            <span class="mm-about-ico">ⓘ</span>
+            <b>عن ذاكرتي</b>
+            <span class="mm-about-caret" id="mm-about-caret">⌄</span>
+          </button>
+          <div class="mm-about-body" id="mm-about-body" hidden>
+            <p class="mm-about-txt">مخزنك الخاص على جوالك: تحفظ ملاحظاتك وصورك وملفاتك وروابطك وتسجيلاتك في مكان واحد، وتلاقيها ببحث عربي فوري — بدون حساب وبدون إنترنت.</p>
+            <ul class="mm-about-feats">
+              <li>نصوص وصور وملفات وروابط وتسجيلات صوتية</li>
+              <li>بحث عربي فوري، وحتى داخل نصوص الصور</li>
+              <li>تصوير ورقة وتحويلها PDF</li>
+              <li>قفل بكلمة سر، وفتح بالبصمة أو PIN</li>
+              <li>مجلدات وتصنيفات ومفضلة وسلة محذوفات</li>
+              <li>نسخة احتياطية تاخذها برا الجوال</li>
+            </ul>
+            <p class="mm-about-dev">المطوّر: عبدالله مصلح</p>
+          </div>
         </div>
         <button class="btn btn-ghost wide" id="btn-check-update" aria-label="تحديث">تحديث</button>
         <p class="hint" id="update-hint">نتأكد إذا فيه نسخة أحدث.</p>
