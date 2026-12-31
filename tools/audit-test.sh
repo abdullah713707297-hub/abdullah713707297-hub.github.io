@@ -289,7 +289,8 @@ if [ "$2" = "screens" ]; then
   adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:com.mymemory.app >/dev/null 2>&1; sleep 4
   shot sc-appinfo-icon.png
   adb shell input keyevent 3; sleep 2
-  # شجرة Download/ذاكرتي: نسخ مقروءة لكل قسم
+  # شجرة Download/ذاكرتي: نسخ مقروءة لكل قسم (نرجّع التطبيق للمقدمة أول — الخطوات اللي قبلها تطلع منه)
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 3
   jsa "try{console.log('TREE '+JSON.stringify(exportTreeNow()))}catch(e){console.log('TREEERR '+e.message)}" 8
   adb shell content query --uri content://media/external/downloads --projection _display_name:relative_path:_size > "$OUT/tree.txt" 2>&1
   # بطاقة «عن ذاكرتي»: مطوية ثم مفتوحة (فاتح ثم داكن)
