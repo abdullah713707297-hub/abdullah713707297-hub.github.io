@@ -1983,7 +1983,7 @@ async function boot() {
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   try { wire(); } catch (e) { try { window.__mmErr && window.__mmErr('WIRE: ' + (e && (e.stack || e.message))); } catch (x) { } }
-  setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 350);
+  setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 1000);
   try { await loadAll(); } catch (e) { }
   setTimeout(() => { try { scheduleBackupNudge(); } catch (e) { } }, 2500);
   setTimeout(() => {
