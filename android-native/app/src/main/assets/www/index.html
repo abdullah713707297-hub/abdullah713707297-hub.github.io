@@ -283,6 +283,28 @@ window.onerror = function (m, src, ln, col) {
       <div class="list" id="trash-list"></div>
     </section>
 
+    <!-- ADD (صفحة إضافة موحّدة لكل الأنواع) -->
+    <section class="screen tab" id="screen-add" data-screen="add" hidden>
+      <div class="am-top am-top-back"><button class="link-btn" id="add-back">‹ رجوع</button></div>
+      <h3 class="add-h" id="add-h">صورة جديدة</h3>
+      <button class="add-drop" id="add-drop">
+        <span class="add-drop-ico" id="add-drop-ico">🖼️</span>
+        <b id="add-drop-txt">اضغط لاختيار صورة من المعرض</b>
+        <small id="add-drop-sub">أو التقط صورة جديدة</small>
+      </button>
+      <textarea id="add-box" class="add-box" rows="4" placeholder="اكتب هنا…" hidden></textarea>
+      <div class="add-picked" id="add-picked" hidden>
+        <img id="add-preview" alt="">
+        <div class="ap-txt"><b id="add-picked-name">—</b><small id="add-picked-meta">—</small></div>
+      </div>
+      <label class="add-note-wrap" id="add-note-wrap" hidden>
+        <span>ملاحظة على العنصر (اختياري)</span>
+        <textarea id="add-note" rows="2" placeholder="اكتب ملاحظتك هنا…"></textarea>
+      </label>
+      <button class="btn gold wide" id="add-save" hidden>أضف الآن</button>
+      <p class="hint" id="add-status" hidden></p>
+    </section>
+
     <!-- SETTINGS -->
     <section class="screen tab" id="screen-settings" data-screen="settings" hidden>
       <button class="mm-row" id="settings-menu-row" style="margin:6px 0 10px">
