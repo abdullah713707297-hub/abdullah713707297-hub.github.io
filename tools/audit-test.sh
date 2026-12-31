@@ -399,6 +399,13 @@ if [ "$2" = "screens" ]; then
   jsa "var t=document.getElementById('mm-about-toggle');if(t)t.click()" 1
   shot sc-about-collapsed-dark.png
   jsa "try{localStorage.setItem('mm_theme','light');document.documentElement.setAttribute('data-theme','light')}catch(e){}" 1
+  # المسار الأصلي للتحديث: تنزيل الـAPK المنشور ثم نافذة التثبيت (بدون الاعتماد على شاشة الترحيب)
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 3
+  jsa "try{window.MMNative.installUpdate('https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk');console.log('UPDSTART')}catch(e){console.log('UPDERR '+e.message)}" 5
+  sleep 40
+  shot sc-upd-native-installer.png
+  adb logcat -d 2>/dev/null | grep -E "update downloaded|update-intent|update-download|UPDSTART|UPDERR" | tail -5 > "$OUT/update-native.txt"
+  cat "$OUT/update-native.txt"
   # زر التحديث: بدون نت
   adb shell svc wifi disable; adb shell svc data disable; sleep 4
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 3
