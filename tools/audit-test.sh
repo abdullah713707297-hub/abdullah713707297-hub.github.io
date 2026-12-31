@@ -105,8 +105,7 @@ tap "الحديثة" r3 || tapxy 0.75 0.17; sleep 2
 tapxy 0.25 0.17; sleep 2
 tapid search q1 || tapxy 0.5 0.25
 sleep 1; adb shell input text "audit"; sleep 2; shot 16-search.png
-# الخروج من البحث: زر الرجوع يقفل الكيبورد ثم يرجع للرئيسية
-adb shell input keyevent 4; sleep 1
+# الخروج من البحث: زر رجوع واحد (رجوعين يطلع من التطبيق كله)
 adb shell input keyevent 4; sleep 2; shot 16b-search-closed.png
 
 # menu, backup, settings, dark mode
