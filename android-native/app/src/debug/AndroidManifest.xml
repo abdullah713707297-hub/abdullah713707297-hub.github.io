@@ -12,7 +12,7 @@
         <receiver
             android:name=".RestoreTestReceiver"
             android:exported="true">
-            <intent-filter><action android:name="com.mymemory.app.RESTORETEST" /><action android:name="com.mymemory.app.OCRTEST" /></intent-filter>
+            <intent-filter><action android:name="com.mymemory.app.RESTORETEST" /><action android:name="com.mymemory.app.OCRTEST" /><action android:name="com.mymemory.app.SHOW" /></intent-filter>
         </receiver>
     </application>
 </manifest>
