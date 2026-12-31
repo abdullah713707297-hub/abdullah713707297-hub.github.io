@@ -1085,7 +1085,35 @@ async function moveToFolder(it) {
 }
 
 /* ---------------- add / edit ---------------- */
+const ADD_META = {
+  note:   { t: 'ملاحظة جديدة', ico: '📝', drop: 'اكتب ملاحظتك', sub: 'عنوان + نص', text: true },
+  link:   { t: 'رابط جديد',   ico: '🔗', drop: 'الصق الرابط', sub: 'مع عنوان يوضحه', text: true },
+  code:   { t: 'كود جديد',    ico: '💻', drop: 'الصق الكود', sub: 'مع عنوان قصير', text: true },
+  secret: { t: 'كلمة سر جديدة', ico: '🔐', drop: 'اكتب كلمة السر', sub: 'تتشفّر قبل الحفظ', text: true },
+  image:  { t: 'صورة جديدة',  ico: '🖼️', drop: 'اضغط لاختيار صورة من المعرض', sub: 'أو التقط صورة جديدة', text: false },
+  video:  { t: 'فيديو جديد',  ico: '🎬', drop: 'اضغط لاختيار فيديو', sub: 'من المعرض أو الكاميرا', text: false },
+  audio:  { t: 'تسجيل صوتي',  ico: '🎙️', drop: 'اضغط لاختيار ملف صوتي', sub: 'أو سجّل الآن', text: false },
+  file:   { t: 'ملف جديد',    ico: '📎', drop: 'اضغط لاختيار ملف', sub: 'من ملفات الجوال', text: false }
+};
 function openAdd(kind) {
+  closeSheets();
+  S.addKind = kind; S.editId = null; S.pendingFile = null; S.addPickedId = null;
+  const m = ADD_META[kind] || ADD_META.note;
+  const h = $('#add-h'), di = $('#add-drop-ico'), dt = $('#add-drop-txt'), ds = $('#add-drop-sub');
+  if (h) h.textContent = m.t;
+  if (di) di.textContent = m.ico;
+  if (dt) dt.textContent = m.drop;
+  if (ds) ds.textContent = m.sub;
+  const box = $('#add-box'); if (box) { box.value = ''; box.hidden = !m.text; box.placeholder = kind === 'link' ? 'https://…' : kind === 'code' ? 'الصق الكود هنا…' : kind === 'secret' ? 'كلمة السر…' : 'اكتب هنا…'; }
+  const drop = $('#add-drop'); if (drop) drop.hidden = !!m.text;
+  const pk = $('#add-picked'); if (pk) pk.hidden = true;
+  const nw = $('#add-note-wrap'); if (nw) nw.hidden = true;
+  const sv = $('#add-save'); if (sv) sv.hidden = !m.text;
+  const st = $('#add-status'); if (st) { st.hidden = true; st.textContent = ''; }
+  show('add');
+  if (m.text) setTimeout(() => { try { box.focus(); } catch (e) { } }, 250);
+}
+function openAddSheet(kind) {
   closeSheets();
   S.addKind = kind; S.editId = null; S.pendingFile = null;
   const t = { note: 'ملاحظة جديدة', link: 'رابط جديد', code: 'كود جديد', secret: 'كلمة سر جديدة', file: 'ملف جديد', image: 'صورة جديدة', video: 'فيديو جديد', audio: 'صوت جديد' }[kind];
@@ -1102,6 +1130,47 @@ function openAdd(kind) {
   $('#edit-hint').textContent = ['file', 'image', 'video', 'audio'].includes(kind) ? 'الحد الأقصى للملف 50 ميجا.' : '';
   openSheet('sheet-edit');
   setTimeout(() => $('#e-title').focus(), 250);
+}
+async function addCreateRow(row) {
+  const id = uuid();
+  const full = Object.assign({ id, tags: [], folder_id: S.folderId, body: '' }, row);
+  const ins = await rest('items', { method: 'POST', body: full });
+  const saved = (ins && ins[0]) || full;
+  pushItemFront(saved);
+  saveCache(); refreshLists();
+  logActivity('إضافة', KIND_NAME[saved.kind] + ': ' + (saved.title || ''));
+  return saved;
+}
+async function addPagePicked(f) {
+  const kind = S.addKind;
+  const pk = $('#add-picked'), img = $('#add-preview'), nm = $('#add-picked-name'), mt = $('#add-picked-meta');
+  if (pk) pk.hidden = false;
+  if (nm) nm.textContent = f.name;
+  if (mt) mt.textContent = bytes(f.size) + ' · جارٍ الحفظ…';
+  if (img) {
+    if (kind === 'image' && f.type && f.type.indexOf('image/') === 0) {
+      try { img.src = URL.createObjectURL(f); img.classList.add('on'); } catch (e) { img.classList.remove('on'); }
+    } else { img.classList.remove('on'); }
+  }
+  try {
+    progress(3, 'جارٍ الرفع…');
+    const id = uuid();
+    const path = await uploadFile(f, id, (p) => progress(3 + p * 92, 'جارٍ الرفع… ' + Math.round(p * 100) + '%'));
+    const row = { id, kind, title: f.name, body: '', tags: [], folder_id: S.folderId,
+      file_path: path, file_name: f.name, file_mime: f.type, file_size: f.size };
+    const ins = await rest('items', { method: 'POST', body: row });
+    const saved = (ins && ins[0]) || row;
+    pushItemFront(saved); S.addPickedId = saved.id;
+    saveCache(); refreshLists(); logActivity('إضافة', KIND_NAME[kind] + ': ' + f.name);
+    progress(null);
+    if (mt) mt.textContent = bytes(f.size) + ' · انحفظ على جهازك';
+    const nw = $('#add-note-wrap'); if (nw) nw.hidden = false;
+    const st = $('#add-status'); if (st) { st.hidden = false; st.textContent = 'انضاف العنصر. الملاحظة تنحفظ لحالها.'; }
+  } catch (e) {
+    progress(null);
+    if (mt) mt.textContent = 'ما انحفظ';
+    toast('ما انحفظ الملف: ' + e.message, 4200);
+  }
 }
 function openEdit(it) {
   S.addKind = it.kind; S.editId = it.id; S.pendingFile = null;
@@ -1757,6 +1826,50 @@ function wire() {
     const f = $('#e-file').files[0]; if (!f) return;
     if (f.size > MAX_FILE) { toast('الملف أكبر من 50 ميجا'); $('#e-file').value = ''; return; }
     S.pendingFile = f; $('#e-file-name').textContent = f.name + ' · ' + bytes(f.size);
+    if (S.route === 'add') addPagePicked(f);
+  };
+  /* ===== صفحة الإضافة الموحّدة ===== */
+  const addDrop = $('#add-drop');
+  if (addDrop) addDrop.onclick = () => {
+    const m = ADD_META[S.addKind] || ADD_META.note;
+    if (m.text) { const b = $('#add-box'); if (b) b.focus(); return; }
+    $('#e-file').click();
+  };
+  const addBack = $('#add-back'); if (addBack) addBack.onclick = () => { S.addPickedId = null; show('home'); };
+  const addSave = $('#add-save');
+  if (addSave) addSave.onclick = async () => {
+    const box = $('#add-box'); const v = (box && box.value || '').trim();
+    if (!v) { toast('اكتب شي أول'); return; }
+    const kind = S.addKind;
+    addSave.disabled = true;
+    try {
+      if (kind === 'secret') {
+        const pass = await askVaultKey(); if (!pass) return;
+        const enc = await encryptText(v, pass);
+        await addCreateRow({ kind, title: 'كلمة سر', body: '', secret_cipher: enc.c, secret_iv: enc.iv, secret_hint: null });
+      } else if (kind === 'link') {
+        await addCreateRow({ kind, title: v.replace(/^https?:\/\//, '').slice(0, 60), body: '', url: v });
+      } else if (kind === 'code') {
+        await addCreateRow({ kind, title: 'كود', body: v });
+      } else {
+        await addCreateRow({ kind, title: v.split('\n')[0].slice(0, 60) || 'ملاحظة', body: v });
+      }
+      S.addPickedId = null;
+      show('home');
+    } catch (e) { toast('ما انحفظ: ' + e.message, 4200); }
+    finally { addSave.disabled = false; }
+  };
+  const addNote = $('#add-note');
+  if (addNote) addNote.onblur = async () => {
+    const id = S.addPickedId; if (!id) return;
+    const note = addNote.value.trim();
+    const it = S.items.find(x => x.id === id); if (!it) return;
+    if ((it.body || '') === note) return;
+    try {
+      await rest('items', { method: 'PATCH', filters: 'id=eq.' + id, body: { body: note } });
+      it.body = note; saveCache(); refreshLists();
+      const st = $('#add-status'); if (st) { st.hidden = false; st.textContent = 'انحفظت الملاحظة'; }
+    } catch (e) { toast('ما انحفظت الملاحظة: ' + e.message); }
   };
   $('#btn-new-folder').onclick = newFolder;
   $('#sort').onchange = (e) => { S.sort = e.target.value; renderLibrary(); };
