@@ -79,6 +79,83 @@ if [ "$2" = "screens" ]; then
   exit 0
 fi
 
+# وضع الوظائف: نقر حقيقي عبر JS على العناصر نفسها (بدون إحداثيات)
+if [ "$2" = "flow" ]; then
+  jsc() {
+    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es js "$1" >/dev/null 2>&1
+    sleep "${2:-2}"
+  }
+  state() { jsc "console.log('FLOW $1 items='+S.items.length+' active='+activeItems().length+' trash='+trashedItems().length)" 1; }
+  shot flow-00-welcome.png
+  jsc "document.getElementById('wc-create').click()"
+  jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  shot flow-01-account-filled.png
+  jsc "document.getElementById('wc-create-go').click()" 5
+  shot flow-02-home.png
+  state after-account
+
+  # إضافة ملاحظة: زر الإضافة -> «ملاحظة» -> تعبئة -> حفظ
+  jsc "document.getElementById('btn-add-top').click()"
+  shot flow-03-addsheet.png
+  jsc "document.querySelectorAll('#sheet-add .add-grid button')[0].click()"
+  jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('e-title','ملاحظة الاختبار zxq1');s('e-body','محتوى تجريبي للفحص الآلي');return 1})()"
+  shot flow-04-editor.png
+  jsc "document.getElementById('edit-form').requestSubmit()" 5
+  shot flow-05-saved.png
+  state after-save
+  jsc "console.log('FLOW titles='+activeItems().map(function(i){return i.title}).join('|'))" 1
+
+  # البحث: لاتيني ثم عربي
+  jsc "document.getElementById('btn-search-top').click()"
+  jsc "(function(){var x=document.getElementById('search');x.value='zxq1';x.dispatchEvent(new Event('input'));return 1})()" 3
+  shot flow-06-search-latin.png
+  jsc "(function(){var x=document.getElementById('search');x.value='الاختبار';x.dispatchEvent(new Event('input'));return 1})()" 3
+  shot flow-07-search-arabic.png
+  jsc "console.log('FLOW search-hits='+document.querySelectorAll('#recent-list .item').length)" 1
+  jsc "(function(){var x=document.getElementById('search');x.value='zzzznotfound';x.dispatchEvent(new Event('input'));return 1})()" 3
+  shot flow-08-search-empty.png
+  jsc "console.log('FLOW search-empty-hits='+document.querySelectorAll('#recent-list .item').length)" 1
+  jsc "document.getElementById('btn-clear-search').click()" 1
+  jsc "show('home')" 2
+
+  # فتح العنصر ثم تعديله
+  jsc "document.querySelectorAll('#home-recent .item')[0].click()" 3
+  shot flow-09-item-open.png
+  jsc "closeSheets();show('home')" 2
+  jsc "document.querySelectorAll('#home-recent .item')[0].querySelectorAll('button')[1].click()" 2
+  shot flow-10-item-menu.png
+  jsc "document.querySelectorAll('#list-body .item')[0].click()" 3
+  jsc "(function(){var x=document.getElementById('e-title');x.value='ملاحظة معدلة zxq1';x.dispatchEvent(new Event('input'));return 1})()"
+  shot flow-11-edit-open.png
+  jsc "document.getElementById('edit-form').requestSubmit()" 5
+  shot flow-12-edited.png
+  jsc "console.log('FLOW after-edit titles='+activeItems().map(function(i){return i.title}).join('|'))" 1
+
+  # حذف ناعم ثم استعادة
+  jsc "document.querySelectorAll('#home-recent .item')[0].querySelectorAll('button')[1].click()" 2
+  jsc "document.querySelectorAll('#list-body .item')[3].click()" 4
+  shot flow-13-deleted.png
+  state after-delete
+  jsc "show('trash')" 3
+  shot flow-14-trash.png
+  jsc "console.log('FLOW trash-rows='+document.querySelectorAll('#trash-list .item').length)" 1
+  jsc "document.querySelectorAll('#trash-list .item')[0].querySelectorAll('button')[0].click()" 4
+  shot flow-15-restored-trash.png
+  jsc "show('home')" 3
+  shot flow-16-restored-home.png
+  state after-restore
+
+  # الثبات: إغلاق التطبيق وفتحه — لازم العنصر يبقى
+  adb shell am force-stop com.mymemory.app; sleep 2
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 9
+  shot flow-17-after-restart.png
+  jsc "console.log('FLOW after-restart items='+S.items.length+' active='+activeItems().length+' title='+activeItems().map(function(i){return i.title}).join('|'))" 1
+  adb logcat -d 2>/dev/null | grep -E "FLOW " | tail -20 > "$OUT/flow-log.txt"
+  adb logcat -d 2>/dev/null | grep -E "chromium|MyMemory" | tail -30 > "$OUT/flow-console.txt"
+  cat "$OUT/flow-log.txt"
+  exit 0
+fi
+
 # 1) «لدي حساب» ببريد غير مسجّل: لازم يدخل والبيانات تبقى (ما أحد ينقفل برا بياناته)
 tap "لدي حساب" w0 || tapxy 0.5 0.71; sleep 3; shot 00d-signin-sheet.png
 tapid wc-si-email f0 || tapxy 0.5 0.58; adb shell input text "abdullah@test.com"; sleep 1
