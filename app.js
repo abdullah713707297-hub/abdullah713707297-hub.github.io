@@ -297,7 +297,7 @@ function show(name, noPush) {
   if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
   const sbEl = $('.searchbar.home-search');
-  if (sbEl) sbEl.classList.toggle('on', name === 'recent');
+  if (sbEl) sbEl.classList.toggle('on', name === 'recent' && !!S.searchOpen);
   syncBottomNav();
   const fabEl = document.getElementById('btn-add-fab');
   if (fabEl) fabEl.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(name);
@@ -2018,7 +2018,14 @@ function wire() {
   };
   const btnMenu = $('#btn-menu'); if (btnMenu) btnMenu.onclick = () => show('menu');
   const btnSearch = $('#btn-search');
-  if (btnSearch) btnSearch.onclick = () => { S.query = ''; S.kindFilter = null; show('recent'); setTimeout(() => { const si = $('#search'); if (si) { try { si.focus(); } catch (e) { } } }, 180); };
+  if (btnSearch) btnSearch.onclick = () => {
+    S.searchOpen = true; S.query = ''; S.kindFilter = null;
+    show('recent');
+    setTimeout(() => {
+      const sb = $('.searchbar.home-search'); if (sb) sb.classList.add('on');
+      const si = $('#search'); if (si) { try { si.focus(); } catch (err) { } }
+    }, 180);
+  };
   const mSearch = $('#menu-search');
   if (mSearch) mSearch.onclick = () => { S.query = ''; show('recent'); setTimeout(() => { const si = $('#search'); if (si) { try { si.focus(); } catch (e) { } } }, 200); };
   const addHero = $('#add-hero'); if (addHero) addHero.onclick = () => openSheet('sheet-add');
