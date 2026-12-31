@@ -21,6 +21,19 @@
     <text x="60" y="30" text-anchor="middle" font-size="30" font-weight="800" textLength="100" lengthAdjust="spacingAndGlyphs">ذاكرتي</text>
   </symbol>
 </svg>
+<script>
+window.onerror = function (m, src, ln, col) {
+  try {
+    var b = document.getElementById('boot');
+    if (b) { b.classList.remove('hide'); }
+    var d = document.getElementById('boot-err') || document.createElement('div');
+    d.id = 'boot-err';
+    d.style.cssText = 'position:fixed;inset-inline:10px;bottom:16px;z-index:9999;background:#7a1020;color:#fff;font:11px/1.5 monospace;padding:8px;border-radius:8px;direction:ltr;white-space:pre-wrap';
+    d.textContent = 'ERR: ' + m + ' @' + ln + ':' + col;
+    document.body.appendChild(d);
+  } catch (e) { }
+};
+</script>
 <div id="boot" class="boot">
   <img class="boot-art" src="bg-memory.jpg" alt="">
   <div class="boot-veil"></div>
