@@ -61,12 +61,19 @@ if [ "$2" = "update" ]; then
     echo SHEET_STUCK; return 1
   }
   tap_update() {
-    adb shell input swipe 160 570 160 250 260; sleep 2
-    uidump "drawerscroll"
-    if tapp "upd$1" "تحديث"; then return 0; fi
-    adb shell input swipe 160 570 160 250 260; sleep 2
-    uidump "drawerscroll2"
-    tapp "upd${1}b" "تحديث"
+    for k in 1 2 3 4; do
+      uidump "upd_$1_$k"
+      C=$(python3 tools/tap_text.py "تحديث" 2>/dev/null | tail -1)
+      echo "TAPUPD_$1_$k=$C"
+      case "$C" in
+        [0-9]*" "[0-9]*)
+          Y=${C##* }
+          if [ "$Y" -lt 615 ]; then adb shell input tap $C; echo "TAPPED_$1"; return 0; fi
+          ;;
+      esac
+      adb shell input swipe 160 560 160 250 250; sleep 2
+    done
+    echo "TAPUPD_FAIL_$1"; return 1
   }
   open_drawer() {
     for i in 1 2 3; do
@@ -131,9 +138,12 @@ if [ "$2" = "update" ]; then
   # صلاحية التثبيت ممنوحة مسبقًا حتى تظهر نافذة التثبيت نفسها لا شاشة الصلاحية
   adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow; sleep 2
   adb shell input keyevent 3; sleep 2
-  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 5
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1
+  waitfor online "القائمة"
+  sleep 2
+  close_sheet
   open_drawer
-  tapp update-on "تحديث"
+  tap_update on
   sleep 55; shot upd-5-installer.png
   uidump installer
   tapp install "Install" || tapp install2 "تثبيت" || tapp install3 "تحديث" || adb shell input keyevent 66
