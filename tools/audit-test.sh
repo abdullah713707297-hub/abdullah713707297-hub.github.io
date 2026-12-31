@@ -64,6 +64,9 @@ if [ "$2" = "screens" ]; then
   jsa "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
   jsa "document.getElementById('wc-create-go').click()" 6
   shot sc-00b-aboutbox.png
+  jsa "closeSheets();document.getElementById('boot').classList.remove('hide')" 2
+  shot sc-00c-splash.png
+  jsa "document.getElementById('boot').classList.add('hide')" 1
   adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "closeSheets()" | base64 -w0)" >/dev/null 2>&1
   sleep 2; shot sc-00-home.png
   showscr() {
