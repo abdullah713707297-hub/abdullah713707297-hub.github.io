@@ -439,6 +439,22 @@ class MainActivity : AppCompatActivity() {
             File(filesDir, "app/" + name.replace("/", "_")).writeBytes(Base64.decode(b64, Base64.NO_WRAP))
         }
 
+        /** كتابة ملفات كبيرة على أجزاء (بدون base64 لكامل الملف في الذاكرة). */
+        @JavascriptInterface fun beginAppFile(name: String) {
+            try { File(filesDir, "app").mkdirs(); File(filesDir, "app/" + name.replace("/", "_")).delete() } catch (e: Exception) { }
+        }
+
+        @JavascriptInterface fun appendAppFile(name: String, b64: String): Boolean {
+            return try {
+                File(filesDir, "app/" + name.replace("/", "_")).appendBytes(android.util.Base64.decode(b64, android.util.Base64.NO_WRAP))
+                true
+            } catch (e: Exception) { writeErr("appendAppFile", e); false }
+        }
+
+        @JavascriptInterface fun endAppFile(name: String): Long {
+            return try { File(filesDir, "app/" + name.replace("/", "_")).length() } catch (e: Exception) { 0L }
+        }
+
         @JavascriptInterface fun getAppFile(name: String): String {
             val f = File(filesDir, "app/" + name.replace("/", "_"))
             if (!f.exists()) return ""
