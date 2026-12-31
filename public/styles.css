@@ -739,3 +739,43 @@ html[data-theme="light"] .add-box{background:#fff;border-color:rgba(16,60,44,.16
   background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--gold2);padding:0;flex:0 0 auto}
 html[data-theme="light"] .hm-head .hm-menu{background:#fff;border-color:rgba(16,60,44,.14);color:#0d3b2e}
 .hm-tools{display:none !important}
+
+/* ===== أيقونات Lucide ===== */
+.lu{display:block;margin:0 auto}
+.hc-ico{display:grid;place-items:center;color:#fff}
+.hcard.c-teal .hc-ico{color:#7ff0d3}
+.hcard.c-purple .hc-ico{color:#c3a6ff}
+.hcard.c-amber .hc-ico{color:#ffd27a}
+.hcard.c-pink .hc-ico{color:#ff9ec0}
+.hcard.c-green .hc-ico{color:#8ff0b6}
+.hcard.c-blue .hc-ico{color:#9ec6ff}
+.hcard.c-rose .hc-ico{color:#ff9fb6}
+.hcard.c-violet .hc-ico{color:#c9a6ff}
+.bn span{display:grid;place-items:center;color:inherit}
+.bn.on span{color:var(--gold2)}
+.bn-add span{display:grid;place-items:center;color:#1a1405}
+.hm-bell span{display:grid;place-items:center}
+.hm-menu span{display:grid;place-items:center}
+.mm-ico .lu{margin:0}
+
+/* ===== حركات هادئة (بأسلوب react-bits، CSS خالص) ===== */
+@keyframes mmFloatGrad{0%{background-position:0% 0%}50%{background-position:100% 60%}100%{background-position:0% 0%}}
+body{background-image:radial-gradient(120% 80% at 20% 0%,rgba(217,183,106,.10),transparent 60%),
+  radial-gradient(120% 90% at 85% 20%,rgba(51,214,180,.08),transparent 60%);
+  background-size:200% 200%;animation:mmFloatGrad 26s ease-in-out infinite}
+html[data-theme="light"] body{background-image:radial-gradient(120% 80% at 20% 0%,rgba(16,60,44,.06),transparent 60%),
+  radial-gradient(120% 90% at 85% 20%,rgba(217,183,106,.10),transparent 60%)}
+@media (prefers-reduced-motion: reduce){body{animation:none}}
+.hcard,.mm-row,.chip,.bn,.btn{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
+.hcard:active,.mm-row:active,.chip:active,.btn:active{transform:scale(.985)}
+.hcard{box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.hcard:active{box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@keyframes mmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.screen.tab:not([hidden]){animation:mmIn .26s ease both}
+@media (prefers-reduced-motion: reduce){section.screen.tab:not([hidden]){animation:none}}
+@keyframes mmShine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.hm-greet b{background:linear-gradient(90deg,var(--gold2),#fff6dd,var(--gold2));background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:mmShine 7s linear infinite}
+html[data-theme="light"] .hm-greet b{background:linear-gradient(90deg,#8a6a1f,#c9a34e,#8a6a1f);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion: reduce){.hm-greet b{animation:none}}
