@@ -191,10 +191,6 @@ window.onerror = function (m, src, ln, col) {
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
-      <button class="add-hero" id="add-hero">
-        <span class="ah-plus">+</span>
-        <span class="ah-txt"><b>أضف شيئًا جديدًا</b><small>صورة، ملاحظة، ملف… يبدأ من هنا</small></span>
-      </button>
       <div class="hm-grid" id="cat-grid"></div>
       <div class="card glass hm-sync">
         <span class="hs-ico">☁</span>
@@ -210,6 +206,7 @@ window.onerror = function (m, src, ln, col) {
     <!-- RECENT / FILTERED -->
     <section class="screen tab" id="screen-recent" data-screen="recent" hidden>
       <div class="section-head"><h4 id="recent-title">الحديثة</h4><button class="link-btn" id="recent-clear" hidden>إلغاء التصفية</button></div>
+      <div class="sec-add" id="sec-add" hidden></div>
       <div class="list" id="recent-list"></div>
     </section>
 
