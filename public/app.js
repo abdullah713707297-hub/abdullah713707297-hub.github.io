@@ -1720,7 +1720,7 @@ function wire() {
     let head = sec.querySelector('.section-head');
     if (!head) { head = el('div', 'section-head', '<h4>' + NAV_TITLES[nm] + '</h4>'); sec.prepend(head); }
     if (!head.querySelector('.nav-back')) {
-      const b = el('button', 'nav-back', '‹');
+      const b = el('button', 'nav-back', '›');
       b.setAttribute('aria-label', 'رجوع');
       b.onclick = () => goBack();
       head.prepend(b);
