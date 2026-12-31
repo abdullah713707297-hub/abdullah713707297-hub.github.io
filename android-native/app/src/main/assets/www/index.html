@@ -169,29 +169,29 @@ window.onerror = function (m, src, ln, col) {
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app" hidden>
   <header class="topbar app-top hm-head">
-    <button class="hm-menu" id="btn-menu" aria-label="القائمة"><span data-ic="ellipsis-vertical"></span></button>
-    <button class="hm-avatar" id="hm-avatar" aria-label="ملفي"><img src="bg-memory.jpg" alt=""></button>
-    <div class="hm-greet">
-      <b id="hm-hello">مساء الخير</b>
-      <span>مرحباً بعودتك</span>
+    <div class="hm-top">
+      <button class="hm-menu" id="btn-menu" aria-label="القائمة"><span data-ic="ellipsis-vertical"></span></button>
+      <button class="hm-avatar" id="hm-avatar" aria-label="ملفي"><img src="bg-memory.jpg" alt=""></button>
+      <div class="hm-greet">
+        <b id="hm-hello">مساء الخير</b>
+        <span>مرحباً بعودتك</span>
+      </div>
+      <button class="hm-bell" id="btn-bell" aria-label="التنبيهات"><span data-ic="bell"></span><i class="bell-dot" id="bell-dot" hidden></i></button>
     </div>
-    <button class="hm-bell" id="btn-bell" aria-label="التنبيهات"><span data-ic="bell"></span><i class="bell-dot" id="bell-dot" hidden></i></button>
+    <div class="searchbar home-search on" id="searchbar">
+      <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
+      <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+    </div>
   </header>
 
 
-  <div class="searchbar home-search" id="searchbar">
-    <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
-    <button class="icon-btn" id="btn-clear-search" hidden>×</button>
-  </div>
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
-      <div class="hm-chips">
-        <button class="chip-f on" data-chip="all">الكل</button>
-        <button class="chip-f" data-chip="image">الصور</button>
-        <button class="chip-f" data-chip="file">الملفات</button>
-        <button class="chip-f" data-chip="new">الأحدث</button>
-      </div>
+      <button class="add-hero" id="add-hero">
+        <span class="ah-plus">+</span>
+        <span class="ah-txt"><b>أضف شيئًا جديدًا</b><small>صورة، ملاحظة، ملف… يبدأ من هنا</small></span>
+      </button>
       <div class="hm-grid" id="cat-grid"></div>
       <div class="card glass hm-sync">
         <span class="hs-ico">☁</span>
@@ -382,13 +382,6 @@ window.onerror = function (m, src, ln, col) {
     </section>
   </main>
 
-  <nav class="bnav">
-    <button class="bn on" data-tab="home" aria-label="الرئيسية"><span data-ic="house"></span><i>الرئيسية</i></button>
-    <button class="bn" data-tab="recent" aria-label="العناصر"><span data-ic="layout-grid"></span><i>العناصر</i></button>
-    <button class="bn-add" id="btn-add-fab" aria-label="إضافة"><span data-ic="plus"></span></button>
-    <button class="bn" data-vault="1" aria-label="المحفوظات"><span data-ic="lock"></span><i>المحفوظات</i></button>
-    <button class="bn" data-tab="settings" aria-label="الإعدادات"><span data-ic="settings"></span><i>الإعدادات</i></button>
-  </nav>
 
     <!-- MENU (full page) -->
     <section class="screen tab" id="screen-menu" data-screen="menu" hidden>
@@ -446,6 +439,11 @@ window.onerror = function (m, src, ln, col) {
         <button class="mm-row" data-tab="aboutme" aria-label="من أنا">
           <span class="mm-ico">👤</span>
           <span class="mm-txt"><b>من أنا</b><small>عبدالله مصلح · قصتي ورسالتي</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" id="menu-vault" aria-label="المحفوظات المشفرة">
+          <span class="mm-ico" data-ic="lock"></span>
+          <span class="mm-txt"><b>المحفوظات المشفرة</b><small>كل ما قفلته بكلمة سر</small></span>
           <span class="mm-chev">‹</span>
         </button>
         <button class="mm-row" data-tab="favorites" aria-label="المفضلة">
