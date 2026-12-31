@@ -143,19 +143,16 @@
       <p>مخزنك الخاص لكل ما يهمك</p>
     </div>
     <div class="head-actions">
-      <button class="round-btn" id="btn-menu" aria-label="القائمة">☰</button>
       <button class="round-btn" id="btn-bell" aria-label="التنبيهات">🔔<i class="bell-dot" id="bell-dot" hidden></i></button>
+      <div class="head-pill">
+        <button class="pill-btn" id="btn-search-hdr" aria-label="البحث">⌕</button>
+        <span class="pill-sep"></span>
+        <button class="pill-btn" id="btn-menu" aria-label="القائمة">☰</button>
+      </div>
     </div>
   </header>
 
-  <div class="quickbar" id="quickbar">
-    <button class="qb on" data-tab="home" aria-label="الرئيسية"><span>⌂</span><i>الرئيسية</i></button>
-    <button class="qb" data-tab="recent" aria-label="الحديثة"><span>◷</span><i>الحديثة</i></button>
-    <button class="qb" data-tab="library" aria-label="المجلدات"><span>▤</span><i>المجلدات</i></button>
-    <button class="qb" data-tab="backup" aria-label="النسخ الاحتياطي"><span>⛁</span><i>النسخ</i></button>
-    <button class="qb" id="btn-search-top" aria-label="البحث"><span>⌕</span><i>البحث</i></button>
-    <button class="qb qb-add" id="btn-add-top" aria-label="إضافة"><span>+</span><i>إضافة</i></button>
-  </div>
+  <button class="fab" id="btn-add-fab" aria-label="إضافة جديدة">+</button>
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
@@ -347,6 +344,21 @@
       </div>
 
       <div class="mm-list">
+        <button class="mm-row" data-tab="home" aria-label="الرئيسية">
+          <span class="mm-ico">⌂</span>
+          <span class="mm-txt"><b>الرئيسية</b><small>الأقسام وآخر ما حفظت</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" data-tab="recent" aria-label="الحديثة">
+          <span class="mm-ico">◷</span>
+          <span class="mm-txt"><b>الحديثة</b><small>كل ما حفظته بالترتيب</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" data-tab="library" aria-label="المجلدات">
+          <span class="mm-ico">▤</span>
+          <span class="mm-txt"><b>المجلدات</b><small>رتّب حفظك في مجلدات</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
         <button class="mm-row" data-tab="backup" aria-label="النسخ الاحتياطي والاستعادة">
           <span class="mm-ico">☁</span>
           <span class="mm-txt"><b>النسخ الاحتياطي والاستعادة</b><small>نسخة مشفّرة ترجّع لك بياناتك</small></span>
