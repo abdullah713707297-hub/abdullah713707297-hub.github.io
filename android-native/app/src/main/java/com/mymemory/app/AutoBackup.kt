@@ -3,8 +3,11 @@ package com.mymemory.app
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.MediaStore
 import android.os.Build
 import android.os.Environment
 import java.io.File
@@ -63,38 +66,93 @@ object AutoBackup {
         if (on) scheduleNext(c) else am.cancel(pi)
     }
 
-    /** يبني النسخة الآن. يرجع مسار الملف، أو نص الخطأ. */
+    private const val REL = "Download/ذاكرتي-نسخ"
+    private val PROJ = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.DATE_ADDED)
+
+    /** يبني النسخة الآن في مجلد Download/ذاكرتي-نسخ العام. يرجع "OK:..." أو "NO_DATA"/"ERR:...". */
     fun runNow(c: Context): String {
         val snap = File(c.filesDir, "app/snapshot.json")
         if (!snap.exists() || snap.length() < 10L) return "NO_DATA"
         val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(Date())
-        val out = File(folder(), "نسخة-$stamp.mmbackup")
+        val name = "نسخة-$stamp.mmbackup"
+        val json = String(snap.readBytes(), Charsets.UTF_8)
+        val email = Regex("\\"account_email\\"\\s*:\\s*\\"([^\\"]*)\\"").find(json)?.groupValues?.get(1)
+            ?: Regex("\\"email\\"\\s*:\\s*\\"([^\\"]*)\\"").find(json)?.groupValues?.get(1) ?: ""
         return try {
-            val json = String(snap.readBytes(), Charsets.UTF_8)
-            FileOutputStream(out).use { fos ->
-                BackupEngine(c).writeBackup(fos, null, null, null, json, null,
-                    (Regex("\"account_email\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.get(1)
-                        ?: Regex("\"email\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.get(1) ?: "")) { _, _, _ -> }
+            if (Build.VERSION.SDK_INT >= 29) {
+                val res = c.contentResolver
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, REL)
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                val uri = res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: return "ERR: ما قدرنا ننشئ الملف في مجلد التنزيلات"
+                try {
+                    res.openOutputStream(uri)?.use { out ->
+                        BackupEngine(c).writeBackup(out, null, null, null, json, null, email) { _, _, _ -> }
+                    } ?: throw java.io.IOException("openOutputStream null")
+                    val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                    res.update(uri, done, null, null)
+                } catch (e: Exception) {
+                    try { res.delete(uri, null, null) } catch (x: Exception) { }
+                    throw e
+                }
+            } else {
+                val out = File(folder(), name)
+                FileOutputStream(out).use { fos ->
+                    BackupEngine(c).writeBackup(fos, null, null, null, json, null, email) { _, _, _ -> }
+                }
             }
-            prune()
+            prune(c)
             c.getSharedPreferences("mm", Context.MODE_PRIVATE).edit().putLong("auto_bk_at", System.currentTimeMillis()).apply()
-            android.util.Log.i("MyMemory", "auto backup wrote ${out.absolutePath} ${out.length()}")
-            out.absolutePath
+            android.util.Log.i("MyMemory", "auto backup wrote $name")
+            "OK: $name"
         } catch (e: Exception) {
             android.util.Log.i("MyMemory", "auto backup failed $e")
-            try { out.delete() } catch (x: Exception) { }
             "ERR: ${e.message}"
         }
     }
 
+    /** عدد النسخ التلقائية الموجودة فعلًا في مجلد التنزيلات العام. */
+    fun count(c: Context): Int {
+        if (Build.VERSION.SDK_INT >= 29) {
+            return try {
+                val res = c.contentResolver
+                val sel = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?"
+                res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, PROJ, sel, arrayOf("$REL%", "نسخة-%"), null)?.use { it.count } ?: 0
+            } catch (e: Exception) { 0 }
+        }
+        return folder().listFiles { f -> f.isFile && f.name.startsWith("نسخة-") }?.size ?: 0
+    }
+
     /** يخلي أحدث KEEP نسخ تلقائية ويحذف الباقي. ما يمس النسخ اللي سوّاها المستخدم بنفسه. */
-    fun prune(): Int {
+    fun prune(c: Context): Int {
+        if (Build.VERSION.SDK_INT >= 29) {
+            return try {
+                val res = c.contentResolver
+                val sel = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?"
+                val rows = mutableListOf<Pair<Long, Long>>()
+                res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, PROJ, sel, arrayOf("$REL%", "نسخة-%"),
+                    MediaStore.MediaColumns.DATE_ADDED + " DESC")?.use { cur ->
+                    while (cur.moveToNext()) rows.add(cur.getLong(0) to cur.getLong(2))
+                }
+                var removed = 0
+                rows.drop(KEEP).forEach { (id, _) ->
+                    val uri = android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
+                    if (res.delete(uri, null, null) > 0) removed++
+                }
+                removed
+            } catch (e: Exception) { 0 }
+        }
         val files = folder().listFiles { f -> f.isFile && f.name.startsWith("نسخة-") && f.name.endsWith(".mmbackup") }
             ?.sortedByDescending { it.lastModified() } ?: return 0
         var removed = 0
         files.drop(KEEP).forEach { if (it.delete()) removed++ }
         return removed
     }
+
 }
 
 class AutoBackupReceiver : BroadcastReceiver() {
