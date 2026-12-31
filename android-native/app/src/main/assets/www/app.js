@@ -408,7 +408,9 @@ function renderBackupCard() {
   set('#bk-size', last ? bytes(last.bytes) : '—');
   set('#bk-enc', last ? (last.encrypted ? 'نعم' : 'لا') : '—');
   set('#bk-last', last ? ('آخر نسخة: ' + when(last.created_at) + ' · ' + bytes(last.bytes)) : 'ما سويت نسخة بعد');
-  const sb = $('#btn-share-backup'); if (sb) sb.hidden = !last;
+  let hasNative = false;
+  try { hasNative = !!(window.MMNative && window.MMNative.hasLastBackup && window.MMNative.hasLastBackup()); } catch (e) { }
+  const sb = $('#btn-share-backup'); if (sb) sb.hidden = !(last || hasNative);
 }
 
 async function renderClean() {
