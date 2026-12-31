@@ -221,6 +221,10 @@ if [ "$2" = "screens" ]; then
   showscr menu; shot sc-menu-light.png
   jsa "try{localStorage.setItem('mm_theme','dark');document.documentElement.setAttribute('data-theme','dark')}catch(e){}" 1
   showscr menu; shot sc-menu-dark.png
+  showscr settings; shot sc-settings-dark.png
+  jsa "try{localStorage.setItem('mm_theme','light');document.documentElement.setAttribute('data-theme','light')}catch(e){}" 1
+  showscr settings; shot sc-settings-light.png
+  showscr menu; shot sc-menu-light2.png
   showscr "show('home')"
   shot sc-99-home-again.png
   # عرض جوال أحدث (360dp) للتأكد إن الرأس ما ينكسر
