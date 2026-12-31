@@ -24,7 +24,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: echo "$KEYSTORE_B64" | base64 -d > android-native/android.keystore
-      - name: Build a release APK at vc=62 (same signing key, for the real update test)
+      - name: Build the debug APK (harness bridge) and a release APK at vc=62 (update test)
         working-directory: android-native
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
@@ -32,8 +32,10 @@ jobs:
           KS_ALIAS: mymemory
         run: |
           set -e
+          gradle assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app-release.apk"
           gradle assembleRelease -Pvc=62 -Pvn=3.8.5-native --no-daemon --stacktrace
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/app-release.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/app-release62.apk"
       - name: Feature tour on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
