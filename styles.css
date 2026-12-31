@@ -831,7 +831,7 @@ html[data-theme="light"] .hm-ico .bell-dot{box-shadow:0 0 0 2px #fff}
 .hcard,.mm-row,.chip,.btn{transition:transform .32s var(--spring),box-shadow .32s var(--spring),background-color .22s ease}
 section.screen.tab:not([hidden]){animation:mmIn .3s var(--spring) both}
 .hcard{touch-action:pan-y;will-change:transform}
-.hcard.dragging{transform:scale(1.04);z-index:6;box-shadow:0 18px 34px rgba(0,0,0,.35);transition:none}
+.hcard.dragging{transform:scale(1.04);z-index:6;box-shadow:0 18px 34px rgba(0,0,0,.35);transition:none;pointer-events:none}
 html[data-theme="light"] .hcard.dragging{box-shadow:0 18px 34px rgba(16,60,44,.18)}
 @media (prefers-reduced-motion: reduce){
   .hcard,.mm-row,.chip,.btn{transition:none}
