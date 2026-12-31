@@ -462,44 +462,53 @@ function animCount(node, to, suffix) {
   };
   window.requestAnimationFrame(step);
 }
+const DRAG = { card: null, grid: null, sx: 0, sy: 0, moved: false };
+function dragFinish() {
+  const c = DRAG.card, grid = DRAG.grid, moved = DRAG.moved;
+  DRAG.card = null; DRAG.grid = null; DRAG.moved = false;
+  if (!c) return;
+  c.classList.remove('dragging');
+  c.style.transform = '';
+  if (moved && grid) {
+    c.dataset.dragged = '1';
+    const order = Array.prototype.map.call(grid.children, x => x.dataset.key).filter(Boolean);
+    LS.set('mm_cat_order', order);
+    setTimeout(() => { delete c.dataset.dragged; }, 500);
+    toast('انحفظ الترتيب');
+  }
+}
 function initCardDrag(grid) {
-  let dragEl = null, sx = 0, sy = 0, moved = false;
+  if (!initCardDrag._bound) {
+    window.addEventListener('pointerup', dragFinish);
+    window.addEventListener('pointercancel', dragFinish);
+    initCardDrag._bound = true;
+  }
   grid.querySelectorAll('.hcard').forEach(card => {
     card.addEventListener('pointerdown', e => {
       if (e.button && e.button !== 0) return;
-      dragEl = card; sx = e.clientX; sy = e.clientY; moved = false;
+      DRAG.card = card; DRAG.grid = grid; DRAG.sx = e.clientX; DRAG.sy = e.clientY; DRAG.moved = false;
     });
     card.addEventListener('pointermove', e => {
-      if (dragEl !== card) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (!moved) {
+      if (DRAG.card !== card) return;
+      const dx = e.clientX - DRAG.sx, dy = e.clientY - DRAG.sy;
+      if (!DRAG.moved) {
         if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return; /* سحب أفقي فقط حتى يبقى التمرير شغال */
-        moved = true; card.classList.add('dragging');
+        DRAG.moved = true; card.classList.add('dragging');
       }
       card.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      const under = document.elementFromPoint(e.clientX, e.clientY);
-      const other = under && under.closest ? under.closest('.hcard') : null;
-      if (other && other !== card && other.parentElement === grid) {
+      /* البطاقة المسحوبة تغطي النقطة، فنقرأ كل العناصر تحتها ونأخذ أول بطاقة غيرها */
+      const stack = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+      let other = null;
+      for (let i = 0; i < stack.length; i++) {
+        const h = stack[i].closest ? stack[i].closest('.hcard') : null;
+        if (h && h !== card && h.parentElement === grid) { other = h; break; }
+      }
+      if (other) {
         const kids = Array.prototype.slice.call(grid.children);
         if (kids.indexOf(other) < kids.indexOf(card)) grid.insertBefore(card, other);
         else grid.insertBefore(card, other.nextSibling);
       }
     });
-    const end = () => {
-      if (dragEl !== card) return;
-      dragEl = null;
-      card.classList.remove('dragging');
-      card.style.transform = '';
-      if (moved) {
-        card.dataset.dragged = '1';
-        const order = Array.prototype.map.call(grid.children, x => x.dataset.key).filter(Boolean);
-        LS.set('mm_cat_order', order);
-        setTimeout(() => { delete card.dataset.dragged; }, 500);
-        toast('انحفظ الترتيب');
-      }
-    };
-    card.addEventListener('pointerup', end);
-    card.addEventListener('pointercancel', end);
   });
 }
 function resetCardOrder() { LS.set('mm_cat_order', null); renderHome(); toast('رجعت البطاقات لترتيبها الأصلي'); }
