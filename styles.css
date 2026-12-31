@@ -690,3 +690,6 @@ html[data-theme="light"] .bnav{background:rgba(255,255,255,.97);border-color:rgb
 .chip-f{padding:6px 13px;font-size:11.5px}
 .hm-storage{padding:12px;margin:0 0 8px;border-radius:18px}
 .hm-sync{padding:10px 12px;margin-bottom:6px;border-radius:18px}
+
+.am-top-back{justify-content:flex-start}
+.am-top-back .link-btn{white-space:nowrap;min-width:auto}
