@@ -702,3 +702,5 @@ html[data-theme="light"] .bnav{background:rgba(255,255,255,.97);border-color:rgb
   line-height:1;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--gold2);padding:0}
 html[data-theme="light"] .hm-menu{background:#fff;border-color:rgba(16,60,44,.14);color:#0d3b2e}
 .app{padding-bottom:calc(158px + var(--safe-b,0px))}
+
+.profile-card p{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
