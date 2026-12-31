@@ -50,7 +50,7 @@ if [ "$2" = "me" ]; then
   adb push ocr-test.png /sdcard/Download/ocr-test.png >/dev/null 2>&1
   adb shell am broadcast -a com.mymemory.app.OCRTEST -n com.mymemory.app/.RestoreTestReceiver --es path "/sdcard/Download/ocr-test.png" >/dev/null 2>&1
   sleep 12
-  adb logcat -d 2>/dev/null | grep -E "OCR_(RAW|PRE|TEST)" | tail -6 > "$OUT/ocr-test.txt"
+  adb logcat -d 2>/dev/null | grep -E "OCR_(RAW|PRE|TEST|P4|P11|UP2)" | tail -8 > "$OUT/ocr-test.txt"
   cat "$OUT/ocr-test.txt"
   exit 0
 fi
@@ -218,7 +218,7 @@ tap "المحذوفات" lo6 || tapxy 0.85 0.5; sleep 2; shot 66-trash-after-log
 adb push ocr-test.png /sdcard/Download/ocr-test.png >/dev/null 2>&1
 adb shell am broadcast -a com.mymemory.app.OCRTEST -n com.mymemory.app/.RestoreTestReceiver --es path "/sdcard/Download/ocr-test.png" >/dev/null 2>&1
 sleep 12
-adb logcat -d 2>/dev/null | grep -E "OCR_(RAW|PRE|TEST)" | tail -6 > "$OUT/ocr-test.txt"
+adb logcat -d 2>/dev/null | grep -E "OCR_(RAW|PRE|TEST|P4|P11|UP2)" | tail -8 > "$OUT/ocr-test.txt"
 cat "$OUT/ocr-test.txt"
 
 # الحساب إلزامي: ما فيه «تخطي» — نتأكد إن شاشة الترحيب ما فيها زر تخطي
