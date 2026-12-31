@@ -1975,11 +1975,9 @@ function exportTreeNow() {
     if (it.kind === 'secret' || it.locked || it.secret) continue;   // المقفّل/المشفّر ما يطلع مكشوف
     const sec = TREE_SECTION[it.kind] || 'ملفات';
     const base = (it.title || it.file_name || ('عنصر-' + it.id)).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
-    if (it.file_path && it.file_name) out.push({ section: sec, name: it.file_name, src: it.file_path, text: '' });
-    else {
-      const body = it.kind === 'link' ? (it.url || it.body || '') : (it.body || '');
-      out.push({ section: sec, name: base + '.txt', text: (it.title ? it.title + '\n\n' : '') + body });
-    }
+    const note = (it.title ? it.title + '\n\n' : '') + (it.kind === 'link' ? (it.url || '') : (it.body || ''));
+    if (it.file_path && it.file_name) out.push({ section: sec, name: it.file_name, src: it.file_path, text: note + '\n\n[الملف الأصلي محفوظ داخل النسخة الاحتياطية]' });
+    else out.push({ section: sec, name: base + '.txt', text: note });
   }
   try { return JSON.parse(window.MMNative.exportTree(JSON.stringify(out)) || '{}'); } catch (e) { return { ok: 0, fail: 0 }; }
 }
