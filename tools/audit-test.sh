@@ -142,6 +142,45 @@ if [ "$2" = "flow2" ]; then
   exit 0
 fi
 
+# وضع التنقّل: رجوع من كل شاشة، القائمة، زر الرجوع في أندرويد، والورق
+if [ "$2" = "nav" ]; then
+  jsc() {
+    B=$(printf '%s' "$1" | base64 -w0)
+    adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$B" >> "$OUT/js-errors.txt" 2>&1
+    sleep "${2:-2}"
+  }
+  jsc "document.getElementById('wc-create').click()"
+  jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jsc "document.getElementById('wc-create-go').click()" 5
+  jsc "quickAdd({kind:'note',title:'ملاحظة تنقّل',body:'نص',file:null})" 4
+  shot nav-01-home.png
+  jsc "show('menu')" 2; shot nav-02-menu.png
+  jsc "document.querySelector('#screen-menu [data-tab=recent]').click()" 2; shot nav-03-recent.png
+  jsc "console.log('NAV recent-backchip='+!!document.querySelector('#screen-recent .nav-back')+' route='+S.route)" 1
+  jsc "document.querySelector('#screen-recent .nav-back').click()" 2; shot nav-04-after-backchip.png
+  jsc "console.log('NAV after-backchip route='+S.route+' stack='+NAV.length)" 1
+  # زر الرجوع في أندرويد من شاشة فرعية
+  jsc "show('menu')" 1; jsc "document.querySelector('#screen-menu [data-tab=favorites]').click()" 2; shot nav-05-favorites.png
+  adb shell input keyevent 4; sleep 2; shot nav-06-kb-back.png
+  jsc "console.log('NAV after-kb-back route='+S.route)" 1
+  # كل الشاشات الفرعية: وجود زر الرجوع
+  for pair in library:library trash:trash clean:clean backup:backup settings:settings about:about aboutme:aboutme; do
+    nm=${pair%%:*}; scr=${pair##*:}
+    jsc "show('$scr')" 2; shot "nav-07-$nm.png"
+    jsc "console.log('NAV chip-$nm='+!!document.querySelector('#screen-$nm .nav-back')+' title='+(document.querySelector('#screen-$nm .section-head h4')||{}).textContent)" 1
+  done
+  # ورقة الإضافة: رجوع يقفل الورقة ويبقى في نفس الشاشة
+  jsc "show('home')" 1; jsc "document.getElementById('btn-add-fab').click()" 2; shot nav-08-sheet-open.png
+  adb shell input keyevent 4; sleep 2; shot nav-09-sheet-closed.png
+  jsc "console.log('NAV sheet-open-after-back='+!!document.querySelector('.sheet:not([hidden])')+' route='+S.route)" 1
+  # عنوان الرأس يرجّع للرئيسية
+  jsc "show('trash')" 1; jsc "document.querySelector('.app-top .head-center').click()" 2
+  jsc "console.log('NAV head-tap route='+S.route)" 1
+  adb logcat -d 2>/dev/null | grep -E "NAV " | tail -25 > "$OUT/nav-log.txt"
+  cat "$OUT/nav-log.txt"
+  exit 0
+fi
+
 # وضع الوظائف: نقر حقيقي عبر JS على العناصر نفسها (بدون إحداثيات)
 if [ "$2" = "flow" ]; then
   jsc() {
