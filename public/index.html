@@ -169,6 +169,7 @@ window.onerror = function (m, src, ln, col) {
 <!-- ============ APP SHELL ============ -->
 <div class="app" id="app" hidden>
   <header class="topbar app-top hm-head">
+    <button class="hm-menu" id="btn-menu" aria-label="القائمة">⋮</button>
     <button class="hm-avatar" id="hm-avatar" aria-label="ملفي"><img src="bg-memory.jpg" alt=""></button>
     <div class="hm-greet">
       <b id="hm-hello">مساء الخير</b>
@@ -178,12 +179,9 @@ window.onerror = function (m, src, ln, col) {
   </header>
 
 
-  <div class="hm-tools" id="hm-tools">
-    <div class="searchbar home-search" id="searchbar">
-      <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
-      <button class="icon-btn" id="btn-clear-search" hidden>×</button>
-    </div>
-    <button class="hm-menu" id="btn-menu" aria-label="القائمة">⋮</button>
+  <div class="searchbar home-search" id="searchbar">
+    <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
+    <button class="icon-btn" id="btn-clear-search" hidden>×</button>
   </div>
   <main class="screens" id="main">
     <!-- HOME -->
@@ -195,11 +193,6 @@ window.onerror = function (m, src, ln, col) {
         <button class="chip-f" data-chip="new">الأحدث</button>
       </div>
       <div class="hm-grid" id="cat-grid"></div>
-      <div class="card glass hm-storage">
-        <div class="row between"><span class="small muted">مساحة التخزين</span><span class="small" id="st-total-line">—</span></div>
-        <div class="bar"><i id="st-bar"></i></div>
-        <div class="row between small muted"><span id="st-storage">0 B</span><span id="st-free">—</span></div>
-      </div>
       <div class="card glass hm-sync">
         <span class="hs-ico">☁</span>
         <div class="hs-txt"><b>النسخ التلقائي</b><small id="st-sync">—</small></div>
@@ -410,6 +403,16 @@ window.onerror = function (m, src, ln, col) {
       </div>
 
       <div class="mm-list">
+        <button class="mm-row" id="menu-search" aria-label="البحث">
+          <span class="mm-ico">⌕</span>
+          <span class="mm-txt"><b>البحث</b><small>ابحث في كل ما حفظته</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
+        <button class="mm-row" id="menu-storage" aria-label="مساحة التخزين">
+          <span class="mm-ico">▦</span>
+          <span class="mm-txt"><b>مساحة التخزين</b><small id="menu-storage-line">—</small></span>
+          <span class="mm-chev">‹</span>
+        </button>
         <button class="mm-row" data-tab="home" aria-label="الرئيسية">
           <span class="mm-ico">⌂</span>
           <span class="mm-txt"><b>الرئيسية</b><small>الأقسام وآخر ما حفظت</small></span>
