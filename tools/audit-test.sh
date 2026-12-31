@@ -451,10 +451,13 @@ if [ "$2" = "screens" ]; then
   adb logcat -d 2>/dev/null | grep -o "GRID .*" | tail -1 > "$OUT/grid.txt"
   jsa "document.querySelector('#recent-list .media-tile').click()" 3
   shot sc-images-viewer.png
-  adb shell input keyevent 4; sleep 2
-  jsa "document.getElementById('btn-theme')&&0;document.documentElement.setAttribute('data-theme','dark');document.body.classList.add('dark')" 2
-  jsa "show('recent')" 2
-  sleep 1; shot sc-images-grid-dark.png
+  jsa "closeImageViewer()" 2
+  jsa "applyTheme('dark')" 3
+  jsa "S.kindFilter='image';S.query='';show('recent')" 3
+  sleep 2; shot sc-images-grid-dark.png
+  jsa "console.log('GRIDDARK theme='+document.documentElement.dataset.theme+' tiles='+document.querySelectorAll('#recent-list .media-tile').length)" 1
+  adb logcat -d 2>/dev/null | grep -o "GRIDDARK .*" | tail -1 >> "$OUT/grid.txt"
+  jsa "applyTheme('light')" 2
   jsa "document.getElementById('btn-check-update').click()" 10
   shot sc-update-check.png
   jsa "console.log('UPHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
