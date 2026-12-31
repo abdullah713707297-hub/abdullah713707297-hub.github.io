@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
     private var voiceRecorder: android.media.MediaRecorder? = null
     private var voiceFile: File? = null
     private var photoUri: Uri? = null
+    private var filePathCallback: android.webkit.ValueCallback<Array<Uri>>? = null
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) js("MM.onCapture('voice','', '', 0)")
@@ -58,6 +59,26 @@ class MainActivity : AppCompatActivity() {
                 js("MM.onCapture('photo', ${JSONObject.quote(name)}, ${JSONObject.quote("صورة " + name)}, ${dest.length()})")
             } catch (e: Exception) { writeErr("photo", e); js("MM.onCapture('photo','', '', 0)") }
         }
+    }
+
+    /** نتيجة منتقي الملفات لصفحات الويب (<input type=file>) — بدونه الضغط على «اختر صورة» ما يفتح شي */
+    private val pickFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val cb = filePathCallback
+        filePathCallback = null
+        if (cb == null) return@registerForActivityResult
+        if (res.resultCode != android.app.Activity.RESULT_OK) { cb.onReceiveValue(null); return@registerForActivityResult }
+        val data = res.data
+        val uris: Array<Uri>? = try {
+            when {
+                data?.clipData != null -> {
+                    val cd = data.clipData!!
+                    Array(cd.itemCount) { cd.getItemAt(it).uri }
+                }
+                data?.data != null -> arrayOf(data.data!!)
+                else -> null
+            }
+        } catch (e: Exception) { null }
+        cb.onReceiveValue(uris)
     }
 
     private val createDoc = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
@@ -197,6 +218,37 @@ class MainActivity : AppCompatActivity() {
             override fun onConsoleMessage(m: android.webkit.ConsoleMessage?): Boolean {
                 if (m != null) android.util.Log.i("MyMemoryJS", m.message() + " @" + m.lineNumber())
                 return true
+            }
+            override fun onShowFileChooser(
+                view: WebView?,
+                callback: android.webkit.ValueCallback<Array<Uri>>?,
+                params: FileChooserParams?
+            ): Boolean {
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = callback
+                val accept = (params?.acceptTypes ?: emptyArray()).filter { it.contains("/") }
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = accept.firstOrNull() ?: "*/*"
+                    if (accept.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, accept.toTypedArray())
+                }
+                val chooser = Intent.createChooser(intent, "اختر من الجهاز")
+                // كاميرا إضافية لمّا يكون المطلوب صور
+                if (accept.isEmpty() || accept.any { it.startsWith("image/") }) {
+                    try {
+                        val f = File(cacheDir, "cap_" + System.currentTimeMillis() + ".jpg")
+                        val u = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, packageName + ".fileprovider", f)
+                        val cam = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                            putExtra(android.provider.MediaStore.EXTRA_OUTPUT, u)
+                            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam))
+                    } catch (e: Exception) { }
+                }
+                return try { pickFile.launch(chooser); true } catch (e: Exception) {
+                    filePathCallback = null
+                    false
+                }
             }
             override fun onJsAlert(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean {
                 androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
