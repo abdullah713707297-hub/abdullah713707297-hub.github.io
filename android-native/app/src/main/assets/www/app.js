@@ -296,6 +296,8 @@ function show(name, noPush) {
   if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
   if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
+  const dbd = document.getElementById('drawer-backdrop');
+  if (dbd) dbd.hidden = name !== 'menu';
   const sbEl = $('.searchbar.home-search');
   if (sbEl) sbEl.classList.toggle('on', name === 'recent' && !!S.searchOpen);
   syncBottomNav();
@@ -2017,6 +2019,8 @@ function wire() {
     if (open) $('#search').focus();
   };
   const btnMenu = $('#btn-menu'); if (btnMenu) btnMenu.onclick = () => show('menu');
+  const dbd2 = document.getElementById('drawer-backdrop');
+  if (dbd2) dbd2.onclick = () => show(S.route === 'menu' ? 'home' : S.route);
   const btnSearch = $('#btn-search');
   if (btnSearch) btnSearch.onclick = () => {
     S.searchOpen = true; S.query = ''; S.kindFilter = null;
