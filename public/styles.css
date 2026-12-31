@@ -868,15 +868,25 @@ html[data-theme="light"] .hcard.dragging{box-shadow:0 18px 34px rgba(16,60,44,.1
 #drawer-backdrop{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(2,6,16,.55);backdrop-filter:blur(2px);z-index:65}
 #drawer-backdrop[hidden]{display:none!important}
 #screen-menu{position:fixed;top:0;bottom:0;right:0;left:auto;width:86%;max-width:380px;z-index:70;
-  padding:calc(10px + env(safe-area-inset-top) + var(--safe-b,0px)) 12px calc(14px + env(safe-area-inset-bottom));
+  padding:calc(14px + env(safe-area-inset-top) + var(--safe-b,0px)) 12px calc(14px + env(safe-area-inset-bottom));
   border-radius:26px 0 0 26px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   background:linear-gradient(180deg,var(--navy3),var(--navy2));
   box-shadow:-24px 0 60px rgba(0,0,0,.55);animation:drawerIn .24s cubic-bezier(.2,.9,.25,1)}
 html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3f7ff)}
 @keyframes drawerIn{from{transform:translateX(100%);opacity:.55}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#screen-menu{animation:none}}
-#screen-menu .mm-head{padding:6px 4px 10px;border-radius:0;background:transparent;box-shadow:none;gap:8px}
-#screen-menu .mm-head::after{display:none}
+#screen-menu .mm-head{padding:12px 12px 13px;border-radius:20px;gap:9px;margin:2px 0 10px;overflow:hidden;
+  background:radial-gradient(circle at 88% -12%, rgba(217,183,106,.30), transparent 56%),
+    linear-gradient(140deg,#0f6a50 0%,#0a3f31 55%,#062a20 100%);
+  box-shadow:0 14px 30px rgba(6,42,32,.30);border:1px solid rgba(217,183,106,.22)}
+#screen-menu .mm-head::after{display:block}
+#screen-menu .mm-badge{flex:0 0 44px;width:44px;height:44px;border-radius:50%;overflow:hidden;padding:0;background:#0a3b2e;
+  border:1.5px solid rgba(217,183,106,.62);box-shadow:0 6px 14px rgba(0,0,0,.28)}
+#screen-menu .mm-badge img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+#screen-menu .mm-title{color:#fff}
+#screen-menu .mm-tag{color:rgba(255,255,255,.78)}
+#screen-menu .mm-theme,#screen-menu .mm-close{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#fff}
+#screen-menu #menu-storage-line{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
 #screen-menu .mm-title{font-size:17px}
 #screen-menu .mm-tag{font-size:10px}
 #screen-menu .mm-badge{flex:0 0 38px;width:38px;height:38px;border-radius:13px}
