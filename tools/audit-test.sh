@@ -32,7 +32,8 @@ adb shell pm grant com.mymemory.app android.permission.RECORD_AUDIO
 adb shell pm grant com.mymemory.app android.permission.CAMERA
 adb shell am force-stop com.mymemory.app
 adb shell am start -n com.mymemory.app/.MainActivity
-sleep 9
+sleep 2; shot sc-00-boot.png
+sleep 7
 # first run: welcome screen + local account
 shot 00-welcome.png
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
@@ -62,7 +63,10 @@ if [ "$2" = "screens" ]; then
   tapid wc-last f2 || tapxy 0.5 0.57; adb shell input text "Musleh"; sleep 1
   tapid wc-email f3 || tapxy 0.5 0.69; adb shell input text "abdullah@test.com"; sleep 1
   adb shell input keyevent 4; sleep 2
-  tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 4; shot sc-00-home.png
+  tapid wc-create-go w2 || tapxy 0.46 0.878; sleep 5
+  shot sc-00b-aboutbox.png
+  adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "closeSheets()" | base64 -w0)" >/dev/null 2>&1
+  sleep 2; shot sc-00-home.png
   showscr() {
     adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es screen "$1" >/dev/null 2>&1
     sleep 3
@@ -157,6 +161,10 @@ if [ "$2" = "nav" ]; then
   jsc "document.getElementById('wc-create').click()"
   jsc "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
   jsc "document.getElementById('wc-create-go').click()" 5
+  jsc "console.log('NAV aboutbox-first-open='+!!document.querySelector('#sheet-aboutbox:not([hidden])'))" 1
+  shot nav-00-aboutbox.png
+  jsc "document.getElementById('abx-ok').click()" 2
+  jsc "console.log('NAV aboutbox-after-ok='+!!document.querySelector('#sheet-aboutbox:not([hidden])')+' seen='+LS.get('aboutbox_seen'))" 1
   jsc "quickAdd({kind:'note',title:'ملاحظة تنقّل',body:'نص',file:null})" 4
   shot nav-01-home.png
   jsc "show('menu')" 2; shot nav-02-menu.png
@@ -206,6 +214,8 @@ if [ "$2" = "flow" ]; then
   shot flow-01-account-filled.png
   jsc "document.getElementById('wc-create-go').click()" 5
   shot flow-02-home.png
+  jsc "console.log('FLOW aboutbox='+!!document.querySelector('#sheet-aboutbox:not([hidden])'))" 1
+  jsc "closeSheets()" 1
   state after-account
 
   # إضافة ملاحظة: زر الإضافة -> «ملاحظة» -> تعبئة -> حفظ
