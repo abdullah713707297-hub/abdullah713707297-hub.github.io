@@ -360,7 +360,7 @@ function itemRow(it, opts = {}) {
         : (it.body || '').slice(0, 70);
   row.innerHTML = `
     <div class="ico">${KIND_ICON[it.kind] || '📄'}</div>
-    <div class="meta"><b>${esc(it.title || KIND_NAME[it.kind] || 'بدون عنوان')}</b><span>${esc(sub)} · ${when(it.created_at)}</span></div>
+    <div class="meta"><b dir="auto">${esc(it.title || KIND_NAME[it.kind] || 'بدون عنوان')}</b><span>${esc(sub)} · ${when(it.created_at)}</span></div>
     <div class="act">${opts.trash
       ? `<button data-act="restore" title="استعادة">↺</button><button data-act="purge" title="حذف نهائي">🗑</button>`
       : `<button data-act="fav" title="مفضلة">${it.favorite ? '★' : '☆'}</button><button data-act="menu" title="خيارات">⋯</button>`}
@@ -1099,7 +1099,80 @@ async function downloadFile(path, name) {
 }
 
 /* ---------------- item view ---------------- */
-async function openItem(it) {
+
+/* ---------------- عارض الصور بملء الشاشة ---------------- */
+let VZ = null;
+function imgvApply() {
+  const img = $('#imgv-img'); if (!img || !VZ) return;
+  img.style.transform = 'translate(' + VZ.x + 'px,' + VZ.y + 'px) scale(' + VZ.s + ')';
+}
+async function openImageViewer(it) {
+  const v = $('#imgv'); if (!v) return;
+  const img = $('#imgv-img'), t = $('#imgv-title');
+  if (t) t.textContent = it.title || it.file_name || 'صورة';
+  try {
+    const url = await signedUrl(it.file_path);
+    if (img) img.src = url;
+  } catch (e) { toast('ما فتحنا الصورة: ' + e.message); return; }
+  VZ = { s: 1, x: 0, y: 0, it: it };
+  imgvApply();
+  v.hidden = false; v.classList.add('on');
+  const opts = $('#imgv-opts');
+  if (opts) opts.onclick = () => { closeImageViewer(); openItemSheet(it); };
+}
+function closeImageViewer() {
+  const v = $('#imgv'); if (!v) return;
+  v.classList.remove('on'); v.hidden = true;
+  const img = $('#imgv-img'); if (img) { img.removeAttribute('src'); img.style.transform = ''; }
+  VZ = null;
+}
+function initImageViewer() {
+  const v = $('#imgv'); if (!v) return;
+  const x = $('#imgv-x'); if (x) x.onclick = closeImageViewer;
+  const img = $('#imgv-img');
+  const pts = new Map(); let start = null, base = null;
+  const dist = () => { const a = Array.from(pts.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+  v.addEventListener('pointerdown', (e) => {
+    if (!VZ) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { v.setPointerCapture(e.pointerId); } catch (err) { }
+    if (pts.size >= 2) { base = { d: dist(), s: VZ.s }; start = null; }
+    else { start = { x: e.clientX, y: e.clientY, sx: VZ.x, sy: VZ.y }; }
+  });
+  v.addEventListener('pointermove', (e) => {
+    if (!VZ || !pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2 && base && base.d) {
+      VZ.s = Math.min(5, Math.max(1, base.s * (dist() / base.d)));
+      imgvApply();
+    } else if (pts.size === 1 && start) {
+      VZ.x = start.sx + (e.clientX - start.x);
+      VZ.y = start.sy + (e.clientY - start.y);
+      imgvApply();
+    }
+  });
+  const up = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) base = null;
+    if (pts.size === 0) {
+      start = null;
+      if (VZ && VZ.s <= 1.02) { VZ.s = 1; VZ.x = 0; VZ.y = 0; imgvApply(); }
+    }
+  };
+  v.addEventListener('pointerup', up);
+  v.addEventListener('pointercancel', up);
+  v.addEventListener('dblclick', () => {
+    if (!VZ) return;
+    if (VZ.s > 1.05) { VZ.s = 1; VZ.x = 0; VZ.y = 0; } else { VZ.s = 2.5; }
+    imgvApply();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && VZ) closeImageViewer(); });
+}
+function openItem(it) {
+  if (it && it.kind === 'image' && it.file_path) { openImageViewer(it); return; }
+  return openItemSheet(it);
+}
+async function openItemSheet(it) {
   const box = $('#item-body');
   box.innerHTML = `<div class="iv-head"><h3>${esc(it.title || KIND_NAME[it.kind])}</h3>
     <div class="row gap"><button class="icon-btn" id="iv-close">×</button></div></div>
@@ -2298,6 +2371,7 @@ async function boot() {
     }
   } catch (e) { }
   applyTheme(LS.get('mm_theme', 'dark'));
+  try { initImageViewer(); } catch (e) { }
   S.lang = LS.get('mm_lang', 'ar');
   if (S.lang === 'en') setTimeout(() => applyLang('en'), 400);
   const av = $('#app-version'); if (av) av.textContent = VERSION;
