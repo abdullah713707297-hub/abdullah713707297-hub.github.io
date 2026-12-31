@@ -289,6 +289,50 @@ if [ "$2" = "screens" ]; then
   adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:com.mymemory.app >/dev/null 2>&1; sleep 4
   shot sc-appinfo-icon.png
   adb shell input keyevent 3; sleep 2
+  # شجرة Download/ذاكرتي: نسخ مقروءة لكل قسم
+  jsa "try{console.log('TREE '+JSON.stringify(exportTreeNow()))}catch(e){console.log('TREEERR '+e.message)}" 8
+  adb shell content query --uri content://media/external/downloads --projection _display_name:relative_path:_size > "$OUT/tree.txt" 2>&1
+  # بطاقة «عن ذاكرتي»: مطوية ثم مفتوحة (فاتح ثم داكن)
+  showscr menu
+  jsa "var d=document.getElementById('screen-menu');if(d)d.scrollTop=d.scrollHeight" 2
+  shot sc-about-collapsed-light.png
+  jsa "var t=document.getElementById('mm-about-toggle');if(t)t.click()" 2
+  jsa "var d=document.getElementById('screen-menu');if(d)d.scrollTop=d.scrollHeight" 1
+  shot sc-about-open-light.png
+  jsa "try{localStorage.setItem('mm_theme','dark');document.documentElement.setAttribute('data-theme','dark')}catch(e){}" 1
+  showscr menu
+  jsa "var t=document.getElementById('mm-about-toggle');if(t)t.click()" 1
+  jsa "var d=document.getElementById('screen-menu');if(d)d.scrollTop=d.scrollHeight" 2
+  shot sc-about-open-dark.png
+  jsa "var t=document.getElementById('mm-about-toggle');if(t)t.click()" 1
+  shot sc-about-collapsed-dark.png
+  jsa "try{localStorage.setItem('mm_theme','light');document.documentElement.setAttribute('data-theme','light')}catch(e){}" 1
+  # زر التحديث: بدون نت
+  adb shell svc wifi disable; adb shell svc data disable; sleep 4
+  showscr menu
+  jsa "document.getElementById('btn-check-update').click()" 10
+  shot sc-update-offline.png
+  jsa "console.log('OFFLINEHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
+  adb logcat -d 2>/dev/null | grep -o "OFFLINEHINT.*" | tail -1 >> "$OUT/update-hint.txt"
+  adb shell svc wifi enable; adb shell svc data enable; sleep 8
+  # زر التحديث: إذن التثبيت غير مفعّل
+  adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES ignore >/dev/null 2>&1
+  showscr menu
+  jsa "document.getElementById('btn-check-update').click()" 10
+  shot sc-update-needperm.png
+  jsa "console.log('PERMHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
+  adb logcat -d 2>/dev/null | grep -o "PERMHINT.*" | tail -1 >> "$OUT/update-hint.txt"
+  adb shell input keyevent 4; sleep 2
+  adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1
+  # زر التحديث: نسخة أحدث معلنة (مانيفست اختبار) → تنزيل ثم شاشة التثبيت
+  jsa "try{localStorage.setItem('mm_update_url','https://abdullah713707297-hub.github.io/updtest.json')}catch(e){}" 1
+  showscr menu
+  jsa "document.getElementById('btn-check-update').click()" 30
+  shot sc-update-installer.png
+  jsa "console.log('UPDHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
+  adb logcat -d 2>/dev/null | grep -o "UPDHINT.*" | tail -1 >> "$OUT/update-hint.txt"
+  adb shell dumpsys package com.mymemory.app | grep -E "versionCode|versionName" > "$OUT/installed-version.txt" 2>&1
+  jsa "try{localStorage.removeItem('mm_update_url')}catch(e){}" 1
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 4
   adb logcat -d 2>/dev/null | grep -E "chromium.*CONSOLE" | tail -30 > "$OUT/console.txt"
   adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
