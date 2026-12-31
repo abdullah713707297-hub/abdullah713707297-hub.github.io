@@ -33,7 +33,7 @@ adb shell pm grant com.mymemory.app android.permission.RECORD_AUDIO
 adb shell pm grant com.mymemory.app android.permission.CAMERA
 adb shell am force-stop com.mymemory.app
 adb shell am start -n com.mymemory.app/.MainActivity
-sleep 2; shot sc-00-boot.png
+for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13; do shot sc-burst-$i.png; sleep 0.35; done
 sleep 7
 # first run: welcome screen + local account
 shot 00-welcome.png
