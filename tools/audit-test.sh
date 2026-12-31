@@ -137,6 +137,42 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "enc" ]; then
+  # تجربة فعلية للنسخة المشفّرة على المحاكي: نسخ ← فحص أن المحتوى غير مقروء ← قائمة ← مسح الأصل ← استرجاع
+  jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 10
+  shot enc-0-home.png
+  adb shell mkdir -p /sdcard/Download/mmt
+  adb shell "echo mymemory-enc-test-123 > /sdcard/Download/mmt/a.txt"
+  adb shell "echo second-file-456 > /sdcard/Download/mmt/b.txt"
+  adb shell "ls -l /sdcard/Download/mmt" > "$OUT/enc-src.txt" 2>&1
+  # ١) نسخة مشفّرة
+  jsa "try{window.MMNative.encBackup('test@example.com','testpass123');console.log('ENCB_START')}catch(e){console.log('ENCB_ERR '+e.message)}" 3
+  sleep 55
+  adb logcat -d 2>/dev/null | grep -o "encbackup done: .*" | tail -1 > "$OUT/enc-backup.txt"
+  adb shell "ls -R /sdcard/Download/'My Memory Backup'" > "$OUT/enc-tree.txt" 2>&1
+  # ٢) هل ينقرأ المحتوى بدون كلمة السر؟
+  adb shell "grep -rl mymemory-enc-test /sdcard/Download/'My Memory Backup' 2>/dev/null" > "$OUT/enc-leak.txt" 2>&1
+  # ٣) الفهرس بكلمة سر خطأ
+  jsa "try{console.log('ENCL_BAD '+window.MMNative.encList('test@example.com','wrongpass'))}catch(e){console.log('ENCL_BAD_ERR '+e.message)}" 3
+  sleep 6
+  adb logcat -d 2>/dev/null | grep -o "ENCL_BAD.*" | tail -1 > "$OUT/enc-list-bad.txt"
+  # ٤) الفهرس الصحيح ثم مسح الأصل والاسترجاع
+  jsa "try{var L=JSON.parse(window.MMNative.encList('test@example.com','testpass123'));var n=L.map(function(o){return o.stored});console.log('ENCL_OK '+n.length);window.MMNative.encRestore('test@example.com','testpass123',JSON.stringify(n),'keepboth');console.log('ENCR_START')}catch(e){console.log('ENCR_ERR '+e.message)}" 3
+  sleep 50
+  adb shell "cat /sdcard/Download/mmt/a.txt" > "$OUT/enc-restored-a.txt" 2>&1
+  adb shell "cat /sdcard/Download/mmt/b.txt" > "$OUT/enc-restored-b.txt" 2>&1
+  adb shell "ls -l /sdcard/Download/mmt" > "$OUT/enc-restored-ls.txt" 2>&1
+  adb logcat -d 2>/dev/null | grep -E "encbackup done|encrestore done|ENCL|ENCB|ENCR" | tail -8 > "$OUT/enc-log.txt"
+  adb shell rm -rf /sdcard/Download/mmt
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "tree" ]; then
   jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
   adb shell pm clear com.mymemory.app >/dev/null 2>&1
