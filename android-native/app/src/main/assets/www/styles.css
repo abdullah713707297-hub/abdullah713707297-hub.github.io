@@ -946,6 +946,8 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 .bk-hero-txt{margin:0;font-size:11px;line-height:1.75;color:rgba(255,255,255,.80)}
 .bk-hero .btn-gold{width:100%}
 .bk-hero .bk-restore{margin-top:2px}
+.bk-card .btn.wide + .btn.wide{margin-top:10px}
+.bk-card .btn.wide{margin-bottom:0}
 .bk-card{margin:0 0 10px;padding:14px;border-radius:20px;background:var(--glass2);border:1px solid var(--line);
   box-shadow:0 10px 24px rgba(16,60,44,.06)}
 .bk-card-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap;row-gap:8px}
