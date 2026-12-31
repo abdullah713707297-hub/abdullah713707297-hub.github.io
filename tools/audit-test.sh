@@ -60,6 +60,14 @@ if [ "$2" = "update" ]; then
     done
     echo SHEET_STUCK; return 1
   }
+  tap_update() {
+    adb shell input swipe 160 570 160 250 260; sleep 2
+    uidump "drawerscroll"
+    if tapp "upd$1" "تحديث"; then return 0; fi
+    adb shell input swipe 160 570 160 250 260; sleep 2
+    uidump "drawerscroll2"
+    tapp "upd${1}b" "تحديث"
+  }
   open_drawer() {
     for i in 1 2 3; do
       tapp "menu$i" "القائمة" || adb shell input tap 32 63
@@ -117,7 +125,7 @@ if [ "$2" = "update" ]; then
   close_sheet
   open_drawer
   shot upd-3-drawer.png
-  tapp update-off "تحديث"
+  tap_update off
   sleep 9; shot upd-4-offline.png
   adb shell svc wifi enable; adb shell svc data enable; sleep 14
   # صلاحية التثبيت ممنوحة مسبقًا حتى تظهر نافذة التثبيت نفسها لا شاشة الصلاحية
