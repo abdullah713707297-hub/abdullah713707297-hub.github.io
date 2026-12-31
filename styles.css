@@ -570,3 +570,9 @@ html[data-theme="dark"] .app-top .icon-btn{color:#7ff0d2;border-color:rgba(217,1
 .qb i{font-style:normal;font-size:8.5px;font-weight:700;color:var(--muted);line-height:1}
 .qb.on i{color:inherit}
 .qb-add span{font-size:22px}
+
+/* ---------- رأس مضغوط: البحث جنب القائمة، بلا شريط أزرار ---------- */
+.app-top{padding:10px 12px;gap:8px}
+.head-center h1{font-size:21px;letter-spacing:0}
+.head-center p{font-size:10px;opacity:.85}
+@media (max-width:339px){ .app-top .head-center p{display:none} }
