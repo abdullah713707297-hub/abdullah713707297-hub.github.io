@@ -75,7 +75,7 @@ if [ "$2" = "screens" ]; then
   showscr "show('home')"
   shot sc-99-home-again.png
   # عرض جوال أحدث (360dp) للتأكد إن الرأس ما ينكسر
-  adb shell wm size 1080x2400 >/dev/null 2>&1; adb shell wm density 480 >/dev/null 2>&1; sleep 5
+  adb shell wm size 360x800 >/dev/null 2>&1; adb shell wm density 160 >/dev/null 2>&1; sleep 5
   { adb shell wm size; adb shell wm density; } > "$OUT/screen-size.txt" 2>&1; cat "$OUT/screen-size.txt"
   showscr home; shot sc-360-home.png
   showscr menu; shot sc-360-menu.png
