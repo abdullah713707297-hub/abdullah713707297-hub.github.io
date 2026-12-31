@@ -487,6 +487,20 @@ window.onerror = function (m, src, ln, col) {
 <!-- ============ SHEETS ============ -->
 <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
 
+<div class="sheet" id="sheet-account" hidden>
+  <div class="sheet-handle"></div>
+  <h3>الحساب</h3>
+  <div class="card glass profile-card" style="margin:0 0 12px">
+    <div class="avatar" id="ac-avatar">ذ</div>
+    <div><b id="ac-name">—</b><p class="small muted" id="ac-email">—</p></div>
+  </div>
+  <button class="mm-row" id="ac-signout">
+    <span class="mm-ico">↩</span>
+    <span class="mm-txt"><b>تسجيل الخروج</b><small>بياناتك وعناصرك تبقى على جهازك</small></span>
+  </button>
+  <button class="btn ghost" id="ac-close" style="margin-top:12px">إغلاق</button>
+</div>
+
 <div class="sheet sheet-about" id="sheet-aboutbox" hidden>
   <div class="sheet-handle"></div>
   <div class="abx-hero">
