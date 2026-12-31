@@ -1,8 +1,8 @@
 {
-  "version": "3.8.2",
-  "apk_version_code": 61,
+  "version": "3.8.3",
+  "apk_version_code": 62,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2026-12-31T18:18:00+03:00",
-  "notes": "ورقة ⋯ صارت بلاطات خفيفة (بدون معاينة) — وحذف مربع البحث من الشاشات — وتنزيل الملفات صار يشتغل فعليًا",
-  "versionCode": 61
+  "built": "2026-12-31T18:35:00+03:00",
+  "notes": "أيقونة التطبيق من خلفيته — وقائمة ⋮ صارت درج جانبي مرتب — مع بلاطات ⋯ وإصلاح التنزيل وحذف مربع البحث",
+  "versionCode": 62
 }
