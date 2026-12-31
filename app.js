@@ -1830,6 +1830,8 @@ function wire() {
   const btnMenu = $('#btn-menu'); if (btnMenu) btnMenu.onclick = () => show('menu');
   const mSearch = $('#menu-search');
   if (mSearch) mSearch.onclick = () => { S.query = ''; show('recent'); setTimeout(() => { const si = $('#search'); if (si) { try { si.focus(); } catch (e) { } } }, 200); };
+  const addHero = $('#add-hero'); if (addHero) addHero.onclick = () => openSheet('sheet-add');
+  const mVault = $('#menu-vault'); if (mVault) mVault.onclick = () => { S.kindFilter = 'secret'; show('recent'); };
   const mStore = $('#menu-storage');
   if (mStore) mStore.onclick = () => {
     const line = $('#menu-storage-line');
