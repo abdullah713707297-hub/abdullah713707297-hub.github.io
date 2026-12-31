@@ -203,4 +203,89 @@ object EncryptedBackup {
             return JSONArray(String(plain, Charsets.UTF_8))
         }
     }
+
+    // ---------- نسخة كاملة ----------
+
+    fun backupAll(ctx: Context, email: String, password: String, onProgress: ((Int, Int) -> Unit)? = null): JSONObject {
+        val key = deriveKey(email, password)
+        val root = ensureTree().absolutePath
+        val engine = BackupEngine(ctx)
+        val files = engine.collect().filter { !it.path.startsWith(root) && !it.path.contains("/$ROOT_NAME/") }
+        val items = JSONArray()
+        var done = 0
+        var bytes = 0L
+        val errors = JSONArray()
+        for (e in files) {
+            val src = if (e.path.startsWith(BackupEngine.APP_PREFIX))
+                File(File(ctx.filesDir, "app"), e.path.removePrefix(BackupEngine.APP_PREFIX))
+            else File(e.path)
+            if (!src.isFile) continue
+            try {
+                val cat = categoryFor(e.path, null)
+                val (out, meta) = encryptFile(src, key, cat)
+                items.put(meta.put("stored", out.name))
+                bytes += out.length()
+            } catch (ex: Exception) {
+                errors.put(JSONObject().put("path", e.path).put("error", ex.message ?: "خطأ"))
+            }
+            done++
+            onProgress?.invoke(done, files.size)
+        }
+        writeIndex(key, items)
+        return JSONObject()
+            .put("ok", errors.length() == 0)
+            .put("count", items.length())
+            .put("bytes", bytes)
+            .put("folder", root)
+            .put("errors", errors)
+    }
+
+    fun listItems(email: String, password: String): JSONArray = readIndex(deriveKey(email, password))
+
+    /** policy: skip | keepboth | overwrite */
+    fun restoreItems(ctx: Context, email: String, password: String, stored: List<String>, policy: String): JSONObject {
+        val key = deriveKey(email, password)
+        val index = readIndex(key)
+        val byStored = HashMap<String, JSONObject>()
+        for (i in 0 until index.length()) {
+            val o = index.getJSONObject(i)
+            byStored[o.optString("stored")] = o
+        }
+        var restored = 0
+        val skipped = JSONArray()
+        val failed = JSONArray()
+        for (name in stored) {
+            val meta = byStored[name] ?: continue
+            val cat = meta.optString("category", "Files")
+            val src = File(File(rootDir(), cat), name)
+            if (!src.isFile) { failed.put(JSONObject().put("stored", name).put("error", "الملف المشفّر غير موجود")); continue }
+            var destPath = meta.optString("original")
+            val isApp = destPath.startsWith(BackupEngine.APP_PREFIX)
+            var dest = if (isApp) File(File(ctx.filesDir, "app"), destPath.removePrefix(BackupEngine.APP_PREFIX)) else File(destPath)
+            if (dest.exists()) {
+                when (policy) {
+                    "skip" -> { skipped.put(destPath); continue }
+                    "keepboth" -> {
+                        val base = dest.nameWithoutExtension
+                        val ext = dest.extension
+                        var n = 1
+                        while (true) {
+                            val cand = File(dest.parentFile, base + " (" + n + ")" + (if (ext.isEmpty()) "" else "." + ext))
+                            if (!cand.exists()) { dest = cand; break }
+                            n++
+                        }
+                    }
+                    else -> { }
+                }
+            }
+            try {
+                decryptToFile(src, key, meta.optString("nonce"), dest)
+                restored++
+            } catch (ex: Exception) {
+                failed.put(JSONObject().put("stored", name).put("error", ex.message ?: "تعذّر فك التشفير"))
+            }
+        }
+        return JSONObject().put("ok", failed.length() == 0).put("restored", restored)
+            .put("skipped", skipped).put("failed", failed)
+    }
 }
