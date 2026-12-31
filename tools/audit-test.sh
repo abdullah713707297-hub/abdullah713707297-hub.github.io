@@ -63,6 +63,9 @@ if [ "$2" = "screens" ]; then
   jsa "document.getElementById('wc-create').click()"
   jsa "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
   jsa "document.getElementById('wc-create-go').click()" 6
+  jsa "document.documentElement.setAttribute('data-theme','light')" 2
+  shot sc-00d-home-light.png
+  jsa "document.documentElement.setAttribute('data-theme','dark')" 1
   shot sc-00b-aboutbox.png
   jsa "try{localStorage.setItem('aboutbox_seen','1');var ss=document.querySelectorAll('.sheet');for(var i=0;i<ss.length;i++)ss[i].hidden=true;var bd=document.getElementById('sheet-backdrop');if(bd)bd.hidden=true;var b=document.getElementById('boot');b.hidden=false;b.classList.remove('hide');b.style.cssText+=';display:flex!important;opacity:1!important;z-index:99999!important'}catch(e){}" 3
   shot sc-00c-splash.png
