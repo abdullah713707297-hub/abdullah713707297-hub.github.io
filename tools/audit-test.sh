@@ -43,12 +43,16 @@ if [ "$2" = "update" ]; then
   uidump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-$1.xml" 2>/dev/null; }
   tapp() { uidump "$1"; T=$(python3 tools/tap_text.py "$2" 2>/dev/null | tail -1); echo "TAP_$1=$T"; case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T; return 0;; esac; return 1; }
   close_sheet() {
-    uidump "preclose"
-    if grep -q "عن ذاكرتي" /tmp/ui.xml 2>/dev/null; then
-      adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
-      uidump "closed"
-      echo "SHEET_CLOSED"
-    fi
+    for i in 1 2 3; do
+      uidump "preclose$i"
+      if grep -q "فهمت، ابدأ" /tmp/ui.xml 2>/dev/null; then
+        tapp "gotit$i" "فهمت، ابدأ"; sleep 2; echo "SHEET_TAPPED=$i"
+      elif grep -q "وش فيه" /tmp/ui.xml 2>/dev/null; then
+        adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; echo "SHEET_BACK=$i"
+      else
+        echo "SHEET_CLEAR=$i"; return 0
+      fi
+    done
   }
   open_drawer() {
     for i in 1 2 3; do
