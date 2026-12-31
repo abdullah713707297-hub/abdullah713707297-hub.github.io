@@ -433,6 +433,76 @@ const HOME_CARDS = [
   { key: 'fav', label: 'المفضلة', ico: '💗', icon: 'heart', cls: 'c-rose' },
   { key: 'secret', label: 'المحفوظات المشفرة', ico: '🔐', icon: 'lock', cls: 'c-violet' }
 ];
+/* ===== 3.7.7: ترتيب البطاقات بالسحب + عدادات متدحرجة + نوابض ===== */
+const MM_REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const LAST_COUNTS = {};
+function catOrder() {
+  try { const o = JSON.parse(LS.get('mm_cat_order', 'null') || 'null'); return Array.isArray(o) ? o : null; } catch (e) { return null; }
+}
+function orderedCards() {
+  const o = catOrder();
+  if (!o) return HOME_CARDS.slice();
+  const map = {}; HOME_CARDS.forEach(c => map[c.key] = c);
+  const out = o.filter(k => map[k]).map(k => map[k]);
+  HOME_CARDS.forEach(c => { if (!out.includes(c)) out.push(c); });
+  return out;
+}
+function animCount(node, to, suffix) {
+  if (!node) return;
+  const from = Number(node.dataset.v || 0);
+  node.dataset.v = to;
+  const txt = v => v + suffix;
+  if (MM_REDUCE || from === to || !window.requestAnimationFrame) { node.textContent = txt(to); return; }
+  const t0 = performance.now(), dur = 360;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    node.textContent = txt(Math.round(from + (to - from) * e));
+    if (k < 1) window.requestAnimationFrame(step);
+  };
+  window.requestAnimationFrame(step);
+}
+function initCardDrag(grid) {
+  let dragEl = null, sx = 0, sy = 0, moved = false;
+  grid.querySelectorAll('.hcard').forEach(card => {
+    card.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      dragEl = card; sx = e.clientX; sy = e.clientY; moved = false;
+    });
+    card.addEventListener('pointermove', e => {
+      if (dragEl !== card) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved) {
+        if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return; /* سحب أفقي فقط حتى يبقى التمرير شغال */
+        moved = true; card.classList.add('dragging');
+      }
+      card.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const other = under && under.closest ? under.closest('.hcard') : null;
+      if (other && other !== card && other.parentElement === grid) {
+        const kids = Array.prototype.slice.call(grid.children);
+        if (kids.indexOf(other) < kids.indexOf(card)) grid.insertBefore(card, other);
+        else grid.insertBefore(card, other.nextSibling);
+      }
+    });
+    const end = () => {
+      if (dragEl !== card) return;
+      dragEl = null;
+      card.classList.remove('dragging');
+      card.style.transform = '';
+      if (moved) {
+        card.dataset.dragged = '1';
+        const order = Array.prototype.map.call(grid.children, x => x.dataset.key).filter(Boolean);
+        LS.set('mm_cat_order', order);
+        setTimeout(() => { delete card.dataset.dragged; }, 500);
+        toast('انحفظ الترتيب');
+      }
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+  });
+}
+function resetCardOrder() { LS.set('mm_cat_order', null); renderHome(); toast('رجعت البطاقات لترتيبها الأصلي'); }
 function syncBottomNav() {
   document.querySelectorAll('.bnav .bn').forEach(b => {
     const t = b.dataset.tab;
@@ -454,17 +524,22 @@ function renderHome() {
   const grid = $('#cat-grid');
   if (grid) {
     grid.innerHTML = '';
-    HOME_CARDS.forEach(c => {
+    orderedCards().forEach(c => {
       const n = c.key === 'fav' ? live.filter(i => i.favorite).length
         : live.filter(i => i.kind === c.key).length;
       const b = el('button', 'hcard ' + c.cls,
-        `<span class="hc-ico">${ic(c.icon, 24)}</span><b>${c.label}</b><small>${n} عنصر</small>`);
+        `<span class="hc-ico">${ic(c.icon, 24)}</span><b>${c.label}</b><small data-v="${LAST_COUNTS[c.key] || 0}">${LAST_COUNTS[c.key] || 0} عنصر</small>`);
+      b.dataset.key = c.key;
       b.onclick = () => {
+        if (b.dataset.dragged) return; /* ما ينفتح التصنيف بعد السحب */
         if (c.key === 'fav') { show('favorites'); return; }
         S.kindFilter = c.key; S.query = ''; show('recent');
       };
       grid.appendChild(b);
+      LAST_COUNTS[c.key] = n;
+      animCount(b.querySelector('small'), n, ' عنصر');
     });
+    initCardDrag(grid);
   }
   const set = (id, v) => { const n = $(id); if (n) n.textContent = v; };
   set('#m-trash', trashedItems().length + ' عنصر');
@@ -480,9 +555,24 @@ function renderHome() {
   setH('#st-storage', 'مستخدم ' + num(bytes(used)));
   setH('#st-free', total ? ('متاح ' + num(bytes(free))) : '');
   setH('#st-total-line', total ? ('من ' + num(bytes(total))) : '');
-  setH('#menu-storage-line', total
-    ? ('المستخدم ' + num(bytes(used)) + ' · المتاح ' + num(bytes(free)) + ' من ' + num(bytes(total)))
-    : ('المستخدم ' + num(bytes(used))));
+  const storageLine = u => total
+    ? ('المستخدم ' + num(bytes(u)) + ' · المتاح ' + num(bytes(free)) + ' من ' + num(bytes(total)))
+    : ('المستخدم ' + num(bytes(u)));
+  setH('#menu-storage-line', storageLine(used));
+  /* عداد متدحرج لرقم المساحة المستخدمة */
+  const prevUsed = Number(LAST_COUNTS['__storage'] || 0);
+  LAST_COUNTS['__storage'] = used;
+  if (!MM_REDUCE && used !== prevUsed && window.requestAnimationFrame) {
+    const node = $('#menu-storage-line'), t0 = performance.now(), dur = 380;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      if (node) node.innerHTML = storageLine(prevUsed + (used - prevUsed) * e);
+      if (k < 1) window.requestAnimationFrame(step);
+      else if (node) node.innerHTML = storageLine(used);
+    };
+    window.requestAnimationFrame(step);
+  }
   const bar = $('#st-bar'); if (bar) bar.style.width = (total ? Math.min(100, (total - free) / total * 100) : 0) + '%';
   const st = $('#st-sync'); if (st) st.textContent = syncLabel();
   const sw = $('#btn-auto-bk-2');
@@ -1840,6 +1930,7 @@ function wire() {
   const mSearch = $('#menu-search');
   if (mSearch) mSearch.onclick = () => { S.query = ''; show('recent'); setTimeout(() => { const si = $('#search'); if (si) { try { si.focus(); } catch (e) { } } }, 200); };
   const addHero = $('#add-hero'); if (addHero) addHero.onclick = () => openSheet('sheet-add');
+  const mReset = $('#menu-reset-order'); if (mReset) mReset.onclick = () => { resetCardOrder(); show('home'); };
   const mVault = $('#menu-vault'); if (mVault) mVault.onclick = () => { S.kindFilter = 'secret'; show('recent'); };
   const mStore = $('#menu-storage');
   if (mStore) mStore.onclick = () => {
