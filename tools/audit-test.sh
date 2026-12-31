@@ -192,10 +192,13 @@ if [ "$2" = "screens" ]; then
   showscr menu; shot sc-360-menu.png
   showscr recent; shot sc-360-recent.png
   # ورقة الإجراءات على شاشة أطول (360x800): لازم تبان كاملة مع المعاينة والاسم وكل الأزرار
-  jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMG');return 0}openItemSheet(it);return 1})()" 3
+  jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];if(!it){console.log('NO_IMG');return 0}openItemMenu(it);return 1})()" 3
   shot sc-360-item-sheet.png
   jsa "(function(){var s=document.getElementById('sheet-item');var r=s.getBoundingClientRect();var h=document.querySelector('#sheet-item .sheet-handle');if(h){h.textContent='SHEET top'+Math.round(r.top)+' bot'+Math.round(r.bottom)+' sh'+s.scrollHeight+' ch'+s.clientHeight+' vp'+innerHeight;h.style.cssText='width:auto;height:auto;background:transparent;color:#fff;font-size:10px;text-align:center'}})()" 1
   shot sc-360-item-sheet-measure.png
+  jsa "closeSheets()" 2
+  jsa "(function(){var it=S.items.filter(function(x){return x.kind==='image'&&x.file_path})[0];openItemSheet(it);return 1})()" 3
+  shot sc-360-item-full.png
   jsa "closeSheets()" 2
   showscr settings; shot sc-360-settings.png
   showscr "show('home')"; sleep 2
