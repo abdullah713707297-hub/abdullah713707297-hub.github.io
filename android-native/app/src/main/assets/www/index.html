@@ -223,25 +223,36 @@ window.onerror = function (m, src, ln, col) {
     <!-- BACKUP -->
     <section class="screen tab" id="screen-backup" data-screen="backup" hidden>
       <div class="section-head"><h4>النسخ الاحتياطي</h4></div>
-      <div class="card glass">
-        <p class="small muted">نسخة واحدة فيها كل شيء: عناصرك ومجلداتك وملفاتك، وملفات جوالك (الصور والفيديو والتسجيلات والمستندات) في مكانها الأصلي.</p>
+      <div class="bk-hero">
+        <div class="bk-hero-head"><span class="bk-hero-ico">☁</span><b>نسخة واحدة فيها كل شي</b></div>
+        <p class="bk-hero-txt">عناصرك ومجلداتك وملفاتك، وملفات جوالك (الصور والفيديو والتسجيلات والمستندات) في مكانها الأصلي.</p>
         <button class="btn btn-gold wide" id="btn-backup-main" aria-label="نسخ احتياطي">نسخ احتياطي</button>
-        <button class="btn btn-ghost wide" id="btn-restore-main" aria-label="استعادة من ملف">استعادة من ملف</button>
-        <p class="hint" id="bk-last">ما سويت نسخة بعد</p>
+        <button class="btn btn-ghost wide bk-restore" id="btn-restore-main" aria-label="استعادة من ملف">استعادة من ملف</button>
         <button class="btn btn-ghost wide" id="btn-share-backup" hidden>أرسلها لدرايف أو جوال ثاني</button>
       </div>
-      <div class="card glass">
-        <div class="set-row"><span>الملفات الكبيرة والمكررة</span><button class="chip" id="btn-clean-b" aria-label="تنظيف المساحة">فتح</button></div>
+      <div class="bk-card">
+        <div class="bk-card-head"><span class="bk-ico">🕘</span><b>آخر نسخة</b></div>
+        <div class="bk-meta" id="bk-meta">
+          <div class="row between small muted"><span>التاريخ</span><span id="bk-when">—</span></div>
+          <div class="row between small muted"><span>الحجم</span><span id="bk-size">—</span></div>
+          <div class="row between small muted"><span>مشفّرة</span><span id="bk-enc">—</span></div>
+        </div>
+        <p class="hint" id="bk-empty">ما فيه نسخة بعد — اضغط «نسخ احتياطي» فوق.</p>
       </div>
-      <div class="card glass">
-        <div class="set-row"><span>نسخة تلقائية كل أسبوع</span><button class="chip" id="btn-auto-bk-now" hidden>النسخ الآن</button><button class="chip" id="btn-auto-bk" aria-label="النسخة التلقائية">تشغيل</button></div>
-        <p class="hint" id="auto-bk-info">تنزل في مجلد Download/ذاكرتي-نسخ، ونحتفظ بآخر نسختين بس.</p>
-        <p class="hint">هذي النسخة بدون كلمة سر (كلمة السر ما تنحفظ). خذها برا الجوال — هي النسخة اللي تنقذك لو ضاع الجوال.</p>
+      <div class="bk-card">
+        <div class="bk-card-head"><span class="bk-ico">🗓</span><b>نسخة تلقائية كل أسبوع</b>
+          <span class="bk-spacer"></span>
+          <button class="chip" id="btn-auto-bk-now" hidden>النسخ الآن</button>
+          <button class="chip" id="btn-auto-bk" aria-label="النسخة التلقائية">تشغيل</button>
+        </div>
+        <p class="hint" id="auto-bk-info">تنزل في Download/ذاكرتي-نسخ، ونحتفظ بآخر نسختين بس.</p>
+        <p class="hint">بدون كلمة سر (كلمة السر ما تنحفظ). خذها برا الجوال — هي اللي تنقذك لو ضاع الجوال.</p>
       </div>
-      <div class="card glass">
-        <div class="row between small muted"><span>آخر نسخة</span><span id="bk-when">—</span></div>
-        <div class="row between small muted"><span>حجمها</span><span id="bk-size">—</span></div>
-        <div class="row between small muted"><span>مشفّرة</span><span id="bk-enc">—</span></div>
+      <div class="bk-card">
+        <div class="bk-card-head"><span class="bk-ico">🧹</span><b>الملفات الكبيرة والمكررة</b>
+          <span class="bk-spacer"></span>
+          <button class="chip" id="btn-clean-b" aria-label="تنظيف المساحة">فتح</button>
+        </div>
       </div>
       <p class="hint center">بياناتك على جوالك بس. خذ نسخة كل فترة واحفظها برا الجوال.</p>
     </section>
@@ -449,9 +460,17 @@ window.onerror = function (m, src, ln, col) {
 
       <div class="card glass">
         <div class="set-row"><span>النسخة المثبّتة</span><span class="small muted" id="menu-version">—</span></div>
-        <div class="mm-log">
-          <h5>سجل التغييرات</h5>
-          <ul id="menu-log"></ul>
+        <div class="mm-about-card">
+          <div class="mm-about-head"><span class="mm-about-ico">ⓘ</span><b>عن ذاكرتي</b></div>
+          <p class="mm-about-txt">مخزنك الخاص على جوالك: تحفظ ملاحظاتك وصورك وملفاتك وروابطك وتسجيلاتك في مكان واحد، وتلاقيها ببحث عربي فوري — بدون حساب وبدون إنترنت.</p>
+          <ul class="mm-about-feats">
+            <li>نصوص وصور وملفات وروابط وتسجيلات صوتية</li>
+            <li>بحث عربي فوري، وحتى داخل نصوص الصور</li>
+            <li>تصوير ورقة وتحويلها PDF</li>
+            <li>قفل بكلمة سر، وفتح بالبصمة أو PIN</li>
+            <li>مجلدات وتصنيفات ومفضلة وسلة محذوفات</li>
+            <li>نسخة احتياطية تاخذها برا الجوال</li>
+          </ul>
         </div>
         <button class="btn btn-ghost wide" id="btn-check-update" aria-label="تحديث">تحديث</button>
         <p class="hint" id="update-hint">نتأكد إذا فيه نسخة أحدث.</p>
