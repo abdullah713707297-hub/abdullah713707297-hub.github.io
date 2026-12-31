@@ -315,6 +315,7 @@ function show(name, noPush) {
 function openSearch() {
   S.searchOpen = true;
   show('home');
+  const f0 = document.getElementById('btn-add-fab'); if (f0) f0.hidden = true;
   const sb = $('.searchbar.home-search'); if (sb) sb.classList.add('on');
   const inp = $('#search');
   if (inp) setTimeout(() => { try { inp.focus(); } catch (e) { } }, 90);
@@ -324,6 +325,8 @@ function closeSearch() {
   const inp = $('#search'); if (inp) inp.value = '';
   const c = $('#btn-clear-search'); if (c) c.hidden = true;
   const sb = $('.searchbar.home-search'); if (sb) sb.classList.remove('on');
+  const f1 = document.getElementById('btn-add-fab');
+  if (f1) f1.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(S.route);
 }
 function openSheet(id) { $('#sheet-backdrop').hidden = false; $('#' + id).hidden = false; }
 function closeSheets() {
