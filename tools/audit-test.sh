@@ -120,6 +120,10 @@ if [ "$2" = "screens" ]; then
   jsa "try{var b=document.getElementById('boot');b.style.opacity='';b.style.display='';b.classList.add('hide')}catch(e){}" 1
   adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "closeSheets()" | base64 -w0)" >/dev/null 2>&1
   sleep 2; shot sc-00-home.png
+  # اختبار السحب: أحداث pointer صناعية على أول بطاقة، ثم نطبع الترتيب في توست ونصوّره
+  jsa "(function(){var g=document.getElementById('cat-grid');var c=g.children[0];var r=c.getBoundingClientRect();var cx=r.left+r.width/2,cy=r.top+r.height/2;var ev=function(t,x,y){return new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1,button:0,isPrimary:true})};c.dispatchEvent(ev('pointerdown',cx,cy));c.dispatchEvent(ev('pointermove',cx+20,cy));c.dispatchEvent(ev('pointermove',cx+90,cy));c.dispatchEvent(ev('pointermove',cx+140,cy));c.dispatchEvent(ev('pointerup',cx+140,cy));return 1})()" 2
+  jsa "try{toast('الترتيب: '+(localStorage.getItem('mm_cat_order')||'بدون'))}catch(e){document.title='ERR '+e.message}" 2
+  shot sc-00g-drag.png
   showscr() {
     adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es screen "$1" >/dev/null 2>&1
     sleep 3
