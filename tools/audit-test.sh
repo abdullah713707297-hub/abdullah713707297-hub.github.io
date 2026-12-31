@@ -41,7 +41,17 @@ shot 00-welcome.png
 if [ "$2" = "tree" ]; then
   jsa() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
   adb shell pm clear com.mymemory.app >/dev/null 2>&1
-  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 5
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 6
+  # ننتظر حتى تصير صفحة الويب جاهزة فعلًا (المستقبل يتجاهل الرسائل قبلها)
+  ready=0
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    adb logcat -c >/dev/null 2>&1
+    jsa "console.log('READY '+(document.getElementById('wc-create')?1:0))" 2
+    if adb logcat -d 2>/dev/null | grep -q "READY "; then ready=1; echo "READY after $i"; break; fi
+    sleep 3
+  done
+  shot sc-tree-0-ready.png
+  echo "ready=$ready"
   jsa "document.getElementById('wc-create').click()" 2
   jsa "(function(){var s=function(i,v){var x=document.getElementById(i);if(x){x.value=v;x.dispatchEvent(new Event('input'))}};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
   jsa "document.getElementById('wc-create-go').click()" 6
