@@ -302,7 +302,7 @@ function show(name, noPush) {
   const fabEl = document.getElementById('btn-add-fab');
   if (fabEl) fabEl.hidden = !['home', 'recent', 'library', 'favorites', 'trash', 'clean', 'backup'].includes(name);
   const app = $('#app');
-  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean', 'menu', 'about', 'aboutme'].includes(name)) {
+  if (['home', 'library', 'favorites', 'trash', 'settings', 'recent', 'backup', 'clean', 'menu', 'about', 'aboutme', 'add'].includes(name)) {
     app.hidden = false;
     $$('.tab').forEach(s => { s.hidden = s.dataset.screen !== name; });
     $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
