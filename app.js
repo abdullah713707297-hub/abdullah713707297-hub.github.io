@@ -695,12 +695,24 @@ function pushItemFront(row) {
   if (i >= 0) S.items.splice(i, 1);
   S.items.unshift(row);
 }
+/* حارس التكرار: نفس الملف (الاسم + الحجم + النوع) خلال دقيقتين ما ينضاف مرتين */
+function isFreshDuplicate(kind, name, size) {
+  if (!name || !size) return false;
+  const now = Date.now();
+  return (S.items || []).some(i => !i.deleted_at && i.kind === kind && i.file_name === name &&
+    Number(i.file_size) === Number(size) && i.created_at &&
+    (now - new Date(i.created_at).getTime()) < 120000);
+}
 async function quickAdd(o) {
   const id = uuid();
   const row = {
     id, kind: o.kind, title: o.title || KIND_NAME[o.kind] || '', body: o.body || '',
     url: o.url || null, tags: o.tags || [], folder_id: S.folderId || null
   };
+  if (o.file && isFreshDuplicate(o.kind, o.file.name, o.file.size)) {
+    toast('نفس الملف موجود عندك — ما أضفناه مرتين');
+    return null;
+  }
   if (o.file) {
     const path = await uploadFile(o.file, id, () => { });
     row.file_path = path; row.file_name = o.file.name; row.file_mime = o.file.type || 'application/octet-stream'; row.file_size = o.file.size;
@@ -925,6 +937,37 @@ function startUpdate(url) {
   }
 }
 
+/* زر إضافة خاص بكل قسم: يفتح المصدر مباشرة (معرض/كاميرا/محرر/منتقي/مسجّل) */
+const SEC_ADD = {
+  image: [{ label: 'إضافة صورة', ico: '🖼️', act: 'gallery' }, { label: 'بالكاميرا', ico: '📷', act: 'camera' }],
+  video: [{ label: 'إضافة فيديو', ico: '🎬', act: 'gallery' }],
+  audio: [{ label: 'تسجيل صوتي', ico: '🎙️', act: 'voice' }],
+  file: [{ label: 'إضافة ملف', ico: '📎', act: 'gallery' }],
+  note: [{ label: 'إضافة نص', ico: '📝', act: 'editor' }],
+  link: [{ label: 'إضافة رابط', ico: '🔗', act: 'editor' }],
+  code: [{ label: 'إضافة كود', ico: '💻', act: 'editor' }],
+  secret: [{ label: 'إضافة كلمة سر', ico: '🔐', act: 'editor' }],
+  pdf: [{ label: 'إضافة مستند', ico: '📄', act: 'gallery' }]
+};
+function secAdd(kind, act) {
+  if (act === 'camera') { shootPhoto(); return; }
+  if (act === 'voice') { toggleVoice(); return; }
+  openAddSheet(kind);
+  if (act === 'gallery') setTimeout(() => { const f = $('#e-file'); if (f) f.click(); }, 220);
+}
+function renderSecAdd() {
+  const box = $('#sec-add'); if (!box) return;
+  box.innerHTML = '';
+  const kind = S.kindFilter;
+  const defs = kind && SEC_ADD[kind];
+  if (!defs) { box.hidden = true; return; }
+  box.hidden = false;
+  defs.forEach(d => {
+    const b = el('button', 'sec-add-btn', '<span class="sa-ico">' + d.ico + '</span><b>' + d.label + '</b>');
+    b.onclick = () => secAdd(kind, d.act);
+    box.appendChild(b);
+  });
+}
 function renderRecent() {
   const box = $('#recent-list'); if (!box) return;
   box.innerHTML = '';
@@ -940,6 +983,7 @@ function renderRecent() {
   const cat = CATS.find(c => c.kind === S.kindFilter);
   const t = $('#recent-title'); if (t) t.textContent = cat ? cat.label : (S.query ? 'نتائج البحث' : 'الحديثة');
   const cl = $('#recent-clear'); if (cl) cl.hidden = !S.kindFilter && !S.query;
+  renderSecAdd();
   list.forEach(i => box.appendChild(itemRow(i)));
   if (!list.length) box.appendChild(el('div', 'empty', S.query ? ('ما لقينا شيء عن «' + S.query + '».') : 'ما فيه شيء هنا.'));
 }
@@ -1474,6 +1518,12 @@ async function saveItem(ev) {
         const path = await uploadFile(file, id, (p) => progress(3 + p * 92, 'جارٍ الرفع… ' + Math.round(p * 100) + '%'));
         fileFields = { file_path: path, file_name: file.name, file_mime: file.type, file_size: file.size };
       }
+      if (file && isFreshDuplicate(kind, file.name, file.size)) {
+        toast('نفس الملف موجود عندك — ما أضفناه مرتين');
+        progress(null); btn.disabled = false; closeSheets();
+        if (S.kindFilter) { renderRecent(); show('recent', true); }
+        return;
+      }
       const row = { id, kind, title: title || KIND_NAME[kind], body, url: url || null, tags, folder_id: S.folderId, ...fileFields };
       if (remind_at) row.remind_at = remind_at;
       if (kind === 'secret') {
@@ -1485,7 +1535,9 @@ async function saveItem(ev) {
       const ins = await rest('items', { method: 'POST', body: row });
       pushItemFront((ins && ins[0]) || row);
       if (row.remind_at) scheduleNoteReminder(row);
-      progress(null); saveCache(); refreshLists(); closeSheets(); toast('انحفظ على جهازك');
+      progress(null); saveCache(); refreshLists(); closeSheets();
+      if (S.kindFilter) { renderRecent(); show('recent', true); }
+      toast('انحفظ على جهازك');
       logActivity('إضافة', KIND_NAME[kind] + ': ' + (row.title || ''));
     }
   } catch (e) {
