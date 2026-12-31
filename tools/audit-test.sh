@@ -176,6 +176,12 @@ if [ "$2" = "nav" ]; then
   # عنوان الرأس يرجّع للرئيسية
   jsc "show('trash')" 1; jsc "document.querySelector('.app-top .head-center').click()" 2
   jsc "console.log('NAV head-tap route='+S.route)" 1
+  # البحث من الرأس: الحقل لازم يبقى ظاهر مع النتائج
+  jsc "show('home')" 1; jsc "document.getElementById('btn-search-hdr').click()" 2; shot nav-10-search-open.png
+  jsc "(function(){var x=document.getElementById('search');x.value='تنقّل';x.dispatchEvent(new Event('input'));return 1})()" 3; shot nav-11-search-results.png
+  jsc "console.log('NAV searchbar-with-results='+document.getElementById('searchbar').classList.contains('on')+' route='+S.route+' hits='+document.querySelectorAll('#recent-list .item').length)" 1
+  adb shell input keyevent 4; sleep 2; shot nav-12-back-from-search.png
+  jsc "console.log('NAV after-search-back route='+S.route+' bar='+document.getElementById('searchbar').classList.contains('on'))" 1
   adb logcat -d 2>/dev/null | grep -E "NAV " | tail -25 > "$OUT/nav-log.txt"
   cat "$OUT/nav-log.txt"
   exit 0
