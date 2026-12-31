@@ -88,6 +88,7 @@ if [ "$2" = "screens" ]; then
   showscr "show('home')"; sleep 2
   adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "show('home')" | base64 -w0)" >/dev/null 2>&1; sleep 2
   shot sc-360-search.png
+  adb logcat -d 2>/dev/null | grep -E "chromium.*CONSOLE" | tail -30 > "$OUT/console.txt"
   adb logcat -d 2>/dev/null | grep "SHOW" | tail -12 > "$OUT/show-log.txt"
   cat "$OUT/show-log.txt"
   exit 0
