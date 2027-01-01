@@ -1089,3 +1089,9 @@ html[data-theme="dark"] .ah-plus{background:rgba(255,255,255,.92);color:#0E7C6B}
 .sec-add-btn:first-child,html[data-theme="light"] .sec-add-btn:first-child{
   background:var(--emerald);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(14,124,107,.20)}
 html[data-theme="dark"] .sec-add-btn:first-child{background:#34C3A6;color:#06231b}
+/* أزرار الترويسة: مربعات بحواف دائرية أكبر — مثل شريط أذكاري */
+.hm-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.hm-ico svg{width:21px;height:21px}
+html[data-theme="light"] .hm-ico{border:1px solid var(--line);background:#fff;color:var(--emerald);box-shadow:0 2px 8px rgba(12,26,28,.06)}
+html[data-theme="dark"] .hm-ico{border:1px solid var(--line);background:var(--glass);color:var(--emerald)}
+.hm-ico .bell-dot{top:6px;inset-inline-start:7px;width:8px;height:8px}
