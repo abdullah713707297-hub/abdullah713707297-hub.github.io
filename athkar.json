@@ -1,8 +1,8 @@
 {
-  "version": "0.21.89",
-  "versionCode": 149,
+  "version": "0.21.90",
+  "versionCode": 150,
   "apk_size": 65001999,
-  "apk_sha256": "f1205c82786c93f78ba7e3aa158398acef181f22ddde3e4ed64c76cdb331f651",
+  "apk_sha256": "85b762f184fad4c33b0376ae92fd1a68d372d3f56c54240bdfe913a5da2092f1",
   "apk_url": "https://athkar-updater.abdullah713707297.workers.dev/dl",
   "notes": "منبه بنمط سامسونج: عجلة وقت، أيام، اسم، صوت، اهتزاز، غفوة، مجموعة، وخلفية.",
   "changelog": [
