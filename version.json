@@ -1,10 +1,10 @@
 {
-  "version": "3.8.14",
-  "apk_version_code": 73,
+  "version": "3.8.15",
+  "apk_version_code": 74,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T10:53:00+03:00",
-  "notes": "القائمة الجانبية صارت أكبر وأوضح: عرض ٩٢٪، صفوف ٧٨ بكسل، أيقونات ٤٨، وترويسة بألوان أذكاري — بلا قص",
-  "versionCode": 73,
-  "apk_sha256": "458616adffd5d7b34fd8ab374a94553a68b1281ad3c7ec2baa48631e9d47a6b5",
-  "apk_size": 33819027
+  "built": "2027-01-01T11:32:00+03:00",
+  "notes": "نسخة احتياطية تلقائية كل ١٢ ساعة (١٢ الظهر و١٢ الليل) في مجلد My Memory Backup بثمانية مجلدات، إضافة الجديد فقط — وحذف حقلي الوسوم والتذكير، واختيار عدة صور أو فيديوهات مرة وحدة",
+  "versionCode": 74,
+  "apk_sha256": "12b00145c2e735ef8de7bc7300efc6160136a2d74c1300e4f57dc7cee959ae36",
+  "apk_size": 33820027
 }
