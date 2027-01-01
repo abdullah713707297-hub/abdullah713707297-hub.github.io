@@ -554,7 +554,11 @@ function rotateDua() {
   const t = document.getElementById('dua-text'); if (!t) return;
   duaIdx = (duaIdx + 1) % DUAS.length;
   t.style.opacity = '0';
-  setTimeout(() => { t.textContent = DUAS[duaIdx]; t.style.opacity = '1'; }, 260);
+  setTimeout(() => {
+    const s = DUAS[duaIdx], inner = s.replace(/^\u06DE\s*/, '').replace(/\s*\u06DE$/, '');
+    t.innerHTML = '<span class="dq">\u06DE</span> ' + esc(inner) + ' <span class="dq">\u06DE</span>';
+    t.style.opacity = '1';
+  }, 260);
 }
 function startDua() {
   if (duaTimer) return;
