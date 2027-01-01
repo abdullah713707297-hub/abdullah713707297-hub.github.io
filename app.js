@@ -1545,8 +1545,18 @@ function addPagePicked(f) {
   const dt = $('#add-drop-txt'); if (dt) dt.textContent = 'اضغط لتغيير الملف';
   const ds = $('#add-drop-sub'); if (ds) ds.textContent = f.name;
 }
+function multiWord(kind, n) {
+  const one = { image: 'صورة', video: 'مقطع', audio: 'تسجيل', file: 'ملف' }[kind] || 'عنصر';
+  if (n === 1) return one;
+  if (n === 2) return one + 'ين';
+  if (kind === 'image') return 'صور';
+  if (kind === 'video') return 'مقاطع';
+  if (kind === 'audio') return 'تسجيلات';
+  if (kind === 'file') return 'ملفات';
+  return 'عناصر';
+}
 function addPagePickedMany(files) {
-  /* صور/فيديو: عدة ملفات مرة وحدة، والملاحظة تنطبق على الكل */
+  /* كل الأقسام: عدة ملفات مرة وحدة، والملاحظة تنطبق على الكل */
   S.pendingFiles = files; S.pendingFile = files[0]; S.addPickedId = null;
   const pk = $('#add-picked'), img = $('#add-preview'), nm = $('#add-picked-name'), mt = $('#add-picked-meta');
   if (pk) pk.hidden = false;
@@ -2320,7 +2330,7 @@ function wire() {
     if (!list.length) return;
     const f = list[0];
     if (f.size > MAX_FILE) { toast('الملف أكبر من ٢ جيجا'); $('#e-file').value = ''; return; }
-    const multiKind = (S.addKind === 'image' || S.addKind === 'video');
+    const multiKind = ['image', 'video', 'file', 'audio'].includes(S.addKind);
     if (S.route === 'add' && multiKind && list.length > 1) { addPagePickedMany(list); return; }
     S.pendingFiles = null;
     S.pendingFile = f; $('#e-file-name').textContent = f.name + ' · ' + bytes(f.size);
@@ -2356,7 +2366,7 @@ function wire() {
           done++;
         }
         progress(null);
-        toast('انحفظ ' + done + ' عناصر');
+        toast('انضافت ' + done + ' ' + multiWord(S.addKind, done));
         S.pendingFiles = null; S.pendingFile = null; S.addPickedId = null;
         show('home');
       } catch (e) {
