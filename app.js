@@ -2505,6 +2505,8 @@ function wire() {
   Object.keys(NAV_TITLES).forEach(nm => {
     const sec = document.getElementById('screen-' + nm);
     if (!sec) return;
+    if (sec.querySelector('.stx-head')) return;   /* الإعدادات عندها رأسها الخاص */
+    if (sec.querySelector('.mnx-head')) return;
     let head = sec.querySelector('.section-head');
     if (!head) { head = el('div', 'section-head', '<h4>' + NAV_TITLES[nm] + '</h4>'); sec.prepend(head); }
     if (!head.querySelector('.nav-back')) {
