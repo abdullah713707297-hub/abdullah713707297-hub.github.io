@@ -763,6 +763,18 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun restoreAuto(name: String, policy: String): String =
             AutoBackup.restoreOne(this@MainActivity, name, policy)
         @JavascriptInterface fun scheduleAutoBackup() { AutoBackup.scheduleNext(this@MainActivity) }
+        @JavascriptInterface fun restoreTree(policy: String): String = TreeBackup.restore(this@MainActivity, policy)
+        @JavascriptInterface fun treeFolder(): String = TreeBackup.ROOT
+        @JavascriptInterface fun treeRunNow(): String {
+            return try {
+                val snap = java.io.File(filesDir, "app/snapshot.json")
+                if (!snap.exists()) return "NO_DATA"
+                val since = getSharedPreferences("mm", MODE_PRIVATE).getLong("tree_since", 0L)
+                val n = TreeBackup.write(this@MainActivity, String(snap.readBytes(), Charsets.UTF_8), since)
+                getSharedPreferences("mm", MODE_PRIVATE).edit().putLong("tree_since", System.currentTimeMillis()).apply()
+                "OK: $n"
+            } catch (e: Exception) { "ERR: ${e.message}" }
+        }
 
         /**
          * يكتب نسخًا مقروءة من محتوى المستخدم في Download/ذاكرتي/<القسم>/<الاسم>.
