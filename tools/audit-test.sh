@@ -188,13 +188,20 @@ if [ "$2" = "multi2" ]; then
   BX=$(python3 -c "print(int($W*0.5))"); BY=$(python3 -c "print(int($H*0.847))")
   echo "TAP_DROP px=$BX,$BY" >> "$OUT/multi2.txt"
   adb shell input tap $BX $BY; sleep 5
-  adb logcat -d 2>/dev/null | grep -o "CHOOSER .*" | tail -1 >> "$OUT/multi2.txt"
+  adb logcat -d 2>/dev/null | grep -o "CHOOSER mode=.*" | tail -1 >> "$OUT/multi2.txt"
   shot mu-01-picker.png
+  # نختار تطبيق «الملفات/التنزيلات» من ورقة الاختيار، بعدها نختار ملفين
+  for LBL in "الملفات" "Files" "التنزيلات" "Downloads"; do
+    T=$(python3 tools/tap_text.py "$LBL" 2>/dev/null | tail -1)
+    case "$T" in [0-9]*" "[0-9]*) echo "CHOOSE_APP $LBL=$T" >> "$OUT/multi2.txt"; adb shell input tap $T; sleep 4; break;; esac
+  done
+  adb shell uiautomator dump /sdcard/ui2.xml >/dev/null 2>&1; adb shell cat /sdcard/ui2.xml > /tmp/ui2.xml 2>/dev/null; cp /tmp/ui2.xml "$OUT/ui-picker2.xml" 2>/dev/null
+  shot mu-01b-list.png
   # ٢) جرّب نختار ملفين من المنتقي نفسه
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-picker.xml"
   P1=$(python3 - <<'PY'
 import re,sys
-x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+x=open('/tmp/ui2.xml',encoding='utf-8',errors='ignore').read()
 best=None
 for m in re.finditer(r'<node[^>]*text="(mm[123]\.png)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
     l,t,r,b=map(int,m.groups()[1:])
@@ -207,7 +214,7 @@ PY
     sleep 2
     P2=$(python3 - <<'PY'
 import re
-x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+x=open('/tmp/ui2.xml',encoding='utf-8',errors='ignore').read()
 for m in re.finditer(r'<node[^>]*text="(mm[123]\.png)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
     l,t,r,b=map(int,m.groups()[1:])
     print((l+r)//2,(t+b)//2)
