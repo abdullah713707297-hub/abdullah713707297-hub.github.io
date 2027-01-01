@@ -296,6 +296,8 @@ function show(name, noPush) {
   if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
   if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
+  const hdr = document.querySelector('header');
+  if (hdr) hdr.classList.toggle('app-hidden', ['recent', 'add'].includes(name));
   const dbd = document.getElementById('drawer-backdrop');
   if (dbd) dbd.hidden = name !== 'menu';
   const sbEl = $('.searchbar.home-search');
@@ -1034,12 +1036,13 @@ function renderSecAdd() {
   box.hidden = false;
   box.className = 'phx-foot' + (defs.length > 1 ? '' : ' one');
   const pri = defs[0];
-  const pb = el('button', 'phx-add pri', '<span>' + pri.ico + '</span>+ ' + pri.label);
+  const pb = el('button', 'phx-add pri', '+ ' + pri.label);
   pb.onclick = () => secAdd(kind, pri.act);
   box.appendChild(pb);
   if (defs[1]) {
     const sec = defs[1];
-    const sb = el('button', 'phx-add sec', '<span>' + sec.ico + '</span>' + sec.label);
+    const camSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    const sb = el('button', 'phx-add sec', (sec.act === 'camera' ? camSvg : '') + sec.label);
     sb.onclick = () => secAdd(kind, sec.act);
     box.appendChild(sb);
   }
