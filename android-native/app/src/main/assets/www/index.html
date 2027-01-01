@@ -581,21 +581,28 @@ window.onerror = function (m, src, ln, col) {
 
 <div class="sheet" id="sheet-add" hidden>
   <div class="sheet-handle"></div>
-  <h3>إضافة جديدة</h3>
-  <div class="add-grid">
-    <button data-add="note"><span>📝</span>ملاحظة</button>
-    <button data-add="file"><span>📎</span>ملف آخر</button>
-    <button data-add="image"><span>🖼️</span>صورة</button>
-    <button data-add="video"><span>🎬</span>فيديو</button>
-    <button data-add="audio"><span>🎙️</span>صوت</button>
-    <button data-add="link"><span>🔗</span>رابط</button>
-    <button data-add="code"><span>💻</span>كود</button>
-    <button data-add="secret"><span>🔐</span>كلمة سر</button>
-  </div>
-  <div class="quick-capture">
-    <button class="btn btn-ghost wide" id="btn-voice">تسجيل صوتي</button>
-    <button class="btn btn-ghost wide" id="btn-camera">صورة بالكاميرا</button>
-    <button class="btn btn-ghost wide" id="btn-scan">مسح مستند PDF</button>
+  <div class="adx">
+    <div class="adx-top"><h1>إضافة جديدة</h1><button class="adx-x" id="add-sheet-close" aria-label="إغلاق">✕</button></div>
+    <h2 class="adx-sec">التقط الآن</h2>
+    <div class="adx-g3">
+      <button class="adx-cap" id="btn-camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>صورة بالكاميرا</button>
+      <button class="adx-cap" id="btn-voice"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>تسجيل صوتي</button>
+      <button class="adx-cap" id="btn-scan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><path d="M4 12h16"/></svg>مسح مستند PDF</button>
+    </div>
+    <h2 class="adx-sec">من جهازك</h2>
+    <div class="adx-g4">
+      <button class="adx-tile" data-add="image"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L5 20"/></svg>صورة</button>
+      <button class="adx-tile" data-add="video"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>فيديو</button>
+      <button class="adx-tile" data-add="audio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>صوت</button>
+      <button class="adx-tile" data-add="file"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>ملف آخر</button>
+    </div>
+    <h2 class="adx-sec">اكتب واحفظ</h2>
+    <div class="adx-g4">
+      <button class="adx-tile" data-add="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>ملاحظة</button>
+      <button class="adx-tile" data-add="link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 .5l2-2a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M14 11a4 4 0 0 0-6-.5l-2 2A4 4 0 0 0 11.6 18l1-1"/></svg>رابط</button>
+      <button class="adx-tile" data-add="code"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>كود</button>
+      <button class="adx-tile" data-add="secret"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>كلمة سر</button>
+    </div>
   </div>
 </div>
 
