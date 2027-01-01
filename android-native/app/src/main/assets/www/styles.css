@@ -1042,3 +1042,25 @@ html[data-theme="dark"] .cat.green{background:#16302A}
 .iv-tile,html[data-theme="light"] .iv-tile{background:var(--glass);border-color:var(--line);box-shadow:0 2px 8px rgba(12,26,28,.05)}
 .iv-tile.danger,html[data-theme="light"] .iv-tile.danger{color:var(--danger);border-color:rgba(176,58,46,.22);background:var(--glass)}
 input[type=checkbox],.roots input{accent-color:var(--emerald)}
+
+/* ===== الدرج الجانبي: أكبر وأجذب — بألوان أذكاري ===== */
+#screen-menu{width:92%;max-width:430px;padding:calc(16px + env(safe-area-inset-top) + var(--safe-b,0px)) 14px calc(24px + env(safe-area-inset-bottom))}
+html[data-theme="light"] #screen-menu{background:var(--navy)}
+#screen-menu .mm-head{padding:18px 16px;border-radius:24px;gap:12px;margin:2px 0 16px;
+  background:linear-gradient(135deg,#0F3B33 0%,#15594C 52%,#0E2A25 100%);
+  border:1px solid rgba(185,154,91,.38);box-shadow:0 16px 34px rgba(6,42,32,.28)}
+#screen-menu .mm-badge{flex:0 0 56px;width:56px;height:56px;border-radius:16px;border:1.5px solid rgba(185,154,91,.55)}
+#screen-menu .mm-title{font-size:22px;font-weight:800;color:#F3E7C8}
+#screen-menu .mm-tag{font-size:11.5px;color:#CFE6DE;white-space:normal}
+#screen-menu .mm-theme,#screen-menu .mm-close{width:42px;height:42px;font-size:17px;border-radius:50%;
+  background:rgba(255,255,255,.10);border:1px solid rgba(243,231,200,.35);color:#F3E7C8}
+#screen-menu .mm-list{gap:10px;padding-bottom:6px}
+#screen-menu .mm-row{min-height:76px;padding:14px 12px;border-radius:18px;gap:12px;
+  background:var(--glass);border:1px solid var(--line);box-shadow:0 6px 16px rgba(12,26,28,.05)}
+#screen-menu .mm-ico{flex:0 0 48px;width:48px;height:48px;border-radius:15px;font-size:21px;
+  background:var(--glass2);color:var(--emerald)}
+#screen-menu .mm-txt{gap:3px}
+#screen-menu .mm-txt b{font-size:16px;font-weight:700}
+#screen-menu .mm-txt small{font-size:12px;color:var(--muted)}
+#screen-menu .mm-chev{font-size:18px;opacity:.45;color:var(--emerald)}
+html[data-theme="dark"] #screen-menu .mm-ico{background:#1B2726;color:#34C3A6}
