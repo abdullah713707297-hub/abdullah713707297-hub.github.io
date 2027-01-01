@@ -476,9 +476,8 @@ html[data-theme="light"] .tab-add{box-shadow:0 12px 24px rgba(169,124,34,.30),0 
   font-size:12px;font-weight:600;letter-spacing:.02em;color:#b99650}
 html[data-theme="dark"] .screen.welcome{
   background:
-    radial-gradient(520px 380px at 80% 8%, rgba(217,183,106,.16), transparent 62%),
-    radial-gradient(460px 340px at 12% 18%, rgba(51,214,180,.14), transparent 66%),
-    linear-gradient(170deg,#07110d 0%,#0a1a15 55%,#081410 100%)}
+    linear-gradient(180deg,rgba(7,17,13,.74),rgba(8,20,16,.84)),
+    url(thakirati-boot.jpg) center/cover no-repeat}
 .wc-art{position:absolute;inset:0;pointer-events:none}
 .wc-art i{position:absolute;border-radius:50%;opacity:.5}
 .wc-art i:nth-child(1){width:220px;height:220px;top:-70px;inset-inline-end:-60px;
