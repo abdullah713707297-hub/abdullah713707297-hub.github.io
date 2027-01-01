@@ -48,7 +48,15 @@ class MainActivity : AppCompatActivity() {
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) js("MM.onCapture('voice','', '', 0)")
     }
-    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+    /** بعض تطبيقات الكاميرا (سامسونج وغيرها) ما تكتب الملف إلا إذا مُنحت صلاحية الكتابة على الـ URI صراحة. */
+    private class TakePhotoGranted : ActivityResultContracts.TakePicture() {
+        override fun createIntent(context: android.content.Context, input: Uri): Intent =
+            super.createIntent(context, input).apply {
+                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+    }
+
+    private val takePhoto = registerForActivityResult(TakePhotoGranted()) { ok ->
         val u = photoUri
         if (!ok || u == null) { js("MM.onCapture('photo','', '', 0)"); return@registerForActivityResult }
         io.execute {
@@ -58,6 +66,10 @@ class MainActivity : AppCompatActivity() {
                 dest.parentFile?.mkdirs()
                 contentResolver.openInputStream(u)?.use { i -> dest.outputStream().use { o -> i.copyTo(o) } }
                 android.util.Log.i("MyMemory", "photo captured ${dest.length()}")
+                if (dest.length() < 1024L) {   /* ملف فاضي = الكاميرا ما كتبت شي */
+                    try { dest.delete() } catch (e: Exception) { }
+                    js("MM.onCapture('photo','', '', 0)"); return@execute
+                }
                 js("MM.onCapture('photo', ${JSONObject.quote(name)}, ${JSONObject.quote("صورة " + name)}, ${dest.length()})")
             } catch (e: Exception) { writeErr("photo", e); js("MM.onCapture('photo','', '', 0)") }
         }
@@ -286,6 +298,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+
+    /** Debug builds only: يحاكي صورة التُقطت بالكاميرا عبر نفس مسار الحفظ (لا يوجد كاميرا في المحاكي). */
+    @JavascriptInterface fun mmTestPhoto() {
+        val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!dbg) return
+        Thread {
+            try {
+                val src = File(cacheDir, "mmshot_" + System.currentTimeMillis() + ".jpg")
+                val bmp = android.graphics.Bitmap.createBitmap(320, 240, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(bmp).drawColor(android.graphics.Color.rgb(14, 124, 107))
+                src.outputStream().use { o -> bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, o) }
+                val name = "IMG_" + System.currentTimeMillis() + ".jpg"
+                val dest = File(filesDir, "app/" + name)
+                dest.parentFile?.mkdirs()
+                src.inputStream().use { i -> dest.outputStream().use { o -> i.copyTo(o) } }
+                android.util.Log.i("MyMemory", "test photo ${dest.length()}")
+                js("MM.onCapture('photo', ${JSONObject.quote(name)}, ${JSONObject.quote("صورة " + name)}, ${dest.length()})")
+            } catch (e: Exception) { writeErr("test-photo", e); js("MM.onCapture('photo','', '', 0)") }
+        }.start()
+    }
 
     /** Debug builds only: let the emulator harness drive the PDF maker without a camera. */
     private fun maybeTestPdf(i: Intent?, b: Bridge, delay: Long) {
@@ -587,6 +619,12 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun takePhotoNow() {
             runOnUiThread {
                 try {
+                    val probe = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                    if (packageManager.resolveActivity(probe, 0) == null) {
+                        android.util.Log.i("MyMemory", "no camera app resolved")
+                        js("MM.onNoCamera()")
+                        return@runOnUiThread
+                    }
                     val f = File(cacheDir, "shot_" + System.currentTimeMillis() + ".jpg")
                     val u = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, packageName + ".fileprovider", f)
                     photoUri = u
