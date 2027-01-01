@@ -191,6 +191,7 @@ if [ "$2" = "shotslight" ]; then
   adb install -r app-release.apk || exit 1
   adb shell pm clear com.mymemory.app >/dev/null 2>&1
   adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
   adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
   jso "document.getElementById('wc-create').click()"
   jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','تجربة');s('wc-last','');s('wc-email','demo@example.com');return 1})()"
