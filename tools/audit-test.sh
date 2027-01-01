@@ -166,6 +166,8 @@ if [ "$2" = "tiles" ]; then
   jso "document.getElementById('wc-create').click()"
   jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
   jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
   jso "applyTheme('light')" 2
   # عناصر من كل نوع
   jso "quickAdd({kind:'note',title:'ملاحظة الاختبار',body:'نص الملاحظة',file:null})" 5
