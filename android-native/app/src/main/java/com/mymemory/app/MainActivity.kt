@@ -623,6 +623,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    /** Debug builds only: يجهّز صورتين في الكاش ويشغّل مسار PDF الحقيقي. */
+    @JavascriptInterface fun mmTestPdf() {
+        val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!dbg) return
+        Thread {
+            try {
+                val keys = org.json.JSONArray()
+                for (i in 0 until 2) {
+                    val f = File(cacheDir, "mmdoc_" + i + "_" + System.currentTimeMillis() + ".jpg")
+                    val bmp = android.graphics.Bitmap.createBitmap(600, 800, android.graphics.Bitmap.Config.ARGB_8888)
+                    val c = android.graphics.Canvas(bmp)
+                    c.drawColor(android.graphics.Color.WHITE)
+                    val p = android.graphics.Paint().apply { color = android.graphics.Color.BLACK; textSize = 48f }
+                    c.drawText("صفحة " + (i + 1), 60f, 120f, p)
+                    f.outputStream().use { o -> bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, o) }
+                    keys.put(f.name)
+                }
+                makePdf(keys.toString(), "مستند تجربة.pdf")
+            } catch (e: Exception) { writeErr("test-pdf", e); js("MM.onPdf('','',0)") }
+        }.start()
+    }
+
     /** Debug builds only: يحاكي صورة التُقطت بالكاميرا عبر نفس مسار الحفظ (لا يوجد كاميرا في المحاكي). */
     @JavascriptInterface fun mmTestPhoto() {
         val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
