@@ -155,6 +155,52 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "toggle" ]; then
+  # مفتاح النسخ التلقائي في الرئيسية: الشكل والحالة والجدول
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  tapjs() {
+    jso "console.log('RECTX '+(function(){var e=document.querySelector('$1');if(!e)return 'none';var r=e.getBoundingClientRect();var fx=${2:-0.5};return Math.round(r.left+r.width*fx)+' '+Math.round(r.top+r.height/2)+' '+innerWidth+' '+innerHeight})())" 2
+    L=$(adb logcat -d 2>/dev/null | grep -o 'RECTX [0-9]* [0-9]* [0-9]* [0-9]*' | tail -1)
+    X=$(echo "$L" | awk '{print $2}'); Y=$(echo "$L" | awk '{print $3}'); IW=$(echo "$L" | awk '{print $4}'); IH=$(echo "$L" | awk '{print $5}')
+    if [ -z "$X" ] || [ -z "$IW" ]; then echo "TAPJS '$1' NORECT"; return 1; fi
+    SZ=$(adb shell wm size | sed 's/.*: //'); W=$(echo "$SZ" | cut -dx -f1); H=$(echo "$SZ" | cut -dx -f2)
+    TX=$(python3 -c "print(int($X*$W/$IW))"); TY=$(python3 -c "print(int($Y*$H/$IH))")
+    echo "TAPJS '$1' px=$TX,$TY"; adb shell input tap $TX $TY; sleep 3
+  }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()"
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "applyTheme('light')" 2
+  st() { jso "console.log('SW state='+(document.getElementById('btn-auto-bk-2').classList.contains('on')?'on':'off')+' aria='+document.getElementById('btn-auto-bk-2').getAttribute('aria-pressed')+' native='+window.MMNative.autoBackupEnabled())" 2; adb logcat -d 2>/dev/null | grep -o "SW .*" | tail -1; }
+  st >> "$OUT/toggle.txt"
+  adb shell dumpsys alarm 2>/dev/null | grep -c "com.mymemory.app.AUTOBACKUP" >> "$OUT/toggle.txt"
+  tapjs "#btn-auto-bk-2" 0.22
+  st >> "$OUT/toggle.txt"; shot tg-01-off.png
+  adb shell dumpsys alarm 2>/dev/null | grep -c "com.mymemory.app.AUTOBACKUP" >> "$OUT/toggle.txt"
+  tapjs "#btn-auto-bk-2" 0.22
+  st >> "$OUT/toggle.txt"; shot tg-02-on.png
+  adb shell dumpsys alarm 2>/dev/null | grep -A3 "com.mymemory.app.AUTOBACKUP" | grep -o "when=.*" | head -1 >> "$OUT/toggle.txt"
+  # إعادة فتح التطبيق: الحالة تبقى
+  tapjs "#btn-auto-bk-2" 0.22
+  adb shell am force-stop com.mymemory.app; sleep 1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 7
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 2
+  jso "closeSheets()" 2
+  st >> "$OUT/toggle.txt"
+  shot tg-03-reopen.png
+  echo "=== toggle ==="; cat "$OUT/toggle.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "multi" ]; then
   # اختيار عدة صور مرة وحدة: نفس مسار addPagePickedMany + زر الحفظ، والملاحظة تنطبق على الكل
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
