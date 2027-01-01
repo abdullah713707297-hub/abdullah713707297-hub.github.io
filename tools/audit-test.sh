@@ -155,6 +155,63 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "autobk" ]; then
+  # النسخ التلقائي كل ١٢ ساعة: أساس ثم إضافة بالجديد فقط، ثم استعادة السلسلة بعد مسح البيانات
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  bk() { adb shell am broadcast -a com.mymemory.app.AUTOBACKUP -n com.mymemory.app/.AutoBackupReceiver -f 0x20 >/dev/null 2>&1; }
+  DIR="/sdcard/Download/ذاكرتي/النسخ الاحتياطية"
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()"
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "quickAdd({kind:'note',title:'ملاحظة أولى',body:'قبل النسخة',file:null})" 5
+  jso "quickAdd({kind:'file',title:'ملف أول',body:'',file:new File(['first-file'],'first.txt',{type:'text/plain'})})" 6
+  # جدول التنبيه: لازم يكون مضبوط على ١٢ الظهر أو ١٢ الليل
+  jso "console.log('ABKSCHED '+(function(){try{window.MMNative.scheduleAutoBackup();return 'ok'}catch(e){return 'err '+e.message}})())" 2
+  adb shell dumpsys alarm 2>/dev/null | grep -i -A3 mymemory | head -12 > "$OUT/autobk-alarm.txt"
+  # ١) نسخة الأساس
+  bk; sleep 30
+  adb shell "ls -l '$DIR'" > "$OUT/autobk-1.txt" 2>&1
+  jso "console.log('ABKINFO1 '+window.MMNative.autoBackupInfo())" 2
+  adb logcat -d 2>/dev/null | grep -o "auto backup wrote .*" | tail -2 >> "$OUT/autobk-log.txt"
+  # ٢) عنصر جديد ثم نسخة إضافية
+  jso "quickAdd({kind:'note',title:'ملاحظة ثانية',body:'بعد النسخة الأولى',file:null})" 5
+  jso "quickAdd({kind:'file',title:'ملف ثاني',body:'',file:new File(['second-file'],'second.txt',{type:'text/plain'})})" 6
+  bk; sleep 30
+  adb shell "ls -l '$DIR'" > "$OUT/autobk-2.txt" 2>&1
+  jso "console.log('ABKCHAIN '+window.MMNative.autoChain())" 3
+  adb logcat -d 2>/dev/null | grep -o "ABKCHAIN .*" | tail -1 >> "$OUT/autobk-log.txt"
+  adb logcat -d 2>/dev/null | grep -o "auto backup wrote .*" | tail -3 >> "$OUT/autobk-log.txt"
+  # ٣) مسح بيانات التطبيق ثم استعادة السلسلة (أساس + إضافة)
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()"
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "(function(){var C=JSON.parse(window.MMNative.autoChain());var names=(C.chain&&C.chain.length?C.chain:C.files.map(function(f){return f.name}));console.log('ABKRESTORE start '+names.length);var r=[];for(var i=0;i<names.length;i++){try{var o=JSON.parse(window.MMNative.restoreAuto(names[i],'overwrite'));r.push(names[i]+':w'+o.written+'/s'+o.skipped);if(o.app_data&&o.app_data.items){o.app_data.items.forEach(function(it){if(!S.items.filter(function(x){return x.id===it.id}).length)S.items.push(it)})}}catch(e){r.push(names[i]+':ERR '+e.message)}}localStorage.setItem('mm_items',JSON.stringify(S.items));console.log('ABKRESTORED '+r.join(' | ')+' items='+S.items.length);return 1})()" 12
+  adb logcat -d 2>/dev/null | grep -o "ABKRESTORED .*" | tail -1 >> "$OUT/autobk-log.txt"
+  jso "console.log('ABKITEMS '+S.items.map(function(i){return i.title}).join(','))" 2
+  adb logcat -d 2>/dev/null | grep -o "ABKITEMS .*" | tail -1 >> "$OUT/autobk-log.txt"
+  adb shell "cat /sdcard/Download/first.txt 2>/dev/null; echo ---; cat /sdcard/Download/second.txt 2>/dev/null" > "$OUT/autobk-restored-files.txt" 2>&1
+  adb shell "run-as com.mymemory.app ls -l files/app" > "$OUT/autobk-restored-app.txt" 2>&1
+  echo "=== alarm ==="; cat "$OUT/autobk-alarm.txt"
+  echo "=== 1 ==="; cat "$OUT/autobk-1.txt"
+  echo "=== 2 ==="; cat "$OUT/autobk-2.txt"
+  echo "=== log ==="; cat "$OUT/autobk-log.txt"
+  echo "=== files ==="; cat "$OUT/autobk-restored-files.txt"
+  echo "=== app ==="; cat "$OUT/autobk-restored-app.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "menu" ]; then
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
   adb uninstall com.mymemory.app >/dev/null 2>&1
