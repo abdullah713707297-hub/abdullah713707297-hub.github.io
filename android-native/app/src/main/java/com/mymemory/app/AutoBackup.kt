@@ -473,6 +473,7 @@ object TreeBackup {
                     while (cur.moveToNext()) {
                         val id = cur.getLong(0)
                         val name = cur.getString(1) ?: continue
+                        if (name == "README.txt") continue
                         val uri = android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
                         val item = org.json.JSONObject()
                         val title = name.substringBeforeLast('.')
