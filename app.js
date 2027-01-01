@@ -814,6 +814,12 @@ const MM_EXTRA = {
     captureDone(kind, key, name, Number(size) || 0);
   },
 
+  /* ما فيه تطبيق كاميرا على الجوال: نقولها بصراحة بدل «ما تم التصوير» */
+  onNoCamera() {
+    setCaptureBusy(false);
+    toast('ما فيه تطبيق كاميرا على جوالك', 4000);
+  },
+
   onPdf(key, name, size) {
     scanMode = false; scanKeys = []; updateScanBar();
     if (!key) { toast('ما قدرنا نسوي الـ PDF', 3500); return; }
@@ -860,7 +866,11 @@ async function captureDone(kind, key, name, size) {
     setTimeout(() => { try { window.MMNative.takePhotoNow(); } catch (e) { } }, 500);
     return;
   }
-  if (!key) { setCaptureBusy(false); toast('ما تم ' + (kind === 'voice' ? 'التسجيل' : 'التصوير'), 3000); return; }
+  if (!key) {
+    setCaptureBusy(false);
+    toast(kind === 'voice' ? 'ما تم التسجيل' : 'ما تم التصوير، جرّب مرة ثانية', 3500);
+    return;
+  }
   try {
     const b64 = window.MMNative.getAppFile(key);
     if (!b64) throw new Error('الملف مو موجود');
