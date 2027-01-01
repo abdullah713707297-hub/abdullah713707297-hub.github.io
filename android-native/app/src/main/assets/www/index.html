@@ -552,7 +552,7 @@ window.onerror = function (m, src, ln, col) {
 <div class="sheet sheet-about" id="sheet-aboutbox" hidden>
   <div class="sheet-handle"></div>
   <div class="abx-hero">
-    <img src="bg-memory.jpg" alt="">
+    <img src="thakirati-background.png" alt="">
     <div class="abx-hero-txt"><b>ذاكرتي</b><span>مخزنك الخاص لكل ما يهمك</span></div>
   </div>
   <div class="abx-body">
@@ -656,13 +656,13 @@ window.onerror = function (m, src, ln, col) {
 
 <div class="sheet" id="sheet-sec" hidden>
   <div class="sheet-handle"></div>
-  <h3>ترتيب القسم</h3>
-  <div class="list" id="sec-sort-list">
-    <button class="item" data-sort="new"><div class="ico">🕒</div><div class="meta"><b>الأحدث أولاً</b><span>اللي حفظته آخر شي فوق</span></div></button>
-    <button class="item" data-sort="old"><div class="ico">🗓</div><div class="meta"><b>الأقدم أولاً</b><span>من أول ما حفظت</span></div></button>
-    <button class="item" data-sort="name"><div class="ico">🔤</div><div class="meta"><b>بالاسم</b><span>ترتيب أبجدي</span></div></button>
+  <div class="srx">
+    <h1>ترتيب القسم</h1>
+    <label class="srx-row"><span class="srx-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></span><span class="srx-txt"><b>الأحدث أولاً</b><small>اللي حفظته آخر شي فوق</small></span><input type="radio" name="secsort" value="new"></label>
+    <label class="srx-row"><span class="srx-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg></span><span class="srx-txt"><b>الأقدم أولاً</b><small>من أول ما حفظت</small></span><input type="radio" name="secsort" value="old"></label>
+    <label class="srx-row"><span class="srx-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h7M4 17h5"/><path d="M17 10l3 3-3 3"/></svg></span><span class="srx-txt"><b>بالاسم</b><small>ترتيب أبجدي</small></span><input type="radio" name="secsort" value="name"></label>
+    <button class="srx-cancel" id="sec-sort-cancel">إلغاء</button>
   </div>
-  <button class="btn ghost wide" id="sec-sort-cancel">إلغاء</button>
 </div>
 
 <div class="sheet" id="sheet-list" hidden>
