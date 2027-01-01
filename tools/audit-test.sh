@@ -155,6 +155,51 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "shotslight" ]; then
+  # لقطات كاملة بالوضع الفاتح لوكيل الفيديو — بيانات تجريبية بس
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()"
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','تجربة');s('wc-last','');s('wc-email','demo@example.com');return 1})()"
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "applyTheme('light')" 2
+  # بيانات تجريبية
+  jso "quickAdd({kind:'note',title:'قائمة مشتريات',body:'حليب، خبز، قهوة',file:null})" 4
+  jso "quickAdd({kind:'link',title:'مقال عن الذاكرة',body:'',url:'https://example.com/memory'})" 4
+  jso "quickAdd({kind:'note',title:'فكرة مشروع',body:'تطبيق يحفظ كل شي',file:null})" 4
+  jso "(function(){var c=document.createElement('canvas');c.width=900;c.height=600;var x=c.getContext('2d');var g=x.createLinearGradient(0,0,900,600);g.addColorStop(0,'#0E7C6B');g.addColorStop(1,'#B08A3E');x.fillStyle=g;x.fillRect(0,0,900,600);x.fillStyle='#fff';x.font='bold 64px sans-serif';x.fillText('My Memory',220,330);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة تجريبية',body:'',file:new File([b],'demo1.png',{type:'image/png'})})})})()" 8
+  jso "(function(){var c=document.createElement('canvas');c.width=800;c.height=800;var x=c.getContext('2d');x.fillStyle='#F0C46E';x.fillRect(0,0,800,800);x.fillStyle='#0C1A1C';x.font='bold 60px sans-serif';x.fillText('DEMO',300,420);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة ثانية',body:'',file:new File([b],'demo2.png',{type:'image/png'})})})})()" 8
+  jso "quickAdd({kind:'file',title:'ملف تجريبي',body:'',file:new File(['demo'],'demo.txt',{type:'text/plain'})})" 6
+  jso "quickAdd({kind:'secret',title:'كلمة سر تجريبية',body:'',file:null})" 4
+  jso "S.kindFilter='';S.query='';show('home')" 3
+  sleep 2; shot sl-01-home.png
+  jso "S.kindFilter='note';S.query='';show('recent')" 3
+  sleep 2; shot sl-02-section-texts.png
+  jso "(function(){var it=activeItems().filter(function(i){return i.kind==='note'})[0];openItem(it);return 1})()" 3
+  shot sl-03-options-sheet.png
+  jso "closeSheets()" 2
+  jso "openAdd('image')" 4
+  shot sl-04-add-sheet.png
+  jso "closeSheets()" 2
+  jso "S.kindFilter='secret';S.query='';show('recent')" 3
+  sleep 2; shot sl-05-vault.png
+  jso "S.kindFilter='';S.query='قائمة';show('recent')" 3
+  sleep 2; shot sl-06-search.png
+  jso "S.kindFilter='';S.query='';show('favorites')" 4
+  sleep 2; shot sl-07-favorites.png
+  jso "console.log('SHOTS '+['home','recent','favorites','add'].map(function(s){var e=document.getElementById('screen-'+s);return s+'='+(e&&!e.hidden?1:0)}).join(','))" 2
+  adb logcat -d 2>/dev/null | grep -o "SHOTS .*" | tail -1 > "$OUT/shots-light.txt"
+  cat "$OUT/shots-light.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "autobk" ]; then
   # النسخ التلقائي كل ١٢ ساعة: أساس ثم إضافة بالجديد فقط، ثم استعادة السلسلة بعد مسح البيانات
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
