@@ -2317,7 +2317,8 @@ function wire() {
   const mtitle = $('#menu-title'); if (mtitle) mtitle.onclick = () => show('aboutme');
   const mePhone = $('#me-phone'); if (mePhone) mePhone.onclick = () => { try { location.href = 'tel:+966535264774'; } catch (e) { } };
   /* تنقّل موحّد: زر رجوع في رأس كل شاشة فرعية، والضغط على العنوان يرجع للرئيسية */
-  const NAV_TITLES = { recent: 'الحديثة', library: 'المكتبة', favorites: 'المفضلة', trash: 'سلة المحذوفات', clean: 'تنظيف المساحة', backup: 'النسخ الاحتياطي', settings: 'الإعدادات', about: 'حول التطبيق', aboutme: 'من أنا' };
+  /* صفحة القسم بلا عنوان ولا سهم رجوع: الرجوع بزر الجوال نفسه */
+  const NAV_TITLES = { library: 'المكتبة', favorites: 'المفضلة', trash: 'سلة المحذوفات', clean: 'تنظيف المساحة', backup: 'النسخ الاحتياطي', settings: 'الإعدادات', about: 'حول التطبيق', aboutme: 'من أنا' };
   Object.keys(NAV_TITLES).forEach(nm => {
     const sec = document.getElementById('screen-' + nm);
     if (!sec) return;
