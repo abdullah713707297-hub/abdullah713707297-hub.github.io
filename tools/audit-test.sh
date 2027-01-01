@@ -155,6 +155,40 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "cam" ]; then
+  # الكاميرا: الصلاحية، رسالة «ما فيه كاميرا»، ومسار الحفظ بصورة حقيقية
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  echo "PERM CAMERA in manifest: $(adb shell dumpsys package com.mymemory.app | grep -c 'android.permission.CAMERA')" | tee -a "$OUT/cam.txt"
+  adb logcat -c
+  jso "console.log('RESOLVE '+(function(){try{return window.MMNative?\"bridge-ok\":\"no-bridge\"}catch(e){return 'err'}})())" 2
+  # ١) زر الكاميرا كما هو
+  jso "shootPhoto()" 6
+  adb logcat -d 2>/dev/null | grep -o "no camera app resolved" | tail -1 | tee -a "$OUT/cam.txt"
+  jso "(function(){var t=document.querySelector('.toast');console.log('TOAST1 '+(t?t.textContent:'none'));return 1})()" 2
+  adb logcat -d 2>/dev/null | grep -o "TOAST1 .*" | tail -1 | tee -a "$OUT/cam.txt"
+  shot cam-01-nocamera.png
+  # ٢) مسار الحفظ بصورة حقيقية (خطاف debug فقط)
+  adb logcat -c
+  jso "window.MMNative.mmTestPhoto()" 6
+  adb logcat -d 2>/dev/null | grep -o "test photo [0-9]*" | tail -1 | tee -a "$OUT/cam.txt"
+  jso "console.log('IMG items='+S.items.filter(function(x){return x.kind==='image'}).length+' size='+((S.items.filter(function(x){return x.kind==='image'})[0]||{}).file_size||0))" 3
+  adb logcat -d 2>/dev/null | grep -o "IMG items=.*" | tail -1 | tee -a "$OUT/cam.txt"
+  shot cam-02-saved.png
+  echo "=== cam ==="; cat "$OUT/cam.txt"
+  exit 0
+fi
+
 if [ "$2" = "big" ]; then
   # ملف كبير: نسخ على أجزاء بدون تحميله كله في الذاكرة + نص الحد الجديد
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
