@@ -1308,7 +1308,7 @@ html[data-theme="dark"] .phx-search input::placeholder{color:#93a8a3}
 html[data-theme="dark"] .phx-add.pri{background:#34C3A6;color:#06231b;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 html[data-theme="dark"] .phx-add.sec{background:#16211f;color:#e8f1ef;box-shadow:none}
 #recent-list.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
-.media-tile{display:flex;flex-direction:column;gap:4px;background:transparent;border:0;box-shadow:none;padding:0}
+.media-tile{position:relative;display:flex;flex-direction:column;gap:4px;background:transparent;border:0;box-shadow:none;padding:0;height:auto;border-radius:0;overflow:visible}
 .mt-cover{position:relative;height:210px;border-radius:20px;background:#cfdeda;display:grid;place-items:center;overflow:hidden}
 .mt-cover img,.mt-cover video{width:100%;height:100%;object-fit:cover;display:block}
 .mt-ph{color:#4d7d72;display:grid;place-items:center}
@@ -1360,3 +1360,6 @@ html[data-theme="dark"] .npx-note textarea{background:#16211f;border-color:#2b3b
 html[data-theme="dark"] .npx-save{background:#34C3A6;color:#06231b}
 /* [hidden] لازم يتغلّب على display في الكلاسات أعلاه */
 .phx-foot[hidden],.npx-card[hidden],.npx-row[hidden],.npx-note[hidden],.phx-search[hidden],.npx-save[hidden],#add-box[hidden]{display:none !important}
+
+header.app-hidden{display:none !important}
+.phx-add .sa-ico,.phx-add svg{flex:none}
