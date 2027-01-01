@@ -207,14 +207,20 @@ window.onerror = function (m, src, ln, col) {
 
     <!-- RECENT / FILTERED -->
     <section class="screen tab" id="screen-recent" data-screen="recent" hidden>
-      <div class="section-head"><h4 id="recent-title">الحديثة</h4></div>
-      <div class="searchbar home-search hmx-search" id="searchbar">
-        <span class="hmx-search-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
-        <input id="search" type="search" placeholder="ابحث في محفوظاتك" autocomplete="off">
-        <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+      <div class="phx">
+        <div class="phx-head">
+          <button class="phx-back" id="phx-back" aria-label="رجوع">›</button>
+          <div class="phx-title"><h1 id="recent-title">الحديثة</h1><small id="recent-count">—</small></div>
+          <button class="phx-more" id="phx-more" aria-label="المزيد">⋯</button>
+        </div>
+        <div class="phx-search" id="searchbar">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="search" type="search" placeholder="ابحث في محفوظاتك" autocomplete="off">
+          <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+        </div>
+        <div class="list" id="recent-list"></div>
+        <div class="phx-foot" id="sec-add" hidden></div>
       </div>
-      <div class="sec-add" id="sec-add" hidden></div>
-      <div class="list" id="recent-list"></div>
     </section>
 
     <!-- CLEAN -->
@@ -309,24 +315,29 @@ window.onerror = function (m, src, ln, col) {
 
     <!-- ADD (صفحة إضافة موحّدة لكل الأنواع) -->
     <section class="screen tab" id="screen-add" data-screen="add" hidden>
-      <div class="am-top am-top-back"><button class="link-btn" id="add-back">‹ رجوع</button></div>
-      <h3 class="add-h" id="add-h">صورة جديدة</h3>
-      <button class="add-drop" id="add-drop">
-        <span class="add-drop-ico" id="add-drop-ico">🖼️</span>
-        <b id="add-drop-txt">اضغط لاختيار صورة من المعرض</b>
-        <small id="add-drop-sub">أو التقط صورة جديدة</small>
-      </button>
-      <textarea id="add-box" class="add-box" rows="4" placeholder="اكتب هنا…" hidden></textarea>
-      <div class="add-picked" id="add-picked" hidden>
-        <img id="add-preview" alt="">
-        <div class="ap-txt"><b id="add-picked-name" dir="auto">—</b><small id="add-picked-meta">—</small></div>
+      <div class="npx">
+        <div class="phx-head">
+          <button class="phx-back" id="add-back" aria-label="رجوع">›</button>
+          <div class="phx-title"><h1 id="add-h">صورة جديدة</h1></div>
+        </div>
+        <div class="npx-card" id="add-card">
+          <button class="npx-prev" id="add-drop">
+            <img id="add-preview" alt="">
+            <span class="npx-ph"><span class="npx-ico" id="add-drop-ico">🖼️</span><b id="add-drop-txt">اضغط لاختيار صورة</b><small id="add-drop-sub">أو التقط صورة جديدة</small></span>
+          </button>
+          <div class="npx-row" id="add-picked" hidden>
+            <div class="npx-info"><b id="add-picked-name" dir="auto">—</b><small id="add-picked-meta">جاهز للحفظ</small></div>
+            <button class="npx-change" id="add-change">تغيير</button>
+          </div>
+        </div>
+        <textarea id="add-box" class="add-box" rows="6" placeholder="اكتب هنا…" hidden></textarea>
+        <label class="npx-note" id="add-note-wrap" hidden>
+          <span>ملاحظة (اختياري)</span>
+          <textarea id="add-note" rows="3" placeholder="اكتب ملاحظتك هنا…"></textarea>
+        </label>
+        <button class="npx-save" id="add-save" hidden>حفظ</button>
+        <p class="hint" id="add-status" hidden></p>
       </div>
-      <label class="add-note-wrap" id="add-note-wrap" hidden>
-        <span>ملاحظة على العنصر (اختياري)</span>
-        <textarea id="add-note" rows="2" placeholder="اكتب ملاحظتك هنا…"></textarea>
-      </label>
-      <button class="btn gold wide" id="add-save" hidden>أضف الآن</button>
-      <p class="hint" id="add-status" hidden></p>
     </section>
 
     <!-- SETTINGS -->
@@ -634,6 +645,17 @@ window.onerror = function (m, src, ln, col) {
   <p class="hint">كلمة مرور واحدة تحمي كل كلمات السر المحفوظة. لازم تتذكرها — ما نقدر نسترجعها لك.</p>
   <input id="vk-pass" class="pin-input" type="password" placeholder="كلمة مرور الخزنة">
   <div class="row gap"><button class="btn btn-gold wide" id="btn-vk-save">حفظ</button><button class="btn btn-ghost" id="btn-vk-cancel">إلغاء</button></div>
+</div>
+
+<div class="sheet" id="sheet-sec" hidden>
+  <div class="sheet-handle"></div>
+  <h3>ترتيب القسم</h3>
+  <div class="list" id="sec-sort-list">
+    <button class="item" data-sort="new"><div class="ico">🕒</div><div class="meta"><b>الأحدث أولاً</b><span>اللي حفظته آخر شي فوق</span></div></button>
+    <button class="item" data-sort="old"><div class="ico">🗓</div><div class="meta"><b>الأقدم أولاً</b><span>من أول ما حفظت</span></div></button>
+    <button class="item" data-sort="name"><div class="ico">🔤</div><div class="meta"><b>بالاسم</b><span>ترتيب أبجدي</span></div></button>
+  </div>
+  <button class="btn ghost wide" id="sec-sort-cancel">إلغاء</button>
 </div>
 
 <div class="sheet" id="sheet-list" hidden>
