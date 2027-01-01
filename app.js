@@ -2819,6 +2819,11 @@ window.MM = Object.assign({
   onCancel() { progress(null); },
   onUpdate(state) {
     const hint = $('#update-hint');
+    if (state === 'downloading') {
+      if (hint) hint.textContent = 'التنزيل شغّال في الخلفية — تقدر تطلع من التطبيق ويرجع يكمل.';
+      toast('ننزّل التحديث في الخلفية', 4000);
+      return;
+    }
     if (state === 'installer') { if (hint) hint.textContent = 'نزّلنا النسخة الجديدة. أكمل التثبيت من النافذة اللي ظهرت.'; return; }
     if (state === 'needperm') { if (hint) hint.textContent = 'فعّل «السماح بتثبيت التطبيقات» لذاكرتي من الصفحة اللي فتحت، وارجع واضغط «تحقق من التحديث» مرة ثانية.'; toast('فعّل إذن التثبيت لذاكرتي ثم ارجع واضغط تحديث', 6000); return; }
     if (state === 'bad') { if (hint) hint.textContent = 'ملف التحديث ما نزل صح. جرّب مرة ثانية.'; return; }
