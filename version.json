@@ -1,10 +1,10 @@
 {
-  "version": "3.8.11",
-  "apk_version_code": 70,
+  "version": "3.8.12",
+  "apk_version_code": 71,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T09:09:00+03:00",
-  "notes": "صفحة القسم بلا عنوان ولا سهم رجوع ولا «إلغاء التصفية» — زر الجوال يرجّع للرئيسية بلا تصفية",
-  "versionCode": 70,
-  "apk_sha256": "a19b514e4de0eaad541674cc32ccaba9715eea95efddd1cc4376f60211f98ed2",
-  "apk_size": 33817571
+  "built": "2027-01-01T09:52:00+03:00",
+  "notes": "زر «فتح» في ورقة العنصر: الصورة تفتح بالعارض، الفيديو والصوت يشتغلون، وملفاتك تفتح ببرنامج جوالك (APK يروح للمثبّت)",
+  "versionCode": 71,
+  "apk_sha256": "b92272fa4d8636be2485d272d7182fc521cf450a8f91a3f567faa279390b7faf",
+  "apk_size": 33817983
 }
