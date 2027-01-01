@@ -1394,3 +1394,9 @@ html[data-theme="dark"] .shx-tile.on{color:#ffd979}
 html[data-theme="dark"] .shx-row{background:#1d2f2b;color:#e8f1ef}
 html[data-theme="dark"] .shx-row.danger{background:#3a1d1a;color:#ff9f92}
 html[data-theme="dark"] .shx-content{color:#93a8a3}
+
+/* ===== هوية ذاكرتي: خلفية التطبيق (فاتح/داكن) ===== */
+html[data-theme="light"] body{background:url("thakirati-background.png") center top / cover no-repeat fixed,#eef3f1}
+html[data-theme="dark"] body{background:url("thakirati-background-dark.png") center top / cover no-repeat fixed,#0d1615}
+html[data-theme="light"] #screen-home,html[data-theme="light"] #screen-recent,html[data-theme="light"] #screen-add{background:transparent}
+html[data-theme="dark"] #screen-home,html[data-theme="dark"] #screen-recent,html[data-theme="dark"] #screen-add{background:transparent}
