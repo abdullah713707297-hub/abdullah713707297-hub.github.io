@@ -296,7 +296,7 @@ function show(name, noPush) {
   if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
   if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
-  const hdr = document.querySelector('#app > header');
+  const hdr = document.querySelector('header.app-top');
   if (hdr) hdr.classList.toggle('app-hidden', ['recent', 'add', 'aboutme'].includes(name));
   const dbd = document.getElementById('drawer-backdrop');
   if (dbd) dbd.hidden = name !== 'menu';
