@@ -296,7 +296,7 @@ function show(name, noPush) {
   if (live) { live.style.animation = 'none'; void live.offsetWidth; live.style.animation = ''; }
   if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
-  const hdr = document.querySelector('header');
+  const hdr = document.querySelector('#app > header');
   if (hdr) hdr.classList.toggle('app-hidden', ['recent', 'add'].includes(name));
   const dbd = document.getElementById('drawer-backdrop');
   if (dbd) dbd.hidden = name !== 'menu';
@@ -1087,7 +1087,7 @@ function renderRecent() {
   const cat = CATS.find(c => c.kind === S.kindFilter);
   const t = $('#recent-title'); if (t) t.textContent = cat ? cat.label : (S.query ? 'نتائج البحث' : 'الحديثة');
   const cnt = $('#recent-count');
-  if (cnt) cnt.textContent = list.length ? (list.length + (list.length === 1 ? ' عنصر' : ' عناصر')) : 'ما فيه شيء';
+  if (cnt) cnt.textContent = !list.length ? 'ما فيه شيء' : (list.length === 1 ? 'عنصر واحد' : list.length === 2 ? 'عنصرين' : list.length + ' عناصر');
   const si = $('#search');
   if (si) {
     const ph = { image: 'ابحث في صورك', video: 'ابحث في فيديوهاتك', audio: 'ابحث في تسجيلاتك',
