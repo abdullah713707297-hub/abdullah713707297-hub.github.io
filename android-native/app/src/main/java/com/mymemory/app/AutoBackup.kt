@@ -430,8 +430,17 @@ object TreeBackup {
                 else -> {
                     val name = safeName(it.optString("file_name").ifEmpty { title })
                     val src = File(c.filesDir, "app/" + flat(it.optString("file_path")))
-                    if (src.exists() && src.length() > 0L) put(c, sec, name, src.readBytes(), it.optString("file_mime").ifEmpty { "application/octet-stream" })
-                    else false
+                    if (src.exists() && src.length() > 0L) {
+                        put(c, sec, name, src.readBytes(), it.optString("file_mime").ifEmpty { "application/octet-stream" })
+                    } else {
+                        /* ما فيه ملف مرفق: نكتب بياناته الوصفية حتى ما يضيع العنصر عند الاسترجاع */
+                        val meta = org.json.JSONObject().apply {
+                            put("title", title); put("kind", kind)
+                            put("body", it.optString("body")); put("url", it.optString("url"))
+                            put("file_name", it.optString("file_name")); put("file_missing", true)
+                        }
+                        put(c, sec, safeName(title) + ".missing.json", meta.toString().toByteArray(Charsets.UTF_8), "application/json")
+                    }
                 }
             }
             if (ok) written++
@@ -509,6 +518,18 @@ object TreeBackup {
                         val uri = android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
                         val item = org.json.JSONObject()
                         val title = name.substringBeforeLast('.')
+                        if (name.endsWith(".missing.json")) {
+                            /* عنصر بلا ملف: نرجعه كما هو ونعلّم أن ملفه غير موجود */
+                            val j = try { org.json.JSONObject(res.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "{}") } catch (e: Exception) { org.json.JSONObject() }
+                            val k = j.optString("kind").ifEmpty {
+                                when (sec) { "Images" -> "image"; "Videos" -> "video"; "Recordings" -> "audio"; else -> "file" }
+                            }
+                            item.put("kind", k).put("title", j.optString("title", title))
+                                .put("body", j.optString("body")).put("url", j.optString("url"))
+                                .put("file_name", j.optString("file_name")).put("file_missing", true)
+                            out.put(item)
+                            continue
+                        }
                         when (sec) {
                             "Texts", "Links" -> {
                                 val text = res.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
