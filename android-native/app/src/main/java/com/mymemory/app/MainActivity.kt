@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private var voiceRecorder: android.media.MediaRecorder? = null
     private var voiceFile: File? = null
     private var photoUri: Uri? = null
+    private var bridgeRefHolder: Bridge? = null
     private var filePathCallback: android.webkit.ValueCallback<Array<Uri>>? = null
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -190,6 +191,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        try { web.postDelayed({ try { bridgeRefHolder?.checkPendingUpdate() } catch (e: Exception) { } }, 1500) } catch (e: Exception) { }
         val enabled = prefs().getBoolean("bio_lock", false)
         if (enabled && System.currentTimeMillis() - prefs().getLong("paused_at", 0) > 60_000) promptBiometric()
     }
@@ -284,7 +286,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val bridgeRef = Bridge()
+        bridgeRefHolder = bridgeRef
         web.addJavascriptInterface(bridgeRef, "MMNative")
+        /* التحديث: نستمع لانتهاء التنزيل، ونفحص لو كان نازل والتطبيق مسكّر */
+        try { bridgeRef.registerUpdateReceiver() } catch (e: Exception) { }
+        web.postDelayed({ try { bridgeRef.checkPendingUpdate() } catch (e: Exception) { } }, 3000)
         // debug builds only: let the test harness exercise the PDF maker without a camera
         maybeTestPdf(intent, bridgeRef, 5000)
         try { AutoBackup.scheduleNext(this) } catch (e: Exception) { }
@@ -924,41 +930,83 @@ class MainActivity : AppCompatActivity() {
                 }
                 return
             }
-            Thread {
-                try {
-                    val f = java.io.File(cacheDir, "update.apk")
-                    if (f.exists()) f.delete()
-                    val c = java.net.URL(url).openConnection()
-                    c.connectTimeout = 20000
-                    c.readTimeout = 120000
-                    c.getInputStream().use { i -> f.outputStream().use { o -> i.copyTo(o) } }
-                    android.util.Log.i("MyMemory", "update downloaded " + f.length() + " bytes")
-                    if (f.length() < 500_000) {
-                        writeErr("update", Exception("ملف التحديث صغير: " + f.length()))
-                        js("MM.onUpdate('bad')")
-                        return@Thread
-                    }
-                    runOnUiThread {
-                        try {
-                            val uri = androidx.core.content.FileProvider.getUriForFile(
-                                this@MainActivity, packageName + ".fileprovider", f)
-                            val i = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
-                                setDataAndType(uri, "application/vnd.android.package-archive")
-                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            /* التنزيل عبر DownloadManager: يكمّل لو خرج من التطبيق أو سكّره، ويطلع إشعار تقدّم من النظام */
+            try {
+                val dm = getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+                val req = android.app.DownloadManager.Request(android.net.Uri.parse(url))
+                    .setTitle("تحديث ذاكرتي")
+                    .setDescription("ننزّل النسخة الجديدة…")
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalFilesDir(this@MainActivity, android.os.Environment.DIRECTORY_DOWNLOADS, "update.apk")
+                    .setAllowedOverMetered(true)
+                    .setAllowedOverRoaming(true)
+                val id = dm.enqueue(req)
+                prefs().edit().putLong("update_dl_id", id).apply()
+                android.util.Log.i("MyMemory", "update enqueued id=" + id)
+                registerUpdateReceiver()
+                js("MM.onUpdate('downloading')")
+            } catch (e: Exception) {
+                writeErr("update-enqueue", e)
+                js("MM.onUpdate('bad')")
+            }
+        }
+
+        /** يفحص تنزيل التحديث: لو خلص يفتح المثبّت، ولو فشل يقول للواجهة */
+        fun checkPendingUpdate() {
+            val id = prefs().getLong("update_dl_id", -1L)
+            if (id <= 0L) return
+            try {
+                val dm = getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+                dm.query(android.app.DownloadManager.Query().setFilterById(id))?.use { c ->
+                    if (!c.moveToFirst()) return
+                    val status = c.getInt(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS))
+                    android.util.Log.i("MyMemory", "update status=" + status + " id=" + id)
+                    when (status) {
+                        android.app.DownloadManager.STATUS_SUCCESSFUL -> {
+                            val uri = dm.getUriForDownloadedFile(id)
+                            prefs().edit().putLong("update_dl_id", -1L).apply()
+                            if (uri == null) { js("MM.onUpdate('bad')"); return }
+                            runOnUiThread {
+                                try {
+                                    val i = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                                        setDataAndType(uri, "application/vnd.android.package-archive")
+                                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                                android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                    startActivity(i)
+                                    js("MM.onUpdate('installer')")
+                                } catch (e: Exception) { writeErr("update-intent", e); js("MM.onUpdate('bad')") }
                             }
-                            startActivity(i)
-                            js("MM.onUpdate('installer')")
-                        } catch (e: Exception) {
-                            writeErr("update-intent", e)
-                            js("MM.onUpdate('error')")
                         }
+                        android.app.DownloadManager.STATUS_FAILED -> {
+                            prefs().edit().putLong("update_dl_id", -1L).apply()
+                            js("MM.onUpdate('bad')")
+                        }
+                        else -> { }
                     }
-                } catch (e: Exception) {
-                    writeErr("update-download", e)
-                    js("MM.onUpdate('error')")
                 }
-            }.start()
+            } catch (e: Exception) { writeErr("update-check", e) }
+        }
+
+        private var updateReceiver: android.content.BroadcastReceiver? = null
+        fun registerUpdateReceiver() {
+            if (updateReceiver != null) return
+            val r = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context?, i: android.content.Intent?) {
+                    val id = prefs().getLong("update_dl_id", -1L)
+                    if (id <= 0L) return
+                    val done = i?.getLongExtra(android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
+                    if (done != id) return
+                    checkPendingUpdate()
+                }
+            }
+            updateReceiver = r
+            try {
+                androidx.core.content.ContextCompat.registerReceiver(this@MainActivity, r,
+                    android.content.IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                    androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+            } catch (e: Exception) { writeErr("update-receiver", e) }
         }
 
         @JavascriptInterface fun scanStorage(): String {
