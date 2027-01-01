@@ -1492,3 +1492,6 @@ html[data-theme="dark"] .srx-cancel{background:#1d2f2b;color:#e8f1ef}
   background:rgba(7,37,31,.55);color:#fff;display:grid;place-items:center;pointer-events:none}
 .mt-dur{position:absolute;bottom:8px;left:8px;padding:2px 8px;border-radius:10px;background:rgba(7,37,31,.72);color:#fff;font-size:11px;font-weight:700}
 html[data-theme="dark"] .mt-play{background:rgba(255,255,255,.18)}
+/* إصلاح تعارض .abx-hero مع بطاقة «المربع التعريفي» */
+#screen-aboutme .abx-hero{position:static;border-radius:0;overflow:visible;margin:0;min-height:0}
+#screen-aboutme .abx-hero .abx-photo{width:92px;height:92px;min-height:0;border-radius:50%;object-fit:cover;display:inline-block;margin:0 auto}
