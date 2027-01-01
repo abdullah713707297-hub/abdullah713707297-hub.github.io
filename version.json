@@ -1,10 +1,10 @@
 {
-  "version": "3.8.21",
-  "apk_version_code": 80,
+  "version": "3.8.22",
+  "apk_version_code": 81,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T15:27:00+03:00",
-  "notes": "اختيار عدة ملفات مرة وحدة في كل الأقسام (صور، ملفات، فيديوهات، تسجيلات) مع توست «انضافت N»",
-  "versionCode": 80,
-  "apk_sha256": "db891ed70198990dd2b61c54e4ec686eb139425f465fe8b9d76cf6363bc74bdf",
-  "apk_size": 33838895
+  "built": "2027-01-01T20:48:00+03:00",
+  "notes": "تنزيل التحديث يكمّل في الخلفية بعد إغلاق التطبيق (DownloadManager) مع إشعار تقدّم وفتح المثبّت تلقائيًا",
+  "versionCode": 81,
+  "apk_sha256": "3fe00be59c338ca458b1233cfb9821b21e2980fcf8220a03fa9816993cc079d5",
+  "apk_size": 33838959
 }
