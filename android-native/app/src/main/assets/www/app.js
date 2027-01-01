@@ -1281,6 +1281,31 @@ function openItem(it) {
   if (it && it.kind === 'image' && it.file_path) { openImageViewer(it); return; }
   return openItemSheet(it);
 }
+/* فتح عنصر ببرنامجه: صورة → العارض، فيديو/صوت → المشغّل داخل الورقة، غيرها → تطبيق الجوال (APK → المثبّت) */
+function openItemFile(it) {
+  if (!it) return;
+  const mime = it.file_mime || '';
+  if (it.kind === 'image' || mime.indexOf('image/') === 0) { closeSheets(); openImageViewer(it); return; }
+  const isAv = it.kind === 'video' || it.kind === 'audio' || mime.indexOf('video/') === 0 || mime.indexOf('audio/') === 0;
+  if (isAv) {
+    const m = document.querySelector('#iv-media video, #iv-media audio');
+    if (m) {
+      try { m.play(); } catch (e) { }
+      try { m.scrollIntoView({ block: 'center' }); } catch (e) { }
+      toast(m.paused ? 'اضغط تشغيل في المشغّل' : 'شغّلناه', 2500);
+      return;
+    }
+  }
+  if (!it.file_path) { toast('ما فيه ملف مرفق'); return; }
+  if (!NATIVE || !window.MMNative || !window.MMNative.openOut) {
+    toast('الفتح ببرنامج الجوال يشتغل في التطبيق فقط', 3000);
+    return;
+  }
+  let ok = false;
+  try { ok = window.MMNative.openOut(flatName(it.file_path), mime || 'application/octet-stream', it.file_name || it.title || 'ملف'); }
+  catch (e) { toast('ما فتحناه: ' + e.message, 4000); return; }
+  if (!ok) toast('ما فيه تطبيق على جوالك يفتح هذا النوع', 5000);
+}
 async function openItemSheet(it, light) {
   /* light=true: ورقة الإجراءات الخفيفة من زر ⋯ — أزرار بس بدون معاينة ولا ملاحظة */
   const box = $('#item-body');
@@ -1291,6 +1316,7 @@ async function openItemSheet(it, light) {
     <div id="iv-content"></div>`}
     ${light ? '<div class="iv-actions tiles">'
       + (it.kind !== 'secret' ? '<button class="iv-tile" id="iv-edit"><span>✏️</span><b>تعديل</b></button>' : '')
+      + (it.file_path ? '<button class="iv-tile" id="iv-openfile"><span>▶️</span><b>فتح</b></button>' : '')
       + (it.file_path ? '<button class="iv-tile" id="iv-dl"><span>⬇️</span><b>تنزيل</b></button>' : '')
       + (it.file_path ? '<button class="iv-tile" id="iv-vers"><span>🗂️</span><b>النسخ السابقة</b></button>' : '')
       + (it.kind === 'link' ? '<button class="iv-tile" id="iv-open"><span>🔗</span><b>فتح الرابط</b></button>' : '')
@@ -1300,6 +1326,7 @@ async function openItemSheet(it, light) {
       + '</div>'
       : `<div class="iv-actions">
       ${it.kind !== 'secret' ? '<button class="chip" id="iv-edit">تعديل</button>' : ''}
+      ${it.file_path ? '<button class="chip" id="iv-openfile">فتح</button>' : ''}
       ${it.file_path ? '<button class="chip" id="iv-dl">تنزيل</button>' : ''}
       ${it.file_path ? '<button class="chip" id="iv-vers">النسخ السابقة</button>' : ''}
       ${it.kind === 'link' ? '<button class="chip" id="iv-open">فتح الرابط</button>' : ''}
@@ -1314,6 +1341,7 @@ async function openItemSheet(it, light) {
   $('#iv-del').onclick = () => softDelete(it);
   $('#iv-open') && ($('#iv-open').onclick = () => window.open(it.url, '_blank', 'noopener'));
   $('#iv-share').onclick = () => shareItem(it);
+  $('#iv-openfile') && ($('#iv-openfile').onclick = () => openItemFile(it));
   $('#iv-dl') && ($('#iv-dl').onclick = async () => { try { await downloadFile(it.file_path, it.file_name); } catch (e) { toast('ما نزل: ' + e.message); } });
   $('#iv-vers') && ($('#iv-vers').onclick = () => showVersions(it));
 
