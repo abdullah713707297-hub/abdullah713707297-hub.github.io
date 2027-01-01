@@ -554,7 +554,7 @@ function rotateDua() {
   const t = document.getElementById('dua-text'); if (!t) return;
   duaIdx = (duaIdx + 1) % DUAS.length;
   t.style.opacity = '0';
-  setTimeout(() => { t.textContent = DUAS[duaIdx]; t.style.opacity = '1'; }, 260);
+  setTimeout(() => { t.innerHTML = '<span class="dq">\uFD3E</span> ' + esc(DUAS[duaIdx]) + ' <span class="dq">\uFD3F</span>'; t.style.opacity = '1'; }, 260);
 }
 function startDua() {
   if (duaTimer) return;
