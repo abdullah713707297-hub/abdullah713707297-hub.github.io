@@ -299,26 +299,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
-    /** Debug builds only: يحاكي صورة التُقطت بالكاميرا عبر نفس مسار الحفظ (لا يوجد كاميرا في المحاكي). */
-    @JavascriptInterface fun mmTestPhoto() {
-        val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        if (!dbg) return
-        Thread {
-            try {
-                val src = File(cacheDir, "mmshot_" + System.currentTimeMillis() + ".jpg")
-                val bmp = android.graphics.Bitmap.createBitmap(320, 240, android.graphics.Bitmap.Config.ARGB_8888)
-                android.graphics.Canvas(bmp).drawColor(android.graphics.Color.rgb(14, 124, 107))
-                src.outputStream().use { o -> bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, o) }
-                val name = "IMG_" + System.currentTimeMillis() + ".jpg"
-                val dest = File(filesDir, "app/" + name)
-                dest.parentFile?.mkdirs()
-                src.inputStream().use { i -> dest.outputStream().use { o -> i.copyTo(o) } }
-                android.util.Log.i("MyMemory", "test photo ${dest.length()}")
-                js("MM.onCapture('photo', ${JSONObject.quote(name)}, ${JSONObject.quote("صورة " + name)}, ${dest.length()})")
-            } catch (e: Exception) { writeErr("test-photo", e); js("MM.onCapture('photo','', '', 0)") }
-        }.start()
-    }
-
     /** Debug builds only: let the emulator harness drive the PDF maker without a camera. */
     private fun maybeTestPdf(i: Intent?, b: Bridge, delay: Long) {
         val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -632,6 +612,26 @@ class MainActivity : AppCompatActivity() {
                 } catch (e: Exception) { writeErr("photo-start", e); js("MM.onCapture('photo','', '', 0)") }
             }
         }
+
+    /** Debug builds only: يحاكي صورة التُقطت بالكاميرا عبر نفس مسار الحفظ (لا يوجد كاميرا في المحاكي). */
+    @JavascriptInterface fun mmTestPhoto() {
+        val dbg = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!dbg) return
+        Thread {
+            try {
+                val src = File(cacheDir, "mmshot_" + System.currentTimeMillis() + ".jpg")
+                val bmp = android.graphics.Bitmap.createBitmap(320, 240, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(bmp).drawColor(android.graphics.Color.rgb(14, 124, 107))
+                src.outputStream().use { o -> bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, o) }
+                val name = "IMG_" + System.currentTimeMillis() + ".jpg"
+                val dest = File(filesDir, "app/" + name)
+                dest.parentFile?.mkdirs()
+                src.inputStream().use { i -> dest.outputStream().use { o -> i.copyTo(o) } }
+                android.util.Log.i("MyMemory", "test photo ${dest.length()}")
+                js("MM.onCapture('photo', ${JSONObject.quote(name)}, ${JSONObject.quote("صورة " + name)}, ${dest.length()})")
+            } catch (e: Exception) { writeErr("test-photo", e); js("MM.onCapture('photo','', '', 0)") }
+        }.start()
+    }
 
         /** Shares a file we own (backup archive or an app attachment) to Drive / another phone. */
         /** «مسح مستند»: يجمع صور الكاميرا في ملف PDF واحد داخل الجوال. */
