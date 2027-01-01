@@ -481,8 +481,11 @@ if [ "$2" = "screens" ]; then
   jsa "applyTheme('dark')" 2
   jsa "show('recent')" 2
   sleep 1; shot sc-sec-note-dark.png
-  jsa "document.querySelector('#screen-recent .nav-back').click()" 3
-  jsa "console.log('SECBACK route='+S.route+' filter='+String(S.kindFilter)+' clearBtn='+(document.querySelector('#recent-clear')?'FOUND':'none'))" 1
+  jsa "console.log('SECHDR head='+(function(){var h=document.querySelector('#screen-recent .section-head');if(!h)return 'none';var c=getComputedStyle(h);return c.display+'/'+c.visibility})()+' backBtn='+(document.querySelector('#screen-recent .nav-back')?'FOUND':'none'))" 1
+  adb logcat -d 2>/dev/null | grep -o "SECHDR .*" | tail -1 >> "$OUT/seclink.txt"
+  # الرجوع بزر الجوال (نفس مسار الإيماءة) من داخل القسم
+  adb shell input keyevent 4; sleep 3
+  jsa "console.log('SECBACK route='+S.route+' filter='+String(S.kindFilter)+' homeVisible='+!document.getElementById('screen-home').hidden)" 1
   adb logcat -d 2>/dev/null | grep -o "SECBACK .*" | tail -1 >> "$OUT/seclink.txt"
   shot sc-sec-after-back.png
   jsa "applyTheme('light')" 2
