@@ -1090,14 +1090,22 @@ html[data-theme="dark"] .ah-plus{background:rgba(255,255,255,.92);color:#0E7C6B}
   background:var(--emerald);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(14,124,107,.20)}
 html[data-theme="dark"] .sec-add-btn:first-child{background:#34C3A6;color:#06231b}
 
-/* ===== مربع الأدعية والاستغفار فوق الأقسام ===== */
-.dua-box{display:flex;align-items:center;gap:12px;margin:6px 0 12px;padding:16px 16px;border-radius:20px;
-  background:var(--gold-soft);border:1px solid rgba(176,138,62,.35);box-shadow:0 8px 20px rgba(12,26,28,.05)}
-html[data-theme="dark"] .dua-box{background:#1B2726;border-color:#23302F}
-.dua-ico{flex:0 0 auto;font-size:15px;color:var(--gold);opacity:.85}
-.dua-text{margin:0;font-size:14.5px;line-height:1.7;font-weight:600;color:var(--ink);
-  transition:opacity .26s ease;min-height:2.4em;display:flex;align-items:center}
-html[data-theme="dark"] .dua-text{color:var(--ink)}
+/* ===== مربع الأدعية والاستغفار فوق الأقسام — مزخرف ===== */
+.dua-box{position:relative;margin:8px 0 14px;padding:20px 18px 18px;border-radius:22px;
+  background:linear-gradient(180deg,#FFFDF7,#FCF2DE);
+  border:1px solid rgba(176,138,62,.55);
+  box-shadow:inset 0 0 0 3px #fffdf8,inset 0 0 0 4px rgba(176,138,62,.38),0 10px 24px rgba(12,26,28,.07)}
+html[data-theme="dark"] .dua-box{background:linear-gradient(180deg,#1E2A28,#151F1E);
+  border-color:rgba(201,161,90,.48);
+  box-shadow:inset 0 0 0 3px #101A19,inset 0 0 0 4px rgba(201,161,90,.30),0 10px 24px rgba(0,0,0,.4)}
+.dua-orn{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:0 10px;
+  background:var(--navy);color:var(--gold);font-size:11px;line-height:1;letter-spacing:2px}
+html[data-theme="dark"] .dua-orn{background:var(--navy)}
+.dua-text{margin:0;text-align:center;font-size:17px;line-height:2;font-weight:700;color:var(--ink);
+  font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
+  transition:opacity .26s ease;min-height:2.6em;display:flex;align-items:center;justify-content:center;gap:6px}
+.dua-text .dq{color:var(--gold);font-size:20px;line-height:1}
+html[data-theme="dark"] .dua-text{color:#F3E7C8}
 
 /* ===== مربعات الأقسام أكبر لتملا الصفحة ===== */
 .hm-grid{gap:9px;margin:4px 0 10px}
