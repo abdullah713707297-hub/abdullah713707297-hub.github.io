@@ -1174,7 +1174,7 @@ html[data-theme="dark"] .hmx-witem small{color:#93a8a3}
 
 /* زر الإضافة السفلي */
 .hmx-add{height:56px;border-radius:28px;border:0;background:#0f6b5f;color:#fff;font-size:17px;font-weight:700;
-  font-family:inherit;width:100%;margin-top:2px;position:sticky;bottom:12px;box-shadow:0 8px 20px rgba(15,107,95,.28)}
+  font-family:inherit;width:100%;margin:6px 0 14px;box-shadow:0 8px 20px rgba(15,107,95,.28)}
 .hmx-add:active{transform:scale(.985)}
 html[data-theme="dark"] .hmx-add{background:#34C3A6;color:#06231b;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 
@@ -1200,3 +1200,76 @@ html[data-theme="dark"] .hmx-grid .c-green .hc-ico,html[data-theme="dark"] .hmx-
 html[data-theme="dark"] .hmx-grid .c-blue .hc-ico,html[data-theme="dark"] .hmx-witem .c-blue .hc-ico{background:rgba(92,184,255,.16);color:#8ecbff}
 html[data-theme="dark"] .hmx-grid .c-rose .hc-ico,html[data-theme="dark"] .hmx-witem .c-rose .hc-ico{background:rgba(255,143,177,.16);color:#ffa8c1}
 html[data-theme="dark"] .hmx-grid .c-violet .hc-ico,html[data-theme="dark"] .hmx-witem .c-violet .hc-ico{background:rgba(176,123,255,.16);color:#c9a6ff}
+
+/* ===== قائمة ⋮ (موك أب) ===== */
+#screen-menu{background:#eef3f1}
+html[data-theme="dark"] #screen-menu{background:#0d1615}
+.mnx{display:flex;flex-direction:column;gap:10px;font-family:'Tajawal',var(--font);padding-bottom:18px}
+.mnx-head{display:flex;align-items:center;gap:10px;background:#0d4f47;color:#fdf4dc;border-radius:22px;padding:12px 14px}
+.mnx-x,.mnx-moon{width:40px;height:40px;border-radius:50%;border:1px solid rgba(253,244,220,.35);background:transparent;color:#fdf4dc;
+  font-size:16px;display:grid;place-items:center;flex:none;font-family:inherit}
+.mnx-head-txt{flex:1;text-align:center}
+.mnx-title{margin:0;font-size:21px;font-weight:700;background:none;border:0;color:#fdf4dc;font-family:inherit;padding:0}
+.mnx-tag{margin:2px 0 0;font-size:12px;opacity:.85}
+.mnx-badge{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;background:#0b3b35}
+.mnx-badge img{width:100%;height:100%;object-fit:cover}
+.mnx-sec{margin:6px 10px -2px;font-size:13px;color:#536763;font-weight:500}
+html[data-theme="dark"] .mnx-sec{color:#93a8a3}
+.mnx-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(16,60,44,.05)}
+html[data-theme="dark"] .mnx-card{background:#16211f;box-shadow:none}
+.mnx-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;font-family:inherit;
+  padding:13px 14px;text-align:right;color:#12302c}
+.mnx-row+.mnx-row{border-top:1px solid rgba(18,48,44,.06)}
+html[data-theme="dark"] .mnx-row+.mnx-row{border-top-color:rgba(255,255,255,.06)}
+html[data-theme="dark"] .mnx-row{color:#e8f1ef}
+.mnx-txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.mnx-txt b{font-size:15px;font-weight:700}
+.mnx-txt small{font-size:12px;color:#536763}
+html[data-theme="dark"] .mnx-txt small{color:#93a8a3}
+.mnx-chev{color:#9db3ae;font-size:18px;flex:none}
+.mnx-row-sub{padding-top:10px;padding-bottom:10px}
+.mnx-row-sub b{font-size:13.5px;font-weight:500}
+.mnx-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.mnx-ver{font-size:12.5px;color:#536763}
+.mnx-ver b{color:#12302c;font-weight:700}
+html[data-theme="dark"] .mnx-ver{color:#93a8a3}
+html[data-theme="dark"] .mnx-ver b{color:#e8f1ef}
+.mnx-upd{height:44px;padding:0 22px;border-radius:22px;border:0;background:#0f6b5f;color:#fff;font-size:15px;font-weight:700;font-family:inherit}
+html[data-theme="dark"] .mnx-upd{background:#34C3A6;color:#06231b}
+.mnx-hint{margin:0 8px}
+.mnx .mm-about-card{margin-top:4px}
+
+/* ===== الإعدادات (موك أب) ===== */
+#screen-settings{background:#eef3f1}
+html[data-theme="dark"] #screen-settings{background:#0d1615}
+.stx{display:flex;flex-direction:column;gap:8px;font-family:'Tajawal',var(--font);padding:6px 0 18px}
+.stx-head{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.stx-back{width:44px;height:44px;border-radius:14px;border:0;background:#fff;color:#12302c;font-size:22px;line-height:1;
+  display:grid;place-items:center;flex:none;font-family:inherit;box-shadow:0 2px 8px rgba(16,60,44,.06)}
+html[data-theme="dark"] .stx-back{background:#16211f;color:#e8f1ef;box-shadow:none}
+.stx-head h1{margin:0;font-size:20px;font-weight:700;color:#12302c}
+html[data-theme="dark"] .stx-head h1{color:#e8f1ef}
+.stx-account{display:flex;align-items:center;gap:12px;background:#0d4f47;color:#fdf4dc;border-radius:22px;padding:12px 14px}
+.stx-ava{width:48px;height:48px;border-radius:15px;background:#d8b264;color:#12302c;font-size:22px;font-weight:700;
+  display:grid;place-items:center;flex:none}
+.stx-acc-txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.stx-acc-txt b{font-size:16px;font-weight:700}
+.stx-acc-txt small{font-size:12px;opacity:.9}
+.stx-acc-btn{height:44px;padding:0 16px;border-radius:22px;background:transparent;border:1px solid #6f9a8f;color:#fdf4dc;
+  font-family:inherit;font-size:14px;font-weight:700}
+.stx-sec{margin:6px 8px -2px;font-size:13px;color:#536763;font-weight:500}
+html[data-theme="dark"] .stx-sec{color:#93a8a3}
+.stx-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(16,60,44,.05)}
+html[data-theme="dark"] .stx-card{background:#16211f;box-shadow:none}
+.stx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 14px}
+.stx-row+.stx-row{border-top:1px solid rgba(18,48,44,.06)}
+html[data-theme="dark"] .stx-row+.stx-row{border-top-color:rgba(255,255,255,.06)}
+.stx-row>span{font-size:14px;font-weight:500;color:#12302c}
+html[data-theme="dark"] .stx-row>span{color:#e8f1ef}
+.stx-val{background:transparent;border:0;font-family:inherit;color:#0f6b5f;font-size:13px;font-weight:700;padding:0;text-align:left}
+html[data-theme="dark"] .stx-val{color:#34C3A6}
+.stx-sel{appearance:none;-webkit-appearance:none;padding-inline-end:0;text-align:left}
+.stx-muted{font-size:13px;color:#536763}
+html[data-theme="dark"] .stx-muted{color:#93a8a3}
+.stx-foot{margin:14px 0 0;text-align:center;font-size:12px;color:#536763}
+html[data-theme="dark"] .stx-foot{color:#93a8a3}
