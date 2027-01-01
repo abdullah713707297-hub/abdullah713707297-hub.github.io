@@ -155,6 +155,91 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "full" ]; then
+  # فحص شامل: إضافة كل نوع، تعديل، حذف، مفضلة، بحث، نسخ احتياطي، استرجاع، وضعين
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  chk() { # chk NAME EXPR
+    adb logcat -c
+    jso "console.log('CHK|$1|'+(function(){try{return String($2)}catch(e){return 'ERR '+e.message}})())" 2
+    L=$(adb logcat -d 2>/dev/null | grep -o "CHK|$1|.*" | tail -1)
+    [ -z "$L" ] && L="CHK|$1|NO-RESULT"
+    echo "$L" | tee -a "$OUT/full.txt"
+  }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell pm grant com.mymemory.app android.permission.RECORD_AUDIO >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  # حساب محلي
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "applyTheme('light')" 2
+  chk account "S.account?S.account.email:'none'"
+  # ١) إضافة كل الأنواع
+  jso "(async function(){var mk=[['note','ملاحظة اختبار','محتوى الملاحظة ١٢٣'],['link','رابط اختبار',null],['secret','سر اختبار','كلمة سر ١٢٣٤'],['file','ملف اختبار',null],['audio','تسجيل اختبار',null],['image','صورة اختبار',null]];for(var i=0;i<mk.length;i++){await addCreateRow({kind:mk[i][0],title:mk[i][1],body:mk[i][2]||'',url:mk[i][0]==='link'?'https://example.com':null,tags:[],folder_id:null,file_path:null,file_name:null})}console.log('ADDED '+S.items.length);return 1})()" 9
+  for k in note link secret file audio image; do chk "add-$k" "S.items.filter(function(x){return x.kind==='$k'}).length"; done
+  chk add-total "S.items.length"
+  shot full-01-home.png
+  # ٢) تعديل
+  jso "(async function(){var it=S.items.filter(function(x){return x.kind==='note'})[0];if(!it){console.log('NO_NOTE');return 1}it.title='عنوان معدّل';it.body='نص معدّل بعد التحرير';saveCache();await rest('items',{method:'PATCH',filters:'id=eq.'+it.id,body:{title:it.title,body:it.body}});console.log('EDITED '+it.id);return 1})()" 5
+  chk edit-title "S.items.filter(function(x){return x.kind==='note'})[0].title"
+  # ٣) مفضلة
+  jso "(async function(){var it=S.items.filter(function(x){return x.kind==='note'})[0];await toggleFav(it);console.log('FAV '+!!it.favorite);return 1})()" 4
+  chk favorite "!!(S.items.filter(function(x){return x.kind==='note'})[0].favorite)"
+  jso "(async function(){var it=S.items.filter(function(x){return x.kind==='note'})[0];await toggleFav(it);return 1})()" 3
+  # ٤) بحث
+  adb logcat -c
+  jso "(function(){show('recent');var q=document.getElementById('search');if(!q){console.log('NO_SEARCH');return 1}q.value='معدّل';q.dispatchEvent(new Event('input'));console.log('SEARCHQ '+S.query);return 1})()" 3
+  shot full-02-search.png
+  chk search-hits "(document.body.innerText.match(/عنوان معدّل/g)||[]).length"
+  jso "(function(){var q=document.getElementById('search');if(q){q.value='';q.dispatchEvent(new Event('input'))}S.query='';refreshLists();return 1})()" 2
+  # ٥) حذف + سلة + استرجاع
+  jso "(async function(){var it=S.items.filter(function(x){return x.kind==='link'})[0];await softDelete(it);console.log('DEL '+it.id);return 1})()" 4
+  chk trash-count "trashedItems().length"
+  shot full-03-trash.png
+  jso "(async function(){var it=trashedItems()[0];if(!it){console.log('NO_TRASH');return 1}await restoreItem(it);return 1})()" 4
+  chk trash-after-restore "trashedItems().length"
+  # ٦) ثبات بعد إغلاق التطبيق
+  adb shell am force-stop com.mymemory.app; sleep 1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 7
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 2
+  jso "closeSheets()" 2
+  chk persist-items "S.items.length"
+  chk persist-edit "S.items.filter(function(x){return x.kind==='note'})[0].title"
+  # ٧) نسخة احتياطية يدوية الآن + مسارها
+  adb logcat -c
+  jso "console.log('BK|'+(window.MMNative.runAutoBackupNow()||'EMPTY'))" 12
+  adb logcat -d 2>/dev/null | grep -o "BK|.*" | tail -1 | tee -a "$OUT/full.txt"
+  adb shell ls -l "/sdcard/Download/ذاكرتي/النسخ الاحتياطية/" 2>&1 | tail -5 | tee -a "$OUT/full.txt"
+  adb shell ls "/sdcard/Download/ذاكرتي/" 2>&1 | tee -a "$OUT/full.txt"
+  # ٨) الاسترجاع الحقيقي: مسح بيانات التطبيق ثم استرجاع من المجلد
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  chk after-wipe "S.items.length"
+  adb logcat -c
+  jso "(function(){var r=window.MMNative.restoreTree('skip');console.log('RT|'+r);return 1})()" 3
+  jso "(async function(){var res=JSON.parse(window.MMNative.restoreTree('skip'));var items=res.items||[];var added=0;for(var i=0;i<items.length;i++){var it=items[i];await addCreateRow({id:uuid(),kind:it.kind,title:it.title||'',body:it.body||'',url:it.url||null,tags:[],folder_id:null,file_path:it.file_path||null,file_name:it.file_name||null});added++}console.log('RESTORED '+added);return 1})()" 12
+  chk restore-count "S.items.length"
+  shot full-04-restored.png
+  # ٩) الوضع الليلي
+  jso "applyTheme('dark')" 2; shot full-05-dark.png
+  jso "applyTheme('light')" 1
+  echo "=== full ==="; cat "$OUT/full.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "toggle" ]; then
   # مفتاح النسخ التلقائي في الرئيسية: الشكل والحالة والجدول
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
