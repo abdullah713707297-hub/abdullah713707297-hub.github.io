@@ -155,6 +155,72 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "multi2" ]; then
+  # اختيار عدة ملفات: وضع المنتقي + مسار الحفظ لعدة ملفات
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb install -r app-release.apk >/dev/null 2>&1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  for i in 1 2 3; do adb push logo-circle.png "/sdcard/Download/mm$i.png" >/dev/null 2>&1; done
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  # ١) افتح صفحة إضافة صورة واضغط زر الاختيار
+  adb logcat -c
+  jso "openAddSheet('image')" 3
+  jso "document.getElementById('e-file').click()" 5
+  adb logcat -d 2>/dev/null | grep -o "CHOOSER .*" | tail -1 | tee -a "$OUT/multi2.txt"
+  shot mu-01-picker.png
+  # ٢) جرّب نختار ملفين من المنتقي نفسه
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-picker.xml"
+  P1=$(python3 - <<'PY'
+import re,sys
+x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+best=None
+for m in re.finditer(r'<node[^>]*text="(mm[123]\.png)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
+    l,t,r,b=map(int,m.groups()[1:])
+    print((l+r)//2,(t+b)//2); break
+PY
+)
+  echo "PICK_FIRST=$P1" | tee -a "$OUT/multi2.txt"
+  if [ -n "$P1" ]; then
+    adb shell input swipe $P1 $P1 800   # ضغطة مطوّلة على أول ملف
+    sleep 2
+    P2=$(python3 - <<'PY'
+import re
+x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+for m in re.finditer(r'<node[^>]*text="(mm[123]\.png)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
+    l,t,r,b=map(int,m.groups()[1:])
+    print((l+r)//2,(t+b)//2)
+PY
+)
+    SECOND=$(echo "$P2" | sed -n 2p)
+    if [ -n "$SECOND" ]; then adb shell input tap $SECOND; sleep 2; fi
+    shot mu-02-selected.png
+    T=$(python3 tools/tap_text.py "فتح" 2>/dev/null | tail -1)
+    echo "OPEN_BTN=$T" | tee -a "$OUT/multi2.txt"
+    case "$T" in [0-9]*" "[0-9]*) adb shell input tap $T; sleep 6;; esac
+  fi
+  jso "console.log('AFTERPICK files='+((document.getElementById('e-file').files||[]).length))" 2
+  adb logcat -d 2>/dev/null | grep -o "AFTERPICK .*" | tail -1 | tee -a "$OUT/multi2.txt"
+  shot mu-03-afterpick.png
+  # ٣) مسار الحفظ لعدة ملفات (٣ ملفات مصطنعة عبر نفس الدالة)
+  adb logcat -c
+  jso "(async function(){var mk=function(n){var u=new Uint8Array(2048);return new File([u],n,{type:'image/png'})};var fs=[mk('a.png'),mk('b.png'),mk('c.png')];openAddSheet('image');addPagePickedMany(fs);return 1})()" 4
+  jso "(function(){document.getElementById('add-save').click();return 1})()" 20
+  jso "console.log('MULTI items='+S.items.filter(function(x){return x.kind==='image'}).length)" 3
+  adb logcat -d 2>/dev/null | grep -o "MULTI items=.*" | tail -1 | tee -a "$OUT/multi2.txt"
+  jso "(function(){var t=document.querySelector('.toast');console.log('TOASTM '+(t?t.textContent:'none'));return 1})()" 2
+  adb logcat -d 2>/dev/null | grep -o "TOASTM .*" | tail -1 | tee -a "$OUT/multi2.txt"
+  shot mu-04-saved.png
+  echo "=== multi2 ==="; cat "$OUT/multi2.txt"
+  exit 0
+fi
+
 if [ "$2" = "cam" ]; then
   # الكاميرا: الصلاحية، رسالة «ما فيه كاميرا»، ومسار الحفظ بصورة حقيقية
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
