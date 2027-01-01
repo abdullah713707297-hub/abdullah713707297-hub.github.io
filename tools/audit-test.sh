@@ -264,6 +264,8 @@ if [ "$2" = "autobk" ]; then
   bk; sleep 30
   adb shell "ls -l '$DIR'" > "$OUT/autobk-2.txt" 2>&1
   adb shell "ls -R '/sdcard/Download/My Memory Backup'" > "$OUT/autobk-tree.txt" 2>&1
+  adb shell "ls -la '/sdcard/Download/ذاكرتي'" > "$OUT/autobk-root.txt" 2>&1
+  adb logcat -d 2>/dev/null | grep -o "auto backup path=.*" | tail -3 >> "$OUT/autobk-log.txt"
   jso "console.log('ABKCHAIN '+window.MMNative.autoChain())" 3
   adb logcat -d 2>/dev/null | grep -o "ABKCHAIN .*" | tail -1 >> "$OUT/autobk-log.txt"
   adb logcat -d 2>/dev/null | grep -o "auto backup wrote .*" | tail -3 >> "$OUT/autobk-log.txt"
@@ -285,6 +287,7 @@ if [ "$2" = "autobk" ]; then
   jso "console.log('ABKTREE '+(function(){try{var r=JSON.parse(window.MMNative.restoreTree('skip'));return 'items='+r.count+' kinds='+(r.items||[]).map(function(i){return i.kind}).join(',')}catch(e){return 'ERR '+e.message}})())" 10
   adb logcat -d 2>/dev/null | grep -o "ABKTREE .*" | tail -1 >> "$OUT/autobk-log.txt"
   echo "=== tree ==="; cat "$OUT/autobk-tree.txt"
+  echo "=== root ==="; cat "$OUT/autobk-root.txt"
   echo "=== alarm ==="; cat "$OUT/autobk-alarm.txt"
   echo "=== 1 ==="; cat "$OUT/autobk-1.txt"
   echo "=== 2 ==="; cat "$OUT/autobk-2.txt"
