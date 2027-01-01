@@ -250,9 +250,13 @@ window.onerror = function (m, src, ln, col) {
           <button class="chip" id="btn-auto-bk-now" hidden>النسخ الآن</button>
           <button class="chip" id="btn-auto-bk" aria-label="النسخة التلقائية">تشغيل</button>
         </div>
-        <p class="bk-path">المسار: <span dir="ltr">Download/ذاكرتي/النسخ الاحتياطية</span></p>
-        <p class="hint" id="auto-bk-info">نحتفظ بآخر نسختين بس، والملف يبقى لو حذفت التطبيق.</p>
-        <p class="hint">بدون كلمة سر (كلمة السر ما تنحفظ). خذها برا الجوال — هي اللي تنقذك لو ضاع الجوال.</p>
+        <p class="bk-path">المسار: <span dir="ltr">Download/My Memory Backup</span></p>
+        <p class="hint" id="auto-bk-info">نسخة تلقائية كل ١٢ ساعة: ١٢ الظهر و١٢ الليل.</p>
+        <p class="hint">داخل المجلد: Texts · Images · Files · Videos · Recordings · Links · Favorites · Encrypted</p>
+        <div class="row gap" style="margin-top:8px">
+          <button class="chip" id="btn-tree-restore">استعادة من المجلد</button>
+        </div>
+        <p class="hint">النسخة التلقائية بدون كلمة سر (المفتاح داخل الملف) — خذ المجلد برا الجوال.</p>
       </div>
       <div class="bk-card">
         <div class="bk-card-head"><span class="bk-ico">🧹</span><b>الملفات الكبيرة والمكررة</b>
@@ -602,7 +606,7 @@ window.onerror = function (m, src, ln, col) {
     <div class="file-pick" id="e-file-wrap" hidden>
       <button type="button" class="btn btn-ghost wide" id="btn-pick-file">اختيار ملف</button>
       <p class="small muted" id="e-file-name">ما فيه ملف</p>
-      <input type="file" id="e-file" hidden>
+      <input type="file" id="e-file" hidden multiple>
     </div>
     <div class="row gap">
       <button type="submit" class="btn btn-gold wide">حفظ</button>
