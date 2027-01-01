@@ -1,10 +1,10 @@
 {
-  "version": "3.8.17",
-  "apk_version_code": 76,
+  "version": "3.8.18",
+  "apk_version_code": 77,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T12:27:00+03:00",
-  "notes": "إصلاح مسار النسخة التلقائية: تنكتب داخل مجلد النسخ الاحتياطية نفسه (تحققنا على أندرويد 15)",
-  "versionCode": 76,
-  "apk_sha256": "553e0b4ef0385a3f9a9daa9c2da83c0e0f17700512dd7b45619c6855e5a16efb",
-  "apk_size": 33836643
+  "built": "2027-01-01T13:50:00+03:00",
+  "notes": "ذكر مزخرف بخط صغير داخل مربع ذهبي + مربعات أقسام أكبر، وإصلاح مفتاح النسخ التلقائي (يتغيّر شكله فورًا ويتوقف/يشتغل فعليًا)",
+  "versionCode": 77,
+  "apk_sha256": "eefe3a5841cba9646e164e79078b826606eb5f1d8f63482e64b386b9403f7526",
+  "apk_size": 33838391
 }
