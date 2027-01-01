@@ -961,6 +961,8 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 .mt-btn{width:32px;height:32px;border-radius:12px;border:none;display:grid;place-items:center;font-size:15px;
   background:rgba(10,26,22,.62);color:#fff;backdrop-filter:blur(6px);cursor:pointer}
 .mt-btn.on{color:#ffd979}
+/* صفحة القسم: بدون هيدر (لا عنوان ولا سهم رجوع) — الرجوع بزر الجوال */
+#screen-recent .section-head{display:none!important}
 /* زر الإضافة داخل كل قسم */
 .sec-add{display:flex;gap:10px;margin:0 0 12px;flex-wrap:wrap}
 .sec-add-btn{flex:1 1 0;min-width:132px;display:flex;align-items:center;justify-content:center;gap:8px;
