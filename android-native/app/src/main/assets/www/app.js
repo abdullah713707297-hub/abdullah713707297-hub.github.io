@@ -444,9 +444,15 @@ const LAST_COUNTS = {};
 function catOrder() {
   try { const o = JSON.parse(LS.get('mm_cat_order', 'null') || 'null'); return Array.isArray(o) ? o : null; } catch (e) { return null; }
 }
+/* ترتيب الموك أب: الصور، الملفات، النصوص، الفيديوهات، التسجيلات، الروابط */
+const HOME_ORDER = ['image', 'file', 'note', 'video', 'audio', 'link', 'fav', 'secret'];
+function defaultCards() {
+  const map = {}; HOME_CARDS.forEach(c => map[c.key] = c);
+  return HOME_ORDER.filter(k => map[k]).map(k => map[k]);
+}
 function orderedCards() {
   const o = catOrder();
-  if (!o) return HOME_CARDS.slice();
+  if (!o) return defaultCards();
   const map = {}; HOME_CARDS.forEach(c => map[c.key] = c);
   const out = o.filter(k => map[k]).map(k => map[k]);
   HOME_CARDS.forEach(c => { if (!out.includes(c)) out.push(c); });
@@ -1809,7 +1815,7 @@ function renderSettings() {
   $('#me-name').textContent = (S.profile && S.profile.name) || 'عبدالله مصلح';
   const em = $('#me-email'); if (em) em.textContent = 'بياناتك محفوظة على هذا الجهاز';
   $('#me-avatar').textContent = ((S.profile && S.profile.name) || 'ذ').trim().charAt(0);
-  $('#btn-theme').textContent = (document.documentElement.dataset.theme === 'dark') ? 'داكن' : 'فاتح';
+  $('#btn-theme').textContent = ((document.documentElement.dataset.theme === 'dark') ? 'داكن' : 'فاتح') + ' ‹';
   $('#sel-lock').value = String((S.profile && S.profile.auto_lock_min) || 0);
   $('#btn-lang').textContent = (S.lang === 'en') ? 'English' : 'العربية';
   $('#btn-pin').textContent = (S.profile && S.profile.pin_hash) ? 'تغيير' : 'إعداد';
@@ -2280,6 +2286,7 @@ function wire() {
     if (open) $('#search').focus();
   };
   const btnMenu = $('#btn-menu'); if (btnMenu) btnMenu.onclick = () => show('menu');
+  const stBack = $('#btn-settings-back'); if (stBack) stBack.onclick = () => show('menu');
   const dbd2 = document.getElementById('drawer-backdrop');
   if (dbd2) dbd2.onclick = () => show(S.route === 'menu' ? 'home' : S.route);
   const btnSearch = $('#btn-search');
