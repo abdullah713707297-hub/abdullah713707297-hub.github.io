@@ -1070,3 +1070,17 @@ html[data-theme="dark"] #screen-menu .mm-ico{background:#1B2726;color:#34C3A6}
 #screen-menu .mm-title{font-size:20px}
 #screen-menu .mm-tag{font-size:11px;line-height:1.4;white-space:normal}
 #screen-menu .mm-theme,#screen-menu .mm-close{width:36px;height:36px;font-size:15px}
+
+/* تنظيف بقايا ذهبية: أزرار الترويسة وزر الإضافة بألوان أذكاري */
+html[data-theme="light"] .hm-ico,html[data-theme="light"] .hm-menu,html[data-theme="light"] .hm-head .hm-menu{
+  border-color:var(--line);background:#fff;box-shadow:0 2px 8px rgba(12,26,28,.06);color:var(--emerald)}
+html[data-theme="dark"] .hm-ico,html[data-theme="dark"] .hm-menu{border-color:var(--line);background:var(--glass);color:var(--emerald)}
+.add-hero,html[data-theme="light"] .add-hero{background:var(--emerald);border:1px solid transparent;color:#fff;
+  box-shadow:0 10px 22px rgba(14,124,107,.20)}
+.add-hero .ah-txt b{color:#fff}
+.add-hero .ah-txt small{color:rgba(255,255,255,.86)}
+.ah-plus{background:#fff;color:var(--emerald)}
+html[data-theme="dark"] .add-hero{background:#34C3A6}
+html[data-theme="dark"] .add-hero .ah-txt b{color:#06231b}
+html[data-theme="dark"] .add-hero .ah-txt small{color:rgba(6,35,27,.75)}
+html[data-theme="dark"] .ah-plus{background:rgba(255,255,255,.92);color:#0E7C6B}
