@@ -992,3 +992,53 @@ html[data-theme="light"] #screen-menu{background:linear-gradient(180deg,#fff,#f3
 .bk-card .hint{margin:6px 0 0}
 .bk-path{margin:2px 0 6px;font-size:11px;color:var(--ink);background:var(--emerald-soft);
   border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* ===== لوحة ألوان «مسلم أذكاري» — القيم مأخوذة حرفيًا من Ui.java و Look.java ===== */
+:root{
+  --navy:#F2F5F4; --navy2:#F2F5F4; --navy3:#F1F5F4;
+  --emerald:#0E7C6B; --emerald2:#12B08F; --emerald-soft:rgba(14,124,107,.10);
+  --gold:#B08A3E; --gold2:#F0C46E; --gold-soft:rgba(176,138,62,.12);
+  --ink:#0C1A1C; --muted:#7C8F92; --line:#E6ECEB;
+  --glass:#FFFFFF; --glass2:#F1F5F4;
+  --danger:#B03A2E; --ok:#0E7C6B;
+  --shadow:0 10px 26px rgba(12,26,28,.08);
+}
+html[data-theme="dark"]{
+  --navy:#0A1211; --navy2:#0A1211; --navy3:#131E1D;
+  --emerald:#34C3A6; --emerald2:#3FD9B9; --emerald-soft:rgba(52,195,166,.14);
+  --gold:#C9A15A; --gold2:#F0C46E; --gold-soft:rgba(201,161,90,.16);
+  --ink:#E8F1EF; --muted:#8FA5A4; --line:#23302F;
+  --glass:#131E1D; --glass2:#1B2726;
+  --danger:#E8877B; --ok:#34C3A6;
+  --shadow:0 14px 34px rgba(0,0,0,.45);
+}
+body,html[data-theme="light"] body{background:var(--navy);background-image:none}
+.topbar,html[data-theme="light"] .topbar{background:var(--navy);border-bottom:1px solid var(--line);backdrop-filter:none}
+.topbar.app-top::before,html[data-theme="dark"] .topbar.app-top::before{background:none}
+.hm-ico,.hm-menu,html[data-theme="light"] .hm-menu,html[data-theme="light"] .hm-head .hm-menu{background:var(--glass);border:1px solid var(--line);color:var(--emerald)}
+.hm-greet b,html[data-theme="light"] .hm-greet b{background:none;background-clip:border-box;-webkit-background-clip:border-box;
+  color:var(--ink);-webkit-text-fill-color:var(--ink);font-weight:800}
+.hm-greet span{color:var(--muted)}
+.btn-gold,.chip-on{background:var(--emerald);color:#fff;box-shadow:0 8px 20px rgba(14,124,107,.20)}
+.btn-ghost{background:var(--glass);border-color:var(--line);color:var(--ink)}
+.chip-f.on{background:var(--emerald);border-color:transparent;color:#fff}
+.item,.card,.iv-body,.clean-row,.roots label{background:var(--glass);border-color:var(--line)}
+.item .ico,.item .act button{background:var(--glass2)}
+.tabbar,html[data-theme="light"] .tabbar{background:var(--glass);border:1px solid var(--line);box-shadow:0 -6px 20px rgba(12,26,28,.06)}
+.tab-add,html[data-theme="light"] .tab-add{background:var(--emerald);color:#fff;box-shadow:0 10px 22px rgba(14,124,107,.28),0 0 0 4px var(--navy)}
+html[data-theme="light"] .cat{background:var(--glass);border-color:var(--line);box-shadow:0 6px 16px rgba(12,26,28,.05)}
+html[data-theme="light"] .cat.purple{background:#EDEBFB}
+html[data-theme="light"] .cat.amber{background:#FDEEDF}
+html[data-theme="light"] .cat.pink{background:#E6F0FB}
+html[data-theme="light"] .cat.blue{background:#E4F6EF}
+html[data-theme="light"] .cat.teal{background:#E8F1EF}
+html[data-theme="light"] .cat.green{background:#EDF1EE}
+html[data-theme="dark"] .cat.purple{background:#1E1B36}
+html[data-theme="dark"] .cat.amber{background:#33261A}
+html[data-theme="dark"] .cat.pink{background:#152A3D}
+html[data-theme="dark"] .cat.blue{background:#14312B}
+html[data-theme="dark"] .cat.teal{background:#14282A}
+html[data-theme="dark"] .cat.green{background:#16302A}
+.iv-tile,html[data-theme="light"] .iv-tile{background:var(--glass);border-color:var(--line);box-shadow:0 2px 8px rgba(12,26,28,.05)}
+.iv-tile.danger,html[data-theme="light"] .iv-tile.danger{color:var(--danger);border-color:rgba(176,58,46,.22);background:var(--glass)}
+input[type=checkbox],.roots input{accent-color:var(--emerald)}
