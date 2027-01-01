@@ -2210,7 +2210,17 @@ function wire() {
   const vaultBtn = document.querySelector('.bn[data-vault]');
   if (vaultBtn) vaultBtn.onclick = () => { S.kindFilter = 'secret'; S.query = ''; show('recent'); };
   const abk2 = $('#btn-auto-bk-2');
-  if (abk2) abk2.onclick = () => { const a = $('#btn-auto-bk'); if (a) a.click(); else { try { const on = !window.MMNative.autoBackupEnabled(); window.MMNative.setAutoBackup(on); renderAutoBackup(); } catch (e) { } } };
+  if (abk2) abk2.onclick = () => {
+    /* مفتاح الرئيسية: يقلب الحالة، يحدّث شكله فورًا، ويوقف/يشغّل الجدول فعليًا */
+    try {
+      const on = !window.MMNative.autoBackupEnabled();
+      window.MMNative.setAutoBackup(on);
+      abk2.classList.toggle('on', on);
+      abk2.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toast(on ? 'النسخة التلقائية شغالة — كل ١٢ ساعة' : 'وقفت النسخة التلقائية', 2600);
+      renderAutoBackup();
+    } catch (e) { toast('ما تغيّر', 2600); }
+  };
   const searchTop = $('#btn-search-top');
   if (searchTop) searchTop.onclick = () => {
     const sb = $('.searchbar.home-search'); if (!sb) return;
