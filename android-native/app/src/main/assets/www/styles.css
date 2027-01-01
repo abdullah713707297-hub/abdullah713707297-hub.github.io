@@ -1400,3 +1400,4 @@ html[data-theme="light"] body{background:url("thakirati-background.png") center 
 html[data-theme="dark"] body{background:url("thakirati-background-dark.png") center top / cover no-repeat fixed,#0d1615}
 html[data-theme="light"] #screen-home,html[data-theme="light"] #screen-recent,html[data-theme="light"] #screen-add{background:transparent}
 html[data-theme="dark"] #screen-home,html[data-theme="dark"] #screen-recent,html[data-theme="dark"] #screen-add{background:transparent}
+#sheet-item{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
