@@ -209,6 +209,15 @@ if [ "$2" = "shotslight" ]; then
   jso "quickAdd({kind:'secret',title:'كلمة سر تجريبية',body:'',file:null})" 4
   jso "S.kindFilter='';S.query='';show('home')" 3
   sleep 2; shot sl-01-home.png
+  jso "console.log('DUA1 '+(document.getElementById('dua-text')||{}).textContent)" 2
+  adb logcat -d 2>/dev/null | grep -o "DUA1 .*" | tail -1 > "$OUT/dua.txt"
+  sleep 14
+  jso "console.log('DUA2 '+(document.getElementById('dua-text')||{}).textContent)" 2
+  adb logcat -d 2>/dev/null | grep -o "DUA2 .*" | tail -1 >> "$OUT/dua.txt"
+  jso "applyTheme('dark')" 2
+  jso "S.kindFilter='';S.query='';show('home')" 2
+  sleep 2; shot sl-00-home-dark.png
+  jso "applyTheme('light')" 2
   jso "S.kindFilter='note';S.query='';show('recent')" 3
   sleep 2; shot sl-02-section-texts.png
   jso "(function(){var it=activeItems().filter(function(i){return i.kind==='note'})[0];openItem(it);return 1})()" 3
