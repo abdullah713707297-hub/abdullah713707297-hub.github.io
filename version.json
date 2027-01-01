@@ -1,10 +1,10 @@
 {
-  "version": "3.8.22",
-  "apk_version_code": 81,
+  "version": "3.8.24",
+  "apk_version_code": 83,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T20:48:00+03:00",
-  "notes": "تنزيل التحديث يكمّل في الخلفية بعد إغلاق التطبيق (DownloadManager) مع إشعار تقدّم وفتح المثبّت تلقائيًا",
-  "versionCode": 81,
-  "apk_sha256": "3fe00be59c338ca458b1233cfb9821b21e2980fcf8220a03fa9816993cc079d5",
-  "apk_size": 33838959
+  "built": "2027-01-01T23:49:42+03:00",
+  "notes": "تصميم جديد: شاشة رئيسية وقائمة جانبية وإعدادات بشكل جديد، البحث انتقل لشاشة «الحديثة»، وأيقونات الأقسام محدّثة",
+  "versionCode": 83,
+  "apk_sha256": "312c85fd8e055b80a6e669677b96b4b89d6c67a392fabc58a8274a5fe22cc537",
+  "apk_size": 33972425
 }
