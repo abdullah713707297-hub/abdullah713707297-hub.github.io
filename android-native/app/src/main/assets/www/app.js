@@ -369,12 +369,11 @@ function itemRow(it, opts = {}) {
     <div class="meta"><b dir="auto">${esc(it.title || KIND_NAME[it.kind] || 'بدون عنوان')}</b><span>${esc(sub)} · ${when(it.created_at)}</span></div>
     <div class="act">${opts.trash
       ? `<button data-act="restore" title="استعادة">↺</button><button data-act="purge" title="حذف نهائي">🗑</button>`
-      : `<button data-act="fav" title="مفضلة">${it.favorite ? '★' : '☆'}</button><button data-act="menu" title="خيارات">⋯</button>`}
+      : `<button data-act="fav" title="مفضلة">${it.favorite ? '★' : '☆'}</button>`}
     </div>`;
   row.addEventListener('click', (ev) => {
     const act = ev.target.closest('button')?.dataset.act;
     if (act === 'fav') { toggleFav(it); return; }
-    if (act === 'menu') { openItemMenu(it); return; }
     if (act === 'restore') { restoreItem(it); return; }
     if (act === 'purge') { purgeItem(it); return; }
     openItem(it);
@@ -986,9 +985,7 @@ function mediaTile(it) {
   const acts = el('div', 'mt-acts');
   const fav = el('button', 'mt-btn' + (it.favorite ? ' on' : ''), it.favorite ? '★' : '☆');
   fav.onclick = (ev) => { ev.stopPropagation(); toggleFav(it); };
-  const more = el('button', 'mt-btn', '⋯');
-  more.onclick = (ev) => { ev.stopPropagation(); openItemMenu(it); };
-  acts.appendChild(fav); acts.appendChild(more);
+  acts.appendChild(fav);
   d.appendChild(bar); d.appendChild(acts);
   d.onclick = () => openItem(it);
   return d;
@@ -1218,8 +1215,6 @@ async function openImageViewer(it) {
   if (img) { img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; }
   imgvApply();
   v.hidden = false; v.classList.add('on');
-  const opts = $('#imgv-opts');
-  if (opts) opts.onclick = () => { closeImageViewer(); openItemSheet(it); };
 }
 function closeImageViewer() {
   const v = $('#imgv'); if (!v) return;
@@ -1278,7 +1273,7 @@ function initImageViewer() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && VZ) closeImageViewer(); });
 }
 function openItem(it) {
-  if (it && it.kind === 'image' && it.file_path) { openImageViewer(it); return; }
+  /* الضغط على أي عنصر يفتح ورقة الخيارات (بلاطات مربعة)، والفتح الكامل من زر «فتح» */
   return openItemSheet(it);
 }
 /* فتح عنصر ببرنامجه: صورة → العارض، فيديو/صوت → المشغّل داخل الورقة، غيرها → تطبيق الجوال (APK → المثبّت) */
@@ -1306,34 +1301,24 @@ function openItemFile(it) {
   catch (e) { toast('ما فتحناه: ' + e.message, 4000); return; }
   if (!ok) toast('ما فيه تطبيق على جوالك يفتح هذا النوع', 5000);
 }
-async function openItemSheet(it, light) {
-  /* light=true: ورقة الإجراءات الخفيفة من زر ⋯ — أزرار بس بدون معاينة ولا ملاحظة */
+async function openItemSheet(it) {
+  /* ورقة العنصر: معاينة + خيارات بشكل بلاطات مربعة (أيقونة + اسم) لكل الأنواع */
   const box = $('#item-body');
   box.innerHTML = `<div class="iv-head"><h3 dir="auto">${esc(it.title || KIND_NAME[it.kind])}</h3>
     <div class="row gap"><button class="icon-btn" id="iv-close">×</button></div></div>
-    ${light ? '' : `<p class="small muted">${KIND_NAME[it.kind] || it.kind} · ${when(it.created_at)}${it.folder_id ? ' · ' + esc(folderName(it.folder_id)) : ''}</p>
+    <p class="small muted">${KIND_NAME[it.kind] || it.kind} · ${when(it.created_at)}${it.folder_id ? ' · ' + esc(folderName(it.folder_id)) : ''}</p>
     <div class="iv-media" id="iv-media"></div>
-    <div id="iv-content"></div>`}
-    ${light ? '<div class="iv-actions tiles">'
-      + (it.kind !== 'secret' ? '<button class="iv-tile" id="iv-edit"><span>✏️</span><b>تعديل</b></button>' : '')
-      + (it.file_path ? '<button class="iv-tile" id="iv-openfile"><span>▶️</span><b>فتح</b></button>' : '')
-      + (it.file_path ? '<button class="iv-tile" id="iv-dl"><span>⬇️</span><b>تنزيل</b></button>' : '')
-      + (it.file_path ? '<button class="iv-tile" id="iv-vers"><span>🗂️</span><b>النسخ السابقة</b></button>' : '')
-      + (it.kind === 'link' ? '<button class="iv-tile" id="iv-open"><span>🔗</span><b>فتح الرابط</b></button>' : '')
-      + '<button class="iv-tile" id="iv-share"><span>📤</span><b>مشاركة</b></button>'
-      + '<button class="iv-tile" id="iv-fav"><span>' + (it.favorite ? '★' : '☆') + '</span><b>مفضلة</b></button>'
-      + '<button class="iv-tile danger" id="iv-del"><span>🗑️</span><b>حذف</b></button>'
-      + '</div>'
-      : `<div class="iv-actions">
-      ${it.kind !== 'secret' ? '<button class="chip" id="iv-edit">تعديل</button>' : ''}
-      ${it.file_path ? '<button class="chip" id="iv-openfile">فتح</button>' : ''}
-      ${it.file_path ? '<button class="chip" id="iv-dl">تنزيل</button>' : ''}
-      ${it.file_path ? '<button class="chip" id="iv-vers">النسخ السابقة</button>' : ''}
-      ${it.kind === 'link' ? '<button class="chip" id="iv-open">فتح الرابط</button>' : ''}
-      <button class="chip" id="iv-share">مشاركة</button>
-      <button class="chip" id="iv-fav">${it.favorite ? '★ مفضلة' : '☆ مفضلة'}</button>
-      <button class="chip danger" id="iv-del">حذف</button>
-    </div>`}`;
+    <div id="iv-content"></div>
+    <div class="iv-actions tiles">
+      ${it.kind !== 'secret' ? '<button class="iv-tile" id="iv-edit"><span>✏️</span><b>تعديل</b></button>' : ''}
+      ${it.file_path ? '<button class="iv-tile" id="iv-openfile"><span>📂</span><b>فتح</b></button>' : ''}
+      ${it.kind === 'link' ? '<button class="iv-tile" id="iv-open"><span>🔗</span><b>فتح الرابط</b></button>' : ''}
+      ${it.file_path ? '<button class="iv-tile" id="iv-dl"><span>⬇️</span><b>تنزيل</b></button>' : ''}
+      ${it.file_path ? '<button class="iv-tile" id="iv-vers"><span>🗂️</span><b>النسخ السابقة</b></button>' : ''}
+      <button class="iv-tile" id="iv-share"><span>📤</span><b>مشاركة</b></button>
+      <button class="iv-tile" id="iv-fav"><span>${it.favorite ? '★' : '☆'}</span><b>مفضلة</b></button>
+      <button class="iv-tile danger" id="iv-del"><span>🗑️</span><b>حذف</b></button>
+    </div>`;
   openSheet('sheet-item');
   $('#iv-close').onclick = closeSheets;
   $('#iv-edit') && ($('#iv-edit').onclick = () => { closeSheets(); openEdit(it); });
@@ -1345,8 +1330,7 @@ async function openItemSheet(it, light) {
   $('#iv-dl') && ($('#iv-dl').onclick = async () => { try { await downloadFile(it.file_path, it.file_name); } catch (e) { toast('ما نزل: ' + e.message); } });
   $('#iv-vers') && ($('#iv-vers').onclick = () => showVersions(it));
 
-  const content = light ? null : $('#iv-content');
-  if (!content) return;
+  const content = $('#iv-content');
   if (it.kind === 'secret') {
     content.innerHTML = `<div class="secret-box"><p class="small muted">${esc(it.secret_hint || 'كلمة سر مشفّرة')}</p>
       <div class="secret-val" id="sv">••••••••</div>
@@ -1416,10 +1400,6 @@ async function showVersions(it) {
   } catch (e) { toast('ما جبنا النسخ: ' + e.message); }
 }
 
-function openItemMenu(it) {
-  /* ⋯ على كل عنصر: ورقة خفيفة فيها البلاطات الستة بس — بدون معاينة ولا ملاحظة */
-  return openItemSheet(it, true);
-}
 async function moveToFolder(it) {
   const body = $('#list-body'); body.innerHTML = '';
   $('#list-title').textContent = 'نقل إلى';
