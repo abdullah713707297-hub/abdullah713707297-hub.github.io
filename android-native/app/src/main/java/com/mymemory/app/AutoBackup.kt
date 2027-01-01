@@ -344,7 +344,27 @@ object TreeBackup {
     private fun flat(p: String) = p.replace("/", "_")
 
     /** يكتب الجديد فقط. يرجع عدد الملفات المكتوبة. */
+    private val README = mapOf(
+        "Texts" to "نصوصك وملاحظاتك من ذاكرتي — كل ملف نصي فيه العنوان ثم المحتوى.",
+        "Images" to "صورك من ذاكرتي.",
+        "Files" to "ملفاتك من ذاكرتي (PDF ومستندات وغيرها).",
+        "Videos" to "فيديوهاتك من ذاكرتي.",
+        "Recordings" to "تسجيلاتك الصوتية من ذاكرتي.",
+        "Links" to "روابطك — كل ملف فيه العنوان ثم الرابط.",
+        "Favorites" to "قائمة المفضلة (Favorites.txt).",
+        "Encrypted" to "المحفوظات المشفّرة تبقى مشفّرة هنا، ما تنفتح إلا بكلمة سرك من داخل التطبيق."
+    )
+
+    /** ينشئ الثمانية مجلدات أول مرة، كل واحد فيه README صغير. */
+    fun ensureFolders(c: Context) {
+        for (sec in SECTIONS) {
+            val body = "ذاكرتي — " + (README[sec] ?: "") + "\nهذا المجلد يتحدّث تلقائيًا كل ١٢ ساعة.\n"
+            put(c, sec, "README.txt", body.toByteArray(Charsets.UTF_8), "text/plain")
+        }
+    }
+
     fun write(c: Context, snapshotJson: String, since: Long): Int {
+        try { ensureFolders(c) } catch (e: Exception) { }
         var written = 0
         val o = org.json.JSONObject(snapshotJson)
         val items = o.optJSONArray("items") ?: return 0
