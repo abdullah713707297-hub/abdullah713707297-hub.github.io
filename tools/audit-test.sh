@@ -237,6 +237,9 @@ if [ "$2" = "sections" ]; then
   jso "closeSheets();S.kindFilter='';S.query='';show('home');applyTheme('light');openItemSheet(activeItems().filter(function(i){return i.kind==='image'})[0])" 4; top; shot sheet-item-light.png
   jso "applyTheme('dark')" 2; top; shot sheet-item-dark.png
   jso "closeSheets();applyTheme('light');openItemSheet(activeItems().filter(function(i){return i.kind==='note'})[0])" 4; top; shot sheet-note-light.png
+  jso "closeSheets();applyTheme('light');show('home');openSheet('sheet-add')" 3; top; shot sheet-add-light.png
+  jso "applyTheme('dark')" 2; top; shot sheet-add-dark.png
+  jso "closeSheets();applyTheme('light');S.kindFilter='image';show('recent')" 3; top; shot sec-image-meta.png
   adb logcat -d > "$OUT/logcat-full.txt" 2>&1
   exit 0
 fi
