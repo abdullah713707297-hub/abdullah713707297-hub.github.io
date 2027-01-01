@@ -185,6 +185,19 @@ if [ "$2" = "cam" ]; then
   jso "console.log('IMG items='+S.items.filter(function(x){return x.kind==='image'}).length+' size='+((S.items.filter(function(x){return x.kind==='image'})[0]||{}).file_size||0))" 3
   adb logcat -d 2>/dev/null | grep -o "IMG items=.*" | tail -1 | tee -a "$OUT/cam.txt"
   shot cam-02-saved.png
+  # ٣) قائمة ⋮: المربع التعريفي انتقل لها، وطلع من الإعدادات
+  jso "show('menu')" 3
+  jso "console.log('MENUBOX '+(document.querySelector('#screen-menu #btn-aboutbox')?'in-menu':'missing'))" 2
+  adb logcat -d 2>/dev/null | grep -o "MENUBOX .*" | tail -1 | tee -a "$OUT/cam.txt"
+  jso "show('settings')" 3
+  jso "console.log('SETBOX '+(document.querySelector('#screen-settings #btn-aboutbox')?'still-there':'gone'))" 2
+  adb logcat -d 2>/dev/null | grep -o "SETBOX .*" | tail -1 | tee -a "$OUT/cam.txt"
+  jso "show('menu')" 2; shot cam-03-menu.png
+  # فتح المربع من القائمة
+  jso "(function(){var b=document.querySelector('#screen-menu #btn-aboutbox');if(b)b.click();return 1})()" 3
+  jso "console.log('BOXOPEN '+((document.querySelector('#sheet-aboutbox')&&!document.querySelector('#sheet-aboutbox').hidden)?'open':'closed'))" 2
+  adb logcat -d 2>/dev/null | grep -o "BOXOPEN .*" | tail -1 | tee -a "$OUT/cam.txt"
+  shot cam-04-aboutbox.png
   echo "=== cam ==="; cat "$OUT/cam.txt"
   exit 0
 fi
