@@ -1,10 +1,10 @@
 {
-  "version": "3.8.13",
-  "apk_version_code": 72,
+  "version": "3.8.14",
+  "apk_version_code": 73,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T10:34:00+03:00",
-  "notes": "بلا ثلاث نقاط: اضغط على أي عنصر تطلع خياراته بلاطات مربعة (فتح، تعديل، تنزيل، مشاركة، حذف…) — وألوان التطبيق صارت ألوان مسلم أذكاري",
-  "versionCode": 72,
-  "apk_sha256": "e78e86b3fa4adcd82ec58beecefc7190ae4c92199b41bf48e3468536fdf8dbea",
-  "apk_size": 33818607
+  "built": "2027-01-01T10:53:00+03:00",
+  "notes": "القائمة الجانبية صارت أكبر وأوضح: عرض ٩٢٪، صفوف ٧٨ بكسل، أيقونات ٤٨، وترويسة بألوان أذكاري — بلا قص",
+  "versionCode": 73,
+  "apk_sha256": "458616adffd5d7b34fd8ab374a94553a68b1281ad3c7ec2baa48631e9d47a6b5",
+  "apk_size": 33819027
 }
