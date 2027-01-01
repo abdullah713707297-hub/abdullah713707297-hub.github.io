@@ -179,19 +179,19 @@ if [ "$2" = "ui" ]; then
   jso "quickAdd({kind:'audio',title:'تسجيل تجريبي',body:'',file:new File(['a'],'demo.m4a',{type:'audio/mp4'})})" 5
   jso "quickAdd({kind:'video',title:'فيديو تجريبي',body:'',file:new File(['v'],'demo.mp4',{type:'video/mp4'})})" 5
   jso "S.kindFilter='';S.query='';applyTheme('light');show('home')" 4
-  shot ui-home-light.png
+  jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);})()" 1; shot ui-home-light.png
   jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+8&&/auto|scroll/.test(getComputedStyle(e).overflowY))e.scrollTop=e.scrollHeight;});window.scrollTo(0,document.documentElement.scrollHeight);})()" 2; shot ui-home-light-bottom.png
   jso "window.scrollTo(0,0)" 1
-  jso "applyTheme('dark')" 2; jso "show('home')" 2; shot ui-home-dark.png
+  jso "applyTheme('dark')" 2; jso "show('home')" 2; jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);})()" 1; shot ui-home-dark.png
   jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+8&&/auto|scroll/.test(getComputedStyle(e).overflowY))e.scrollTop=e.scrollHeight;});window.scrollTo(0,document.documentElement.scrollHeight);})()" 2; shot ui-home-dark-bottom.png
-  jso "applyTheme('light')" 2; jso "show('menu')" 3; shot ui-menu-light.png
+  jso "applyTheme('light')" 2; jso "show('menu')" 3; jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);})()" 1; shot ui-menu-light.png
   jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+8&&/auto|scroll/.test(getComputedStyle(e).overflowY))e.scrollTop=e.scrollHeight;});window.scrollTo(0,document.documentElement.scrollHeight);})()" 2; shot ui-menu-light-bottom.png
-  jso "applyTheme('dark')" 2; jso "show('menu')" 2; shot ui-menu-dark.png
+  jso "applyTheme('dark')" 2; jso "show('menu')" 2; jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);})()" 1; shot ui-menu-dark.png
   jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+8&&/auto|scroll/.test(getComputedStyle(e).overflowY))e.scrollTop=e.scrollHeight;});window.scrollTo(0,document.documentElement.scrollHeight);})()" 2; shot ui-menu-dark-bottom.png
-  jso "applyTheme('light')" 2; jso "show('settings')" 3; shot ui-settings-light.png
+  jso "applyTheme('light')" 2; jso "show('settings')" 3; jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);})()" 1; shot ui-settings-light.png
   jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+8&&/auto|scroll/.test(getComputedStyle(e).overflowY))e.scrollTop=e.scrollHeight;});window.scrollTo(0,document.documentElement.scrollHeight);})()" 2; shot ui-settings-light-bottom.png
   jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollHeight>e.clientHeight+8&&/auto|scroll/.test(getComputedStyle(e).overflowY))e.scrollTop=e.scrollHeight;});window.scrollTo(0,document.documentElement.scrollHeight);})()" 2; shot ui-settings-light-bottom.png
-  jso "applyTheme('dark')" 2; jso "show('settings')" 2; shot ui-settings-dark.png
+  jso "applyTheme('dark')" 2; jso "show('settings')" 2; jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);})()" 1; shot ui-settings-dark.png
   jso "applyTheme('light')" 1
   # فحص أن الوجهات تشتغل
   jso "console.log('NAV '+(function(){var ok=[];try{show('home');ok.push('home')}catch(e){};try{show('favorites');ok.push('fav')}catch(e){};try{show('backup');ok.push('bk')}catch(e){};try{show('settings');ok.push('set')}catch(e){};try{show('about');ok.push('about')}catch(e){};return ok.join(',')})())" 4
