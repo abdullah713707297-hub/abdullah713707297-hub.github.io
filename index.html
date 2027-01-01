@@ -206,7 +206,6 @@ window.onerror = function (m, src, ln, col) {
           <span id="reminder-text">—</span>
           <button class="chip" id="btn-reminder-backup">سوِّ نسخة</button>
         </div>
-        <div class="hmx-recent" id="home-recent"></div>
         <button class="hmx-add" id="btn-add-fab">+ إضافة جديد</button>
       </div>
     </section>
@@ -332,39 +331,59 @@ window.onerror = function (m, src, ln, col) {
 
     <!-- SETTINGS -->
     <section class="screen tab" id="screen-settings" data-screen="settings" hidden>
-      <div class="card glass profile-card">
-        <div class="avatar" id="me-avatar">ذ</div>
-        <div><b id="me-name">—</b><p class="small muted" id="me-email">—</p></div>
-        <button class="chip" id="btn-account">الحساب</button>
-      </div>
-      <div class="card glass">
-        <div class="set-row"><span>المظهر</span><button class="chip" id="btn-theme">داكن</button></div>
-        <div class="set-row"><span>اللغة</span><button class="chip" id="btn-lang">العربية</button></div>
-        <div class="set-row"><span>القفل التلقائي</span>
-          <select id="sel-lock" class="select">
-            <option value="0">معطّل</option>
-            <option value="1">دقيقة</option>
-            <option value="5">٥ دقائق</option>
-            <option value="15">١٥ دقيقة</option>
-            <option value="60">ساعة</option>
-          </select>
+      <div class="stx">
+        <div class="stx-head">
+          <button class="stx-back" id="btn-settings-back" aria-label="رجوع">›</button>
+          <h1>الإعدادات</h1>
         </div>
-        <div class="set-row"><span>رمز PIN</span><button class="chip" id="btn-pin">إعداد</button></div>
-        <div class="set-row"><span>فتح بالبصمة</span><button class="chip" id="btn-bio" aria-label="فتح بالبصمة">إعداد</button></div>
-        <div class="set-row"><span>كلمة مرور الخزنة السرية</span><button class="chip" id="btn-vault-key">إعداد</button></div>
+
+        <div class="stx-account">
+          <span class="stx-ava" id="me-avatar">ذ</span>
+          <div class="stx-acc-txt">
+            <b id="me-name">—</b>
+            <small id="me-email">بياناتك محفوظة على هذا الجهاز</small>
+          </div>
+          <button class="stx-acc-btn" id="btn-account">الحساب</button>
+        </div>
+
+        <p class="stx-sec">العرض</p>
+        <div class="stx-card">
+          <div class="stx-row"><span>المظهر</span><button class="stx-val" id="btn-theme">فاتح ‹</button></div>
+          <div class="stx-row"><span>اللغة</span><button class="stx-val" id="btn-lang">العربية ‹</button></div>
+        </div>
+
+        <p class="stx-sec">الأمان</p>
+        <div class="stx-card">
+          <div class="stx-row"><span>القفل التلقائي</span>
+            <select id="sel-lock" class="stx-val stx-sel">
+              <option value="0">معطّل</option>
+              <option value="1">دقيقة</option>
+              <option value="5">٥ دقائق</option>
+              <option value="15">١٥ دقيقة</option>
+              <option value="60">ساعة</option>
+            </select>
+          </div>
+          <div class="stx-row"><span>رمز PIN</span><button class="stx-val" id="btn-pin">إعداد ‹</button></div>
+          <div class="stx-row"><span>فتح بالبصمة</span><button class="stx-val" id="btn-bio" aria-label="فتح بالبصمة">إعداد ‹</button></div>
+          <div class="stx-row"><span>كلمة مرور الخزنة السرية</span><button class="stx-val" id="btn-vault-key">إعداد ‹</button></div>
+        </div>
+
+        <p class="stx-sec">النسخ الاحتياطي</p>
+        <div class="stx-card">
+          <div class="stx-row"><span>آخر نسخة سويتها</span><span class="stx-muted" id="last-backup">ما فيه</span></div>
+          <div class="stx-row"><span>نسخة احتياطية (ملف)</span><button class="stx-val" id="btn-export">تنزيل ‹</button></div>
+          <div class="stx-row"><span>استعادة من ملف</span><button class="stx-val" id="btn-import">اختيار ملف ‹</button></div>
+          <div class="stx-row"><span>استيراد بياناتك القديمة من السحابة</span><button class="stx-val" id="btn-cloud-import">استيراد ‹</button></div>
+        </div>
+
+        <p class="stx-sec">التخزين والنشاط</p>
+        <div class="stx-card">
+          <div class="stx-row"><span>الملفات الكبيرة والمكررة</span><button class="stx-val" id="btn-clean">عرض ‹</button></div>
+          <div class="stx-row"><span>سجل النشاط</span><button class="stx-val" id="btn-activity">عرض ‹</button></div>
+        </div>
+
+        <p class="stx-foot">ذاكرتي، النسخة <span id="app-version">—</span></p>
       </div>
-      <div class="card glass">
-        <div class="set-row"><span>نسخة احتياطية (ملف)</span><button class="chip" id="btn-export">تنزيل</button></div>
-        <div class="set-row"><span>استعادة من ملف</span><button class="chip" id="btn-import">اختيار ملف</button></div>
-        <div class="set-row"><span>آخر نسخة سويتها</span><span class="small muted" id="last-backup">ما فيه</span></div>
-      </div>
-      <div class="card glass">
-        <div class="set-row"><span>استيراد بياناتك القديمة من السحابة</span><button class="chip" id="btn-cloud-import">استيراد</button></div>
-        <div class="set-row"><span>الملفات الكبيرة والمكررة</span><button class="chip" id="btn-clean">عرض</button></div>
-        <div class="set-row"><span>سجل النشاط</span><button class="chip" id="btn-activity">عرض</button></div>
-        <div class="set-row"><span>النسخة</span><span class="small muted" id="app-version">—</span></div>
-      </div>
-      <p class="hint center">ذاكرتي — كل ما يهمك... محفوظ دائماً</p>
     </section>
 
     <!-- ABOUT ME (من أنا) -->
@@ -412,76 +431,46 @@ window.onerror = function (m, src, ln, col) {
     <!-- MENU (full page) -->
     <div id="drawer-backdrop" hidden></div>
     <section class="screen tab" id="screen-menu" data-screen="menu" hidden>
-      <div class="mm-head">
-        <button class="mm-close" id="menu-close" aria-label="إغلاق القائمة">✕</button>
-        <button class="mm-theme" id="menu-theme" aria-label="المظهر"><span id="menu-theme-ico">☾</span></button>
-        <div class="mm-head-txt">
-          <button class="mm-title" id="menu-title" aria-label="من أنا">ذاكرتي</button>
-          <p class="mm-tag">كل ما يهمك، محفوظ دائماً</p>
+      <div class="mnx">
+        <div class="mnx-head">
+          <button class="mnx-x" id="menu-close" aria-label="إغلاق القائمة">✕</button>
+          <button class="mnx-moon" id="menu-theme" aria-label="المظهر"><span id="menu-theme-ico">☾</span></button>
+          <div class="mnx-head-txt">
+            <button class="mnx-title" id="menu-title" aria-label="من أنا">ذاكرتي</button>
+            <p class="mnx-tag">كل ما يهمك، محفوظ دائماً</p>
+          </div>
+          <div class="mnx-badge"><img src="logo-circle.png" alt="ذاكرتي"></div>
         </div>
-        <div class="mm-badge"><img src="logo-circle.png" alt="ذاكرتي"></div>
-      </div>
 
-      <div class="mm-list">
-        <button class="mm-row" data-tab="home" aria-label="الرئيسية">
-          <span class="mm-ico">⌂</span>
-          <span class="mm-txt"><b>الرئيسية</b><small>الأقسام وآخر ما حفظت</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" data-tab="recent" aria-label="الحديثة">
-          <span class="mm-ico">◷</span>
-          <span class="mm-txt"><b>الحديثة</b><small>كل ما حفظته بالترتيب</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" data-tab="backup" aria-label="النسخ الاحتياطي والاستعادة">
-          <span class="mm-ico">☁</span>
-          <span class="mm-txt"><b>النسخ الاحتياطي والاستعادة</b><small>نسخة مشفّرة ترجّع لك بياناتك</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" id="menu-clean" aria-label="تنظيف المساحة">
-          <span class="mm-ico">🧹</span>
-          <span class="mm-txt"><b>تنظيف المساحة</b><small>أكبر الملفات والمكررة</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" data-tab="aboutme" aria-label="من أنا">
-          <span class="mm-ico">👤</span>
-          <span class="mm-txt"><b>من أنا</b><small>عبدالله مصلح · قصتي ورسالتي</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" id="menu-vault" aria-label="المحفوظات المشفرة">
-          <span class="mm-ico" data-ic="lock"></span>
-          <span class="mm-txt"><b>المحفوظات المشفرة</b><small>كل ما قفلته بكلمة سر</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" data-tab="favorites" aria-label="المفضلة">
-          <span class="mm-ico">★</span>
-          <span class="mm-txt"><b>المفضلة</b><small>اللي تحبه دايماً قريب</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" data-tab="trash" aria-label="المحذوفات">
-          <span class="mm-ico">🗑</span>
-          <span class="mm-txt"><b>المحذوفات</b><small>تبقى ٣٠ يوماً ثم تُحذف نهائياً</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" data-go="settings" aria-label="الإعدادات">
-          <span class="mm-ico">⚙</span>
-          <span class="mm-txt"><b>الإعدادات</b><small>المظهر، القفل، البصمة</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" id="btn-aboutbox" aria-label="المربع التعريفي">
-          <span class="mm-ico">ⓘ</span>
-          <span class="mm-txt"><b>شوف المربع التعريفي</b><small>نبذة عن ذاكرتي</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-        <button class="mm-row" data-tab="about" aria-label="حول التطبيق">
-          <span class="mm-ico">ⓘ</span>
-          <span class="mm-txt"><b>حول التطبيق</b><small>الإصدار والخصوصية</small></span>
-          <span class="mm-chev">‹</span>
-        </button>
-      </div>
+        <p class="mnx-sec">التصفح</p>
+        <div class="mnx-card">
+          <button class="mnx-row" data-tab="home"><span class="mnx-txt"><b>الرئيسية</b><small>الأقسام وآخر ما حفظت</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row" data-tab="recent"><span class="mnx-txt"><b>الحديثة</b><small>كل ما حفظته بالترتيب</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row" data-tab="favorites"><span class="mnx-txt"><b>المفضلة</b><small>اللي تحبه دايماً قريب</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row" id="menu-vault"><span class="mnx-txt"><b>المحفوظات المشفرة</b><small>كل ما قفلته بكلمة سر</small></span><span class="mnx-chev">‹</span></button>
+        </div>
 
-      <div class="card glass">
-        <div class="set-row"><span>النسخة المثبّتة</span><span class="small muted" id="menu-version">—</span></div>
+        <p class="mnx-sec">إدارة البيانات</p>
+        <div class="mnx-card">
+          <button class="mnx-row" data-tab="backup"><span class="mnx-txt"><b>النسخ الاحتياطي والاستعادة</b><small>نسخة مشفّرة ترجّع لك بياناتك</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row" id="menu-clean"><span class="mnx-txt"><b>تنظيف المساحة</b><small>أكبر الملفات والمكررة</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row" data-tab="trash"><span class="mnx-txt"><b>المحذوفات</b><small>تبقى ٣٠ يوماً ثم تُحذف نهائياً</small></span><span class="mnx-chev">‹</span></button>
+        </div>
+
+        <p class="mnx-sec">التطبيق</p>
+        <div class="mnx-card">
+          <button class="mnx-row" data-go="settings"><span class="mnx-txt"><b>الإعدادات</b><small>المظهر، القفل، البصمة</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row" data-tab="aboutme"><span class="mnx-txt"><b>من أنا</b><small>عبدالله مصلح · قصتي ورسالتي</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row" data-tab="about"><span class="mnx-txt"><b>حول التطبيق</b><small>نبذة، الإصدار والخصوصية</small></span><span class="mnx-chev">‹</span></button>
+          <button class="mnx-row mnx-row-sub" id="btn-aboutbox"><span class="mnx-txt"><b>المربع التعريفي</b><small>نبذة عن ذاكرتي</small></span><span class="mnx-chev">‹</span></button>
+        </div>
+
+        <div class="mnx-foot">
+          <span class="mnx-ver">النسخة المثبتة <b id="menu-version">—</b></span>
+          <button class="mnx-upd" id="btn-check-update" aria-label="تحديث">تحديث</button>
+        </div>
+        <p class="hint mnx-hint" id="update-hint">نتأكد إذا فيه نسخة أحدث.</p>
+
         <div class="mm-about-card" id="mm-about-card">
           <button class="mm-about-head" id="mm-about-toggle" aria-expanded="false" aria-controls="mm-about-body">
             <span class="mm-about-ico">ⓘ</span>
@@ -501,8 +490,6 @@ window.onerror = function (m, src, ln, col) {
             <p class="mm-about-dev">المطوّر: عبدالله مصلح</p>
           </div>
         </div>
-        <button class="btn btn-ghost wide" id="btn-check-update" aria-label="تحديث">تحديث</button>
-        <p class="hint" id="update-hint">نتأكد إذا فيه نسخة أحدث.</p>
       </div>
     </section>
 
