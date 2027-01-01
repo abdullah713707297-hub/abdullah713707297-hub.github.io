@@ -749,6 +749,8 @@ async function importSharedFile(j) {
 function goBack() {
   if (S.searchOpen) { closeSearch(); refreshLists(); show('home', true); return; }
   const prev = NAV.pop();
+  /* الرجوع من أي قسم يرجّع الرئيسية كاملة بلا تصفية ولا بحث */
+  if (S.kindFilter || S.query) { S.kindFilter = null; S.query = ''; }
   show(prev && prev !== S.route ? prev : 'home', true);
 }
 function mmBack() {
@@ -1005,7 +1007,6 @@ function renderRecent() {
   }
   const cat = CATS.find(c => c.kind === S.kindFilter);
   const t = $('#recent-title'); if (t) t.textContent = cat ? cat.label : (S.query ? 'نتائج البحث' : 'الحديثة');
-  const cl = $('#recent-clear'); if (cl) cl.hidden = !S.kindFilter && !S.query;
   renderSecAdd();
   const gridKind = S.kindFilter === 'image' || S.kindFilter === 'video';
   box.className = gridKind ? 'list grid2' : 'list';
@@ -2472,7 +2473,6 @@ function wire() {
   $('#btn-restore-main').onclick = () => startRestoreFlow();
   const bvf = $('#btn-vault-folder'); if (bvf) bvf.onclick = () => { S.kindFilter = 'secret'; show('recent'); };
   const btg = $('#btn-tags'); if (btg) btg.onclick = () => { show('library'); };
-  $('#recent-clear').onclick = () => { S.kindFilter = null; S.query = ''; renderRecent(); };
   const bfil = $('#btn-filter'); if (bfil) bfil.onclick = () => {
     const body = $('#list-body'); body.innerHTML = '';
     $('#list-title').textContent = 'تصفية حسب النوع';
