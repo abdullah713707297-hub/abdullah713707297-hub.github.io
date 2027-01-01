@@ -65,7 +65,7 @@ const S = {
   profile: null, folders: [], items: [],
   route: 'home', folderId: null, tag: null, kindFilter: null,
   sort: 'new', query: '',
-  addKind: null, editKind: null, pendingFile: null, editId: null,
+  addKind: null, editKind: null, pendingFile: null, pendingFiles: null, editId: null,
   vaultKey: null, locked: false, lastActive: Date.now(),
   syncedAt: null, online: navigator.onLine, lang: 'ar',
   pendingRestore: null
@@ -1496,6 +1496,23 @@ function addPagePicked(f) {
   const dt = $('#add-drop-txt'); if (dt) dt.textContent = 'اضغط لتغيير الملف';
   const ds = $('#add-drop-sub'); if (ds) ds.textContent = f.name;
 }
+function addPagePickedMany(files) {
+  /* صور/فيديو: عدة ملفات مرة وحدة، والملاحظة تنطبق على الكل */
+  S.pendingFiles = files; S.pendingFile = files[0]; S.addPickedId = null;
+  const pk = $('#add-picked'), img = $('#add-preview'), nm = $('#add-picked-name'), mt = $('#add-picked-meta');
+  if (pk) pk.hidden = false;
+  if (nm) nm.textContent = files.length + ' ملفات مختارة';
+  if (mt) mt.textContent = files.map(function (f) { return f.name; }).slice(0, 3).join('، ') + (files.length > 3 ? ' …' : '');
+  if (img) {
+    try { img.src = URL.createObjectURL(files[0]); img.classList.add('on'); } catch (e) { img.classList.remove('on'); }
+  }
+  const nw = $('#add-note-wrap'); if (nw) nw.hidden = false;
+  const sv = $('#add-save'); if (sv) { sv.hidden = false; sv.textContent = 'حفظ ' + files.length + ' عناصر'; }
+  const st = $('#add-status');
+  if (st) { st.hidden = false; st.textContent = 'الملاحظة تنطبق على كل الملفات المختارة (' + files.length + ').'; }
+  const dt = $('#add-drop-txt'); if (dt) dt.textContent = 'اضغط لتغيير الملفات';
+  const ds = $('#add-drop-sub'); if (ds) ds.textContent = files.length + ' ملفات مختارة';
+}
 function openEdit(it) {
   S.addKind = it.kind; S.editId = it.id; S.pendingFile = null;
   $('#edit-title').textContent = 'تعديل';
@@ -2103,6 +2120,26 @@ function renderAutoBackup() {
   btn.textContent = info.enabled ? 'شغالة' : 'مقفلة';
   btn.classList.toggle('chip-on', !!info.enabled);
   const nowBtn = $('#btn-auto-bk-now'); if (nowBtn) nowBtn.hidden = !info.enabled;
+  const tr = $('#btn-tree-restore');
+  if (tr) tr.onclick = async () => {
+    if (!window.MMNative || !window.MMNative.restoreTree) return;
+    try {
+      toast('نقرأ المجلد…', 2500);
+      const res = JSON.parse(window.MMNative.restoreTree('skip'));
+      const items = res.items || [];
+      let added = 0;
+      for (const it of items) {
+        try {
+          await addCreateRow({ id: uuid(), kind: it.kind, title: it.title || '', body: it.body || '', url: it.url || null,
+            tags: [], folder_id: null, file_path: it.file_path || null, file_name: it.file_name || null,
+            file_mime: it.file_mime || null, file_size: it.file_size || 0 });
+          added++;
+        } catch (e) { }
+      }
+      refreshLists();
+      toast('انستعاد ' + added + ' من ' + items.length, 4000);
+    } catch (e) { toast('ما قدرنا نستعيد: ' + e.message, 4000); }
+  };
   const box = $('#auto-bk-info');
   if (box) {
     const n = Number(info.count || 0);
@@ -2211,8 +2248,13 @@ function wire() {
   $('#btn-edit-cancel').onclick = closeSheets;
   $('#btn-pick-file').onclick = () => $('#e-file').click();
   $('#e-file').onchange = () => {
-    const f = $('#e-file').files[0]; if (!f) return;
+    const list = Array.from($('#e-file').files || []);
+    if (!list.length) return;
+    const f = list[0];
     if (f.size > MAX_FILE) { toast('الملف أكبر من 50 ميجا'); $('#e-file').value = ''; return; }
+    const multiKind = (S.addKind === 'image' || S.addKind === 'video');
+    if (S.route === 'add' && multiKind && list.length > 1) { addPagePickedMany(list); return; }
+    S.pendingFiles = null;
     S.pendingFile = f; $('#e-file-name').textContent = f.name + ' · ' + bytes(f.size);
     if (S.route === 'add') addPagePicked(f);
   };
@@ -2227,6 +2269,34 @@ function wire() {
   const addSave = $('#add-save');
   if (addSave) addSave.onclick = async () => {
     const box = $('#add-box'); const v = (box && box.value || '').trim();
+    if (S.pendingFiles && S.pendingFiles.length > 1) {
+      const noteEl = $('#add-note');
+      const nv = (noteEl && noteEl.value || '').trim();
+      const list = S.pendingFiles.slice();
+      addSave.disabled = true;
+      let done = 0;
+      try {
+        for (let i = 0; i < list.length; i++) {
+          const f = list[i];
+          progress(2, 'جارٍ حفظ ' + (i + 1) + ' من ' + list.length + '…');
+          const fid = uuid();
+          const path = await uploadFile(f, fid, function (p) {
+            progress(2 + ((i + p) / list.length) * 95, 'جارٍ حفظ ' + (i + 1) + ' من ' + list.length + '… ' + Math.round(p * 100) + '%');
+          });
+          await addCreateRow({ id: fid, kind: S.addKind, title: f.name, body: nv, tags: [], folder_id: S.folderId,
+            file_path: path, file_name: f.name, file_mime: f.type, file_size: f.size });
+          done++;
+        }
+        progress(null);
+        toast('انحفظ ' + done + ' عناصر');
+        S.pendingFiles = null; S.pendingFile = null; S.addPickedId = null;
+        show('home');
+      } catch (e) {
+        progress(null);
+        toast('انحفظ ' + done + ' من ' + list.length + ' — ' + e.message, 4500);
+      } finally { addSave.disabled = false; }
+      return;
+    }
     const pf = S.pendingFile;
     if (pf) {
       const noteEl = $('#add-note');
