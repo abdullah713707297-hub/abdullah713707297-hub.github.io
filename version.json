@@ -1,10 +1,10 @@
 {
-  "version": "3.8.19",
-  "apk_version_code": 78,
+  "version": "3.8.20",
+  "apk_version_code": 79,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T14:30:00+03:00",
-  "notes": "إصلاح ضياع العناصر بلا ملف عند الاسترجاع (مع ملاحظة «الملف غير موجود» وملخّص استعادة)، أسماء مجلدات النسخ بالعربي، وحد الملف صار ٢ جيجا",
-  "versionCode": 78,
-  "apk_sha256": "2655186f0175148816ac1e1f062eafb087948ef29090898c923a96d256f348e9",
-  "apk_size": 33838675
+  "built": "2027-01-01T14:55:00+03:00",
+  "notes": "إصلاح زر «بالكاميرا» (كان يفشل بسبب صلاحية الكاميرا المعلنة بدون طلبها)، ونقل «المربع التعريفي» لقائمة ⋮",
+  "versionCode": 79,
+  "apk_sha256": "e1e917fb495b98c06f07ad4f02e18c2add109318a443a8dfd9296913d7dd2bde",
+  "apk_size": 33838751
 }
