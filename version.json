@@ -1,10 +1,10 @@
 {
-  "version": "3.8.20",
-  "apk_version_code": 79,
+  "version": "3.8.21",
+  "apk_version_code": 80,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T14:55:00+03:00",
-  "notes": "إصلاح زر «بالكاميرا» (كان يفشل بسبب صلاحية الكاميرا المعلنة بدون طلبها)، ونقل «المربع التعريفي» لقائمة ⋮",
-  "versionCode": 79,
-  "apk_sha256": "e1e917fb495b98c06f07ad4f02e18c2add109318a443a8dfd9296913d7dd2bde",
-  "apk_size": 33838751
+  "built": "2027-01-01T15:27:00+03:00",
+  "notes": "اختيار عدة ملفات مرة وحدة في كل الأقسام (صور، ملفات، فيديوهات، تسجيلات) مع توست «انضافت N»",
+  "versionCode": 80,
+  "apk_sha256": "db891ed70198990dd2b61c54e4ec686eb139425f465fe8b9d76cf6363bc74bdf",
+  "apk_size": 33838895
 }
