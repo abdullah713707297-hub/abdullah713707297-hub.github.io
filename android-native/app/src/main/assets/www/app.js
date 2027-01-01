@@ -2104,10 +2104,10 @@ function renderAutoBackup() {
   const box = $('#auto-bk-info');
   if (box) {
     const n = Number(info.count || 0);
-    let line = 'نحتفظ بآخر نسختين بس، والملف يبقى لو حذفت التطبيق.';
+    let line = 'نسخة تلقائية كل ١٢ ساعة (١٢ الظهر و١٢ الليل)، والمجلد يبقى لو حذفت التطبيق.';
     if (info.last) {
       const d = new Date(Number(info.last));
-      line = 'آخر نسخة تلقائية: ' + d.toLocaleDateString('ar') + ' · ' + n + ' نسخة في المجلد.';
+      line = 'آخر نسخة تلقائية: ' + d.toLocaleDateString('ar') + ' · ' + n + ' ملف في المجلد.';
     }
     box.textContent = line;
   }
