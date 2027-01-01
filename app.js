@@ -297,7 +297,7 @@ function show(name, noPush) {
   if (name === 'home' && window.__mmMaybeAboutbox) window.__mmMaybeAboutbox();
   if (!['home', 'recent'].includes(name) && S.searchOpen) closeSearch();
   const hdr = document.querySelector('#app > header');
-  if (hdr) hdr.classList.toggle('app-hidden', ['recent', 'add'].includes(name));
+  if (hdr) hdr.classList.toggle('app-hidden', ['recent', 'add', 'aboutme'].includes(name));
   const dbd = document.getElementById('drawer-backdrop');
   if (dbd) dbd.hidden = name !== 'menu';
   const sbEl = $('.searchbar.home-search');
