@@ -242,6 +242,8 @@ if [ "$2" = "sections" ]; then
   jso "closeSheets();applyTheme('light');S.kindFilter='image';show('recent')" 3; top; shot sec-image-meta.png
   jso "closeSheets();applyTheme('light');renderBackupCard();openSheet('sheet-backup')" 3; top; shot sheet-backup-light.png
   jso "applyTheme('dark')" 2; top; shot sheet-backup-dark.png
+  jso "closeSheets();applyTheme('light');show('aboutme')" 4; top; shot aboutme.png
+  jso "(()=>{var d=document.querySelectorAll('.abx-list details');if(d[1])d[1].open=true;return 1})()" 2; shot aboutme-open.png
   adb logcat -d > "$OUT/logcat-full.txt" 2>&1
   exit 0
 fi
