@@ -447,7 +447,7 @@ object TreeBackup {
                     val name = safeName(it.optString("file_name").ifEmpty { title })
                     val src = File(c.filesDir, "app/" + flat(it.optString("file_path")))
                     if (src.exists() && src.length() > 0L) {
-                        put(c, sec, name, src.readBytes(), it.optString("file_mime").ifEmpty { "application/octet-stream" })
+                        putStream(c, sec, name, src, it.optString("file_mime").ifEmpty { "application/octet-stream" })
                     } else {
                         /* ما فيه ملف مرفق: نكتب بياناته الوصفية حتى ما يضيع العنصر عند الاسترجاع */
                         val meta = org.json.JSONObject().apply {
@@ -512,6 +512,34 @@ object TreeBackup {
             true
         } catch (e: Exception) {
             android.util.Log.i("MyMemory", "tree write failed $section/$name $e")
+            false
+        }
+    }
+
+    /** يكتب ملفًا كبيرًا بالتدوير من المصدر بدون تحميله كله في الذاكرة. */
+    private fun putStream(c: Context, section: String, name: String, src: File, mime: String): Boolean {
+        return try {
+            val res = c.contentResolver
+            val rel = "$ROOT/$section"
+            val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?"
+            var id: Long? = null
+            res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID),
+                sel, arrayOf("$rel/", name), null)?.use { cur -> if (cur.moveToFirst()) id = cur.getLong(0) }
+            val uri = if (id != null) android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id!!)
+            else {
+                val v = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, if (rel.endsWith("/")) rel else "$rel/")
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
+            }
+            res.openOutputStream(uri, "wt")?.use { out -> src.inputStream().use { it.copyTo(out, 1 shl 20) } } ?: return false
+            res.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            true
+        } catch (e: Exception) {
+            android.util.Log.i("MyMemory", "tree stream write failed $section/$name $e")
             false
         }
     }
