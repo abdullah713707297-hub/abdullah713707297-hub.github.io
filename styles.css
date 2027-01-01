@@ -1124,7 +1124,7 @@ html[data-theme="dark"] .dua-text{color:#F3E7C8}
 @font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/tajawal-700.woff2) format('woff2')}
 @font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-700.woff2) format('woff2')}
 
-.hmx{display:flex;flex-direction:column;gap:14px;padding:2px 0 4px;font-family:'Tajawal',var(--font)}
+.hmx{display:flex;flex-direction:column;gap:14px;padding:2px 0 4px;font-family:'Tajawal',var(--font);min-height:calc(100vh - 178px)}
 #screen-home{background:#eef3f1}
 html[data-theme="dark"] #screen-home{background:#0d1615}
 
@@ -1174,7 +1174,7 @@ html[data-theme="dark"] .hmx-witem small{color:#93a8a3}
 
 /* زر الإضافة السفلي */
 .hmx-add{height:56px;border-radius:28px;border:0;background:#0f6b5f;color:#fff;font-size:17px;font-weight:700;
-  font-family:inherit;width:100%;margin:6px 0 14px;box-shadow:0 8px 20px rgba(15,107,95,.28)}
+  font-family:inherit;width:100%;margin:6px 0 14px;margin-top:auto;box-shadow:0 8px 20px rgba(15,107,95,.28)}
 .hmx-add:active{transform:scale(.985)}
 html[data-theme="dark"] .hmx-add{background:#34C3A6;color:#06231b;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 
