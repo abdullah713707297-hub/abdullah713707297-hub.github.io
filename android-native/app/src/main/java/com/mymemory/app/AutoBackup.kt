@@ -169,7 +169,8 @@ object AutoBackup {
                     for (i in 0 until arr.length()) {
                         val it = arr.optJSONObject(i) ?: continue
                         val ts = parseTs(it.optString("created_at"))
-                        if (ts > since) kept.put(it)
+                        /* بدون تاريخ مقروء: نضمّه احتياطًا حتى ما يضيع شي */
+                        if (ts == 0L || ts > since) kept.put(it)
                     }
                     out.put(k, kept)
                 } else {
