@@ -135,9 +135,15 @@ object AutoBackup {
                 }
             }
             chain.add(name)
+            val treeSince = sp.getLong("tree_since", 0L)
+            val treeN = try { TreeBackup.write(c, raw, treeSince) } catch (e: Exception) {
+                android.util.Log.i("MyMemory", "tree backup failed $e"); 0
+            }
             sp.edit().putString("auto_chain", org.json.JSONArray(chain).toString())
                 .putLong("auto_since", System.currentTimeMillis())
+                .putLong("tree_since", System.currentTimeMillis())
                 .putLong("auto_bk_at", System.currentTimeMillis()).apply()
+            android.util.Log.i("MyMemory", "tree backup wrote " + treeN + " files into " + TreeBackup.ROOT)
             prune(c)
             android.util.Log.i("MyMemory", "auto backup wrote $name base=$isBase chain=${chain.size}")
             "OK: $name"
@@ -306,5 +312,179 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != "android.intent.action.QUICKBOOT_POWERON") return
         try { AutoBackup.scheduleNext(c) } catch (e: Exception) { }
+    }
+}
+
+/**
+ * نسخة مقروءة في مجلد «My Memory Backup» بالثمانية مجلدات:
+ * Texts, Images, Files, Videos, Recordings, Links, Favorites, Encrypted.
+ * كل عنصر جديد ينكتب مرة وحدة (إضافة الجديد فقط)، والمقفّل يبقى مشفّرًا.
+ */
+object TreeBackup {
+    const val ROOT = "Download/My Memory Backup"
+    val SECTIONS = listOf("Texts", "Images", "Files", "Videos", "Recordings", "Links", "Favorites", "Encrypted")
+
+    fun sectionFor(kind: String): String = when (kind) {
+        "note", "code" -> "Texts"
+        "link" -> "Links"
+        "image" -> "Images"
+        "video" -> "Videos"
+        "audio" -> "Recordings"
+        "secret" -> "Encrypted"
+        else -> "Files"
+    }
+
+    fun safeName(s: String): String {
+        var t = s.replace(Regex("[\\\\/:*?\"<>|\\n\\r\\t]+"), "-").trim()
+        if (t.isEmpty()) t = "بدون-عنوان"
+        if (t.length > 70) t = t.substring(0, 70)
+        return t
+    }
+
+    private fun flat(p: String) = p.replace("/", "_")
+
+    /** يكتب الجديد فقط. يرجع عدد الملفات المكتوبة. */
+    fun write(c: Context, snapshotJson: String, since: Long): Int {
+        var written = 0
+        val o = org.json.JSONObject(snapshotJson)
+        val items = o.optJSONArray("items") ?: return 0
+        val favs = StringBuilder()
+        for (i in 0 until items.length()) {
+            val it = items.optJSONObject(i) ?: continue
+            val ts = AutoBackup.parseTs(it.optString("created_at"))
+            val isNew = ts == 0L || ts > since
+            val kind = it.optString("kind", "note")
+            val title = it.optString("title").ifEmpty { it.optString("file_name") }
+            if (it.optBoolean("favorite", false) && isNew) favs.append("- ").append(title).append('\n')
+            if (!isNew) continue
+            val sec = sectionFor(kind)
+            val ok = when (sec) {
+                "Texts" -> {
+                    val body = it.optString("body")
+                    val txt = title + "\n\n" + body
+                    put(c, sec, safeName(title) + ".txt", txt.toByteArray(Charsets.UTF_8), "text/plain")
+                }
+                "Links" -> {
+                    val txt = title + "\n\n" + it.optString("url")
+                    put(c, sec, safeName(title) + ".txt", txt.toByteArray(Charsets.UTF_8), "text/plain")
+                }
+                "Encrypted" -> {
+                    val j = org.json.JSONObject().apply {
+                        put("title", title); put("hint", it.optString("secret_hint"))
+                        put("cipher", it.optString("secret_cipher")); put("iv", it.optString("secret_iv"))
+                    }
+                    put(c, sec, safeName(title) + ".json", j.toString().toByteArray(Charsets.UTF_8), "application/json")
+                }
+                else -> {
+                    val name = safeName(it.optString("file_name").ifEmpty { title })
+                    val src = File(c.filesDir, "app/" + flat(it.optString("file_path")))
+                    if (src.exists() && src.length() > 0L) put(c, sec, name, src.readBytes(), it.optString("file_mime").ifEmpty { "application/octet-stream" })
+                    else false
+                }
+            }
+            if (ok) written++
+        }
+        if (favs.isNotEmpty()) appendFavs(c, favs.toString())
+        return written
+    }
+
+    /** يضيف أسطر المفضلة الجديدة لملف واحد بلا تكرار. */
+    private fun appendFavs(c: Context, add: String) {
+        val name = "Favorites.txt"
+        val res = c.contentResolver
+        val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?"
+        var old = ""
+        var id: Long? = null
+        try {
+            res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID),
+                sel, arrayOf("$ROOT/Favorites/", name), null)?.use { cur ->
+                if (cur.moveToFirst()) {
+                    id = cur.getLong(0)
+                    res.openInputStream(android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id!!))?.use {
+                        old = it.readBytes().toString(Charsets.UTF_8)
+                    }
+                }
+            }
+        } catch (e: Exception) { }
+        val have = old.lines().toHashSet()
+        val fresh = add.lines().filter { it.isNotBlank() && !have.contains(it) }
+        if (fresh.isEmpty()) return
+        put(c, "Favorites", name, (old + fresh.joinToString("\n") + "\n").toByteArray(Charsets.UTF_8), "text/plain")
+    }
+
+    private fun put(c: Context, section: String, name: String, bytes: ByteArray, mime: String): Boolean {
+        return try {
+            val res = c.contentResolver
+            val rel = "$ROOT/$section"
+            val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?"
+            var id: Long? = null
+            res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID),
+                sel, arrayOf("$rel/", name), null)?.use { cur -> if (cur.moveToFirst()) id = cur.getLong(0) }
+            val uri = if (id != null) android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id!!)
+            else {
+                val v = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, rel)
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
+            }
+            res.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: return false
+            res.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            true
+        } catch (e: Exception) {
+            android.util.Log.i("MyMemory", "tree write failed $section/$name $e")
+            false
+        }
+    }
+
+    /** يستعيد العناصر من المجلد المقروء. يرجع JSON فيه items جاهزة للواجهة. */
+    fun restore(c: Context, policy: String): String {
+        val out = org.json.JSONArray()
+        val res = c.contentResolver
+        for (sec in SECTIONS) {
+            if (sec == "Favorites") continue
+            val rel = "$ROOT/$sec/"
+            try {
+                res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
+                    MediaStore.MediaColumns.RELATIVE_PATH + "=?", arrayOf(rel), null)?.use { cur ->
+                    while (cur.moveToNext()) {
+                        val id = cur.getLong(0)
+                        val name = cur.getString(1) ?: continue
+                        val uri = android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
+                        val item = org.json.JSONObject()
+                        val title = name.substringBeforeLast('.')
+                        when (sec) {
+                            "Texts", "Links" -> {
+                                val text = res.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                                val body = text.substringAfter("\n\n", "")
+                                item.put("kind", if (sec == "Links") "link" else "note")
+                                item.put("title", title)
+                                if (sec == "Links") item.put("url", body.trim()) else item.put("body", body)
+                            }
+                            "Encrypted" -> {
+                                val j = try { org.json.JSONObject(res.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "{}") } catch (e: Exception) { org.json.JSONObject() }
+                                item.put("kind", "secret").put("title", j.optString("title", title))
+                                    .put("secret_hint", j.optString("hint")).put("secret_cipher", j.optString("cipher"))
+                                    .put("secret_iv", j.optString("iv"))
+                            }
+                            else -> {
+                                val kind = when (sec) { "Images" -> "image"; "Videos" -> "video"; "Recordings" -> "audio"; else -> "file" }
+                                val target = File(c.filesDir, "app/" + System.currentTimeMillis() + "_" + name.replace("/", "_"))
+                                target.parentFile?.mkdirs()
+                                res.openInputStream(uri)?.use { input -> target.outputStream().use { o -> input.copyTo(o) } }
+                                item.put("kind", kind).put("title", title).put("file_name", name)
+                                    .put("file_path", target.name).put("file_size", target.length())
+                                    .put("file_mime", when (kind) { "image" -> "image/*"; "video" -> "video/*"; "audio" -> "audio/*"; else -> "application/octet-stream" })
+                            }
+                        }
+                        out.put(item)
+                    }
+                }
+            } catch (e: Exception) { android.util.Log.i("MyMemory", "tree restore $sec $e") }
+        }
+        return org.json.JSONObject().put("items", out).put("count", out.length()).toString()
     }
 }
