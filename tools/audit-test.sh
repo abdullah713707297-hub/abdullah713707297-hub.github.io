@@ -230,6 +230,7 @@ if [ "$2" = "autobk" ]; then
   jso "quickAdd({kind:'file',title:'ملف ثاني',body:'',file:new File(['second-file'],'second.txt',{type:'text/plain'})})" 6
   bk; sleep 30
   adb shell "ls -l '$DIR'" > "$OUT/autobk-2.txt" 2>&1
+  adb shell "ls -R '/sdcard/Download/My Memory Backup'" > "$OUT/autobk-tree.txt" 2>&1
   jso "console.log('ABKCHAIN '+window.MMNative.autoChain())" 3
   adb logcat -d 2>/dev/null | grep -o "ABKCHAIN .*" | tail -1 >> "$OUT/autobk-log.txt"
   adb logcat -d 2>/dev/null | grep -o "auto backup wrote .*" | tail -3 >> "$OUT/autobk-log.txt"
@@ -247,6 +248,10 @@ if [ "$2" = "autobk" ]; then
   adb logcat -d 2>/dev/null | grep -o "ABKITEMS .*" | tail -1 >> "$OUT/autobk-log.txt"
   adb shell "cat /sdcard/Download/first.txt 2>/dev/null; echo ---; cat /sdcard/Download/second.txt 2>/dev/null" > "$OUT/autobk-restored-files.txt" 2>&1
   adb shell "run-as com.mymemory.app ls -l files/app" > "$OUT/autobk-restored-app.txt" 2>&1
+  # ٤) استعادة من مجلد My Memory Backup المقروء
+  jso "console.log('ABKTREE '+(function(){try{var r=JSON.parse(window.MMNative.restoreTree('skip'));return 'items='+r.count+' kinds='+(r.items||[]).map(function(i){return i.kind}).join(',')}catch(e){return 'ERR '+e.message}})())" 10
+  adb logcat -d 2>/dev/null | grep -o "ABKTREE .*" | tail -1 >> "$OUT/autobk-log.txt"
+  echo "=== tree ==="; cat "$OUT/autobk-tree.txt"
   echo "=== alarm ==="; cat "$OUT/autobk-alarm.txt"
   echo "=== 1 ==="; cat "$OUT/autobk-1.txt"
   echo "=== 2 ==="; cat "$OUT/autobk-2.txt"
