@@ -2162,17 +2162,25 @@ function renderAutoBackup() {
       toast('نقرأ المجلد…', 2500);
       const res = JSON.parse(window.MMNative.restoreTree('skip'));
       const items = res.items || [];
-      let added = 0;
+      let added = 0, skipped = 0, missing = 0;
       for (const it of items) {
         try {
-          await addCreateRow({ id: uuid(), kind: it.kind, title: it.title || '', body: it.body || '', url: it.url || null,
+          const miss = !!it.file_missing;
+          if (miss) missing++;
+          const body = miss
+            ? ((it.body ? it.body + '\n\n' : '') + 'الملف غير موجود (انحفظ العنصر بدون ملفه)')
+            : (it.body || '');
+          await addCreateRow({ id: uuid(), kind: it.kind, title: it.title || '', body: body, url: it.url || null,
             tags: [], folder_id: null, file_path: it.file_path || null, file_name: it.file_name || null,
             file_mime: it.file_mime || null, file_size: it.file_size || 0 });
           added++;
-        } catch (e) { }
+        } catch (e) { skipped++; }
       }
       refreshLists();
-      toast('انستعاد ' + added + ' من ' + items.length, 4000);
+      let msg = 'رجعت ' + added + ' من ' + items.length;
+      if (missing) msg += ' · ' + missing + ' بدون ملف';
+      if (skipped) msg += ' · تخطّينا ' + skipped;
+      toast(msg, 4500);
     } catch (e) { toast('ما قدرنا نستعيد: ' + e.message, 4000); }
   };
   const box = $('#auto-bk-info');
