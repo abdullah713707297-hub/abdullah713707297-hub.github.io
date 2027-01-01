@@ -2383,10 +2383,19 @@ function wire() {
     const on = body.classList.toggle('on'); if (car) car.textContent = on ? '⌃' : '⌄';
   });
   const amShare = $('#am-share');
-  if (amShare) amShare.onclick = () => {
-    const txt = 'ذاكرتي — تطبيق يحفظ كل ما يهمك في مكان واحد: https://abdullah713707297-hub.github.io/';
-    const u = 'https://wa.me/?text=' + encodeURIComponent(txt);
-    try { window.open(u, '_blank'); } catch (e) { location.href = u; }
+  if (amShare) amShare.onclick = async () => {
+    const url = 'https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk';
+    const txt = 'حمّل تطبيق ذاكرتي: ' + url;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'ذاكرتي', text: 'حمّل تطبيق ذاكرتي', url }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(txt);
+      toast('انسخ الرابط: ' + url, 6000);
+    } catch (e) {
+      try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e2) { toast(url, 6000); }
+    }
   };
   $('#btn-voice').onclick = () => toggleVoice();
   $('#btn-camera').onclick = () => { closeSheets(); shootPhoto(); };
@@ -2431,8 +2440,9 @@ function wire() {
   const phxBack = $('#phx-back'); if (phxBack) phxBack.onclick = () => { S.kindFilter = null; S.query = ''; show('home'); };
   const phxMore = $('#phx-more'); if (phxMore) phxMore.onclick = () => openSheet('sheet-sec');
   const secSortCancel = $('#sec-sort-cancel'); if (secSortCancel) secSortCancel.onclick = closeSheets;
-  $$('#sec-sort-list [data-sort]').forEach(b => {
-    b.onclick = () => { S.secSort = b.dataset.sort; closeSheets(); renderRecent(); };
+  $$('#sheet-sec input[name="secsort"]').forEach(r => {
+    if ((S.secSort || 'new') === r.value) r.checked = true;
+    r.onchange = () => { S.secSort = r.value; closeSheets(); renderRecent(); };
   });
   const addSave = $('#add-save');
   if (addSave) addSave.onclick = async () => {
