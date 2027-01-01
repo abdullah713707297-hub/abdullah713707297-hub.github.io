@@ -155,6 +155,38 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "rest" ]; then
+  # استرجاع مفصّل: كل عنصر على حدة مع سبب أي فشل
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "(async function(){var mk=[['note','ملاحظة اختبار','محتوى ١٢٣'],['link','رابط اختبار',null],['secret','سر اختبار','كلمة سر'],['file','ملف اختبار',null],['audio','تسجيل اختبار',null],['image','صورة اختبار',null]];for(var i=0;i<mk.length;i++){await addCreateRow({kind:mk[i][0],title:mk[i][1],body:mk[i][2]||'',url:mk[i][0]==='link'?'https://example.com':null,tags:[],folder_id:null,file_path:null,file_name:null})}console.log('ADDED '+S.items.length);return 1})()" 9
+  jso "console.log('BK|'+(window.MMNative.runAutoBackupNow()||'EMPTY'))" 14
+  adb shell ls "/sdcard/Download/ذاكرتي/النسخ الاحتياطية" 2>&1 | tee -a "$OUT/rest.txt"
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  adb logcat -c
+  jso "(async function(){var res=JSON.parse(window.MMNative.restoreTree('skip'));var items=res.items||[];console.log('RT items='+items.length+' kinds='+items.map(function(x){return x.kind}).join(','));var added=0,fail=0;for(var i=0;i<items.length;i++){var it=items[i];try{await addCreateRow({id:uuid(),kind:it.kind,title:it.title||'',body:it.body||'',url:it.url||null,tags:[],folder_id:null,file_path:it.file_path||null,file_name:it.file_name||null});added++}catch(e){fail++;console.log('FAILED kind='+it.kind+' title='+(it.title||'')+' err='+e.message)}}console.log('RESTORED added='+added+' failed='+fail+' total='+S.items.length);return 1})()" 16
+  adb logcat -d 2>/dev/null | grep -o "RT items=.*\|FAILED .*\|RESTORED .*" | tee -a "$OUT/rest.txt"
+  echo "=== rest ==="; cat "$OUT/rest.txt"
+  exit 0
+fi
+
 if [ "$2" = "full" ]; then
   # فحص شامل: إضافة كل نوع، تعديل، حذف، مفضلة، بحث، نسخ احتياطي، استرجاع، وضعين
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
