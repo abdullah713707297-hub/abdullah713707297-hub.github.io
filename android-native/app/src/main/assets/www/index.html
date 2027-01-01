@@ -177,13 +177,8 @@ window.onerror = function (m, src, ln, col) {
       </div>
       <div class="hm-acts">
         <button class="hm-ico" id="btn-bell" aria-label="التنبيهات"><span data-ic="bell"></span><i class="bell-dot" id="bell-dot" hidden></i></button>
-        <button class="hm-ico" id="btn-search" aria-label="البحث"><span data-ic="search"></span></button>
         <button class="hm-ico" id="btn-menu" aria-label="القائمة"><span data-ic="ellipsis-vertical"></span></button>
       </div>
-    </div>
-    <div class="searchbar home-search" id="searchbar">
-      <input id="search" type="search" placeholder="ابحث في ذاكرتي …" autocomplete="off">
-      <button class="icon-btn" id="btn-clear-search" hidden>×</button>
     </div>
   </header>
 
@@ -191,19 +186,28 @@ window.onerror = function (m, src, ln, col) {
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
-      <div class="dua-box" id="dua-box">
-        <span class="dua-orn" aria-hidden="true">◆</span>
-        <p class="dua-text" id="dua-text"><span class="dq">۞</span> أَسْـتَغْفِرُ اللَّهَ الْعَظِيْمَ وَأَتُـوْبُ إِلَيْهِ <span class="dq">۞</span></p>
-      </div>
-      <div class="hm-grid" id="cat-grid"></div>
-      <div class="card glass hm-sync">
-        <span class="hs-ico">☁</span>
-        <div class="hs-txt"><b>النسخ التلقائي</b><small id="st-sync">—</small></div>
-        <button class="switch" id="btn-auto-bk-2" aria-pressed="false"><i></i></button>
-      </div>
-      <div class="reminder" id="reminder" hidden>
-        <span id="reminder-text">—</span>
-        <button class="chip" id="btn-reminder-backup">سوِّ نسخة</button>
+      <div class="hmx">
+        <div class="dua-box hmx-dua" id="dua-box">
+          <p class="dua-text" id="dua-text"><span class="dq">۞</span> أَسْـتَغْفِرُ اللَّهَ الْعَظِيْمَ وَأَتُـوْبُ إِلَيْهِ <span class="dq">۞</span></p>
+        </div>
+        <div class="searchbar home-search hmx-search" id="searchbar">
+          <span class="hmx-search-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+          <input id="search" type="search" placeholder="ابحث في محفوظاتك" autocomplete="off">
+          <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+        </div>
+        <div class="hmx-grid" id="cat-grid"></div>
+        <div class="hmx-wide" id="hmx-wide"></div>
+        <div class="card glass hm-sync">
+          <span class="hs-ico">☁</span>
+          <div class="hs-txt"><b>النسخ التلقائي</b><small id="st-sync">—</small></div>
+          <button class="switch" id="btn-auto-bk-2" aria-pressed="false"><i></i></button>
+        </div>
+        <div class="reminder" id="reminder" hidden>
+          <span id="reminder-text">—</span>
+          <button class="chip" id="btn-reminder-backup">سوِّ نسخة</button>
+        </div>
+        <div class="hmx-recent" id="home-recent"></div>
+        <button class="hmx-add" id="btn-add-fab">+ إضافة جديد</button>
       </div>
     </section>
 
