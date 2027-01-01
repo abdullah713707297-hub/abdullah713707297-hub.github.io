@@ -190,18 +190,8 @@ window.onerror = function (m, src, ln, col) {
         <div class="dua-box hmx-dua" id="dua-box">
           <p class="dua-text" id="dua-text"><span class="dq">۞</span> أَسْـتَغْفِرُ اللَّهَ الْعَظِيْمَ وَأَتُـوْبُ إِلَيْهِ <span class="dq">۞</span></p>
         </div>
-        <div class="searchbar home-search hmx-search" id="searchbar">
-          <span class="hmx-search-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
-          <input id="search" type="search" placeholder="ابحث في محفوظاتك" autocomplete="off">
-          <button class="icon-btn" id="btn-clear-search" hidden>×</button>
-        </div>
         <div class="hmx-grid" id="cat-grid"></div>
         <div class="hmx-wide" id="hmx-wide"></div>
-        <div class="card glass hm-sync">
-          <span class="hs-ico">☁</span>
-          <div class="hs-txt"><b>النسخ التلقائي</b><small id="st-sync">—</small></div>
-          <button class="switch" id="btn-auto-bk-2" aria-pressed="false"><i></i></button>
-        </div>
         <div class="reminder" id="reminder" hidden>
           <span id="reminder-text">—</span>
           <button class="chip" id="btn-reminder-backup">سوِّ نسخة</button>
@@ -213,6 +203,11 @@ window.onerror = function (m, src, ln, col) {
     <!-- RECENT / FILTERED -->
     <section class="screen tab" id="screen-recent" data-screen="recent" hidden>
       <div class="section-head"><h4 id="recent-title">الحديثة</h4></div>
+      <div class="searchbar home-search hmx-search" id="searchbar">
+        <span class="hmx-search-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+        <input id="search" type="search" placeholder="ابحث في محفوظاتك" autocomplete="off">
+        <button class="icon-btn" id="btn-clear-search" hidden>×</button>
+      </div>
       <div class="sec-add" id="sec-add" hidden></div>
       <div class="list" id="recent-list"></div>
     </section>
