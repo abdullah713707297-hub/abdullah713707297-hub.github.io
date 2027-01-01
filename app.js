@@ -1519,8 +1519,10 @@ async function saveItem(ev) {
   const title = $('#e-title').value.trim();
   const body = $('#e-body').value;
   const url = $('#e-url').value.trim();
-  const tags = $('#e-tags').value.split(',').map(s => s.trim()).filter(Boolean);
+  const tagsEl = $('#e-tags');
+  const tags = tagsEl ? tagsEl.value.split(',').map(s => s.trim()).filter(Boolean) : [];
   const remindEl = $('#e-remind');
+  /* الحقلان مخفيان: ما نمسح وسوم أو تذكير محفوظ من قبل */
   const remind_at = remindEl && remindEl.value ? new Date(remindEl.value).toISOString() : null;
   const file = S.pendingFile;
   if (!title && !body && !url && !file) { toast('اكتب عنوان أو محتوى'); return; }
@@ -1529,7 +1531,7 @@ async function saveItem(ev) {
     if (S.editId) {
       const it = S.items.find(x => x.id === S.editId);
       const patch = { title: title || (it.title || ''), body, url: url || null, tags, secret_hint: $('#e-hint').value.trim() || null };
-      if (remind_at !== null || (remindEl && remindEl.value === '')) patch.remind_at = remind_at;
+      if (remind_at) patch.remind_at = remind_at;
       if (patch.remind_at) setTimeout(() => scheduleNoteReminder(Object.assign({}, it, patch)), 300);
       if (kind === 'secret' && $('#e-secret').value) {
         const pass = await askVaultKey(); if (!pass) { btn.disabled = false; return; }
