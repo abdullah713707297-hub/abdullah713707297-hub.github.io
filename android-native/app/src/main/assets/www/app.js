@@ -1027,8 +1027,8 @@ const SEC_ADD = {
 function secAdd(kind, act) {
   if (act === 'camera') { shootPhoto(); return; }
   if (act === 'voice') { toggleVoice(); return; }
-  openAddSheet(kind);
-  if (act === 'gallery') setTimeout(() => { const f = $('#e-file'); if (f) f.click(); }, 220);
+  openAdd(kind);
+  if (act === 'gallery') setTimeout(() => { const f = $('#e-file'); if (f) f.click(); }, 280);
 }
 function renderSecAdd() {
   const box = $('#sec-add'); if (!box) return;
@@ -1062,8 +1062,25 @@ function mediaTile(it) {
   const ph = el('span', 'mt-ph', '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>');
   cover.appendChild(ph);
   if (it.file_path) {
-    signedUrl(it.file_path).then(u => { media.src = u; media.style.display = 'block'; ph.style.display = 'none'; })
-      .catch(() => { media.style.display = 'none'; });
+    signedUrl(it.file_path).then(u => {
+      media.src = u;
+      media.style.display = 'block';
+      ph.style.display = 'none';
+      if (it.kind === 'video') {
+        media.addEventListener('loadeddata', function once() {
+          media.removeEventListener('loadeddata', once);
+          try { media.currentTime = Math.min(0.4, (media.duration || 1) / 4); } catch (e) { }
+        });
+        media.addEventListener('loadedmetadata', () => {
+          if (media.duration && isFinite(media.duration)) {
+            const d = Math.round(media.duration);
+            const mm = Math.floor(d / 60), ss = d % 60;
+            cover.appendChild(el('span', 'mt-dur', mm + ':' + (ss < 10 ? '0' + ss : ss)));
+          }
+        });
+        cover.appendChild(el('span', 'mt-play', '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>'));
+      }
+    }).catch(() => { media.style.display = 'none'; });
   } else { media.style.display = 'none'; }
   const fav = el('button', 'mt-fav' + (it.favorite ? ' on' : ''), it.favorite ? '★' : '☆');
   fav.onclick = (ev) => { ev.stopPropagation(); toggleFav(it); };
