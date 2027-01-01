@@ -400,42 +400,41 @@ window.onerror = function (m, src, ln, col) {
 
     <!-- ABOUT ME (من أنا) -->
     <section class="screen tab" id="screen-aboutme" data-screen="aboutme" hidden>
-      <div class="am-top am-top-back"><button class="link-btn" data-tab="menu">‹ رجوع</button></div>
-      <div class="am-hero">
-        <img class="am-photo" src="bg-memory.jpg" alt="عبدالله مصلح">
-        <h3 class="am-name">عبدالله مصلح</h3>
-        <p class="am-sub">من صنعاء، اليمن · صانع محتوى تقني</p>
-        <p class="am-tag">مهتم بأدوات الذكاء الاصطناعي والتطوير والتكنولوجيا</p>
-        <a class="am-phone" href="tel:+966535264774">للتواصل 0535264774</a>
+      <div class="abx-wrap">
+        <div class="abx">
+          <button class="abx-back" data-tab="menu" aria-label="رجوع">›</button>
+          <div class="abx-hero">
+            <img class="abx-photo" src="about-me.png" alt="عبدالله مصلح">
+            <h1 class="abx-name">عبدالله مصلح</h1>
+            <div class="abx-sub">من صنعاء، اليمن · صانع محتوى تقني</div>
+            <div class="abx-tag">مهتم بأدوات الذكاء الاصطناعي والتطوير والتكنولوجيا</div>
+          </div>
+          <div class="abx-acts">
+            <a class="abx-pri" href="https://wa.me/966535264774" rel="noopener">تواصل عبر واتساب</a>
+            <button class="abx-sec" id="am-share">مشاركة التطبيق</button>
+          </div>
+          <div class="abx-contact">للتواصل <bdi dir="ltr">0535264774</bdi></div>
+          <div class="abx-list">
+            <details open>
+              <summary>قصتي<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>بدأت من الصفر، بدون شهادات جامعية ولا إمكانيات كبيرة، بس بإصرار وفضول.</p>
+            </details>
+            <details>
+              <summary>رسالتي<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>أشارك المعرفة بأسلوب سهل يفهمه الكل، عشان أي واحد يقدر يبدأ، حتى لو ما عنده غير جواله وإصراره. إذا أنا قدرت، أنت تقدر.</p>
+            </details>
+            <details>
+              <summary>التعليم واللغة<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>التعليم: ثانوي. الإنجليزية: جيدة جدًا، وهي اللي فتحت لي باب أتعلم من مصادر العالم كلها.</p>
+            </details>
+            <details>
+              <summary>عن التطبيق<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>ذاكرتي تطبيق يحفظ لك كل ما يهمك – نصوص، صور، ملفات، روابط وتسجيلات صوتية – في مكان واحد على جوالك. تبحث بالعربي في نصوصك وملاحظاتك، وتصوّر ورقة وتحوّلها PDF، تقفل التطبيق ببصمة أو رمز، وتاخذ نسخة احتياطية تحفظها برّا الجوال (ومعك نسخة تلقائية كل أسبوع). كل شيء يشتغل على جهازك، وما يُرسل لأي مكان من غير ما تختاره أنت.</p>
+            </details>
+          </div>
+          <div class="abx-rights">التطبيق وفكرته وتصميمه ومحتواه ملك لعبدالله مصلح، وجميع الحقوق محفوظة © ٢٠٢٦.</div>
+        </div>
       </div>
-      <a class="am-row" href="https://wa.me/966535264774" rel="noopener">
-        <span class="am-ico">💬</span>
-        <span class="am-txt"><b>تواصل عبر واتساب</b><small>اضغط لفتح محادثة واتساب مباشرة</small></span>
-        <span class="am-chev">‹</span>
-      </a>
-      <button class="am-row" id="am-share">
-        <span class="am-ico">🔗</span>
-        <span class="am-txt"><b>مشاركة التطبيق</b><small>شارك التطبيق مع من تحب</small></span>
-        <span class="am-chev">‹</span>
-      </button>
-      <div class="am-acc" data-acc="story">
-        <button class="am-acc-head"><span class="am-ico">✦</span><span class="am-txt"><b>قصتي</b></span><span class="am-chev am-caret">⌃</span></button>
-        <div class="am-acc-body on">بدأت من الصفر، بدون شهادات جامعية ولا إمكانيات كبيرة، بس بإصرار وفضول.</div>
-      </div>
-      <div class="am-acc" data-acc="message">
-        <button class="am-acc-head"><span class="am-ico">📝</span><span class="am-txt"><b>رسالتي</b></span><span class="am-chev am-caret">⌄</span></button>
-        <div class="am-acc-body">أشارك المعرفة بأسلوب سهل يفهمه الكل، عشان أي واحد يقدر يبدأ، حتى لو ما عنده غير جواله وإصراره.<br>إذا أنا قدرت، أنت تقدر.</div>
-      </div>
-      <div class="am-acc" data-acc="edu">
-        <button class="am-acc-head"><span class="am-ico">📖</span><span class="am-txt"><b>التعليم واللغة</b></span><span class="am-chev am-caret">⌄</span></button>
-        <div class="am-acc-body">التعليم: ثانوي.<br>الإنجليزية: جيدة جدًا، وهي اللي فتحت لي باب أتعلم من مصادر العالم كلها.</div>
-      </div>
-      <div class="card glass am-about">
-        <div class="am-about-head"><span class="am-ico">ⓘ</span><b>عن التطبيق</b></div>
-        <p class="am-about-txt">ذاكرتي تطبيق يحفظ لك كل ما يهمك — نصوص، صور، ملفات، روابط وتسجيلات صوتية — في مكان واحد على جوالك. تبحث بالعربي في نصوصك وملاحظاتك، وتصوّر ورقة وتحوّلها PDF، تقفل التطبيق ببصمة أو رمز، وتاخذ نسخة احتياطية تحفظها برّا الجوال (ومعك نسخة تلقائية كل أسبوع). كل شيء يشتغل على جهازك، وما يُرسل لأي مكان من غير ما تختاره أنت.</p>
-        <p class="am-rights">التطبيق وفكرته وتصميمه ومحتواه ملك لعبدالله مصلح، وجميع الحقوق محفوظة © ٢٠٢٦.</p>
-      </div>
-      <p class="hint center">اضغط على أي بطاقة تفتحها</p>
     </section>
   </main>
 
