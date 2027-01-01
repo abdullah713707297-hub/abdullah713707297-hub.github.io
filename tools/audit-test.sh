@@ -155,6 +155,34 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "big" ]; then
+  # ملف كبير: نسخ على أجزاء بدون تحميله كله في الذاكرة + نص الحد الجديد
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  adb logcat -c
+  jso "(async function(){var MB=150;var one=new Uint8Array(1024*1024);var parts=[];for(var i=0;i<MB;i++)parts.push(new Blob([one]));var f=new File(parts,'كبير.bin',{type:'application/octet-stream'});var t0=performance.now();var p=await uploadFile(f,'bigtest',function(){});var nm=flatName(p);var sz=window.MMNative.endAppFile(nm);console.log('BIG bytes='+f.size+' ms='+Math.round(performance.now()-t0)+' native='+sz+' ok='+(sz===f.size));return 1})()" 60
+  adb logcat -d 2>/dev/null | grep -o "BIG .*\|IDB skip .*" | tail -3 | tee -a "$OUT/big.txt"
+  jso "console.log('ALIVE items='+S.items.length+' route='+S.route)" 2
+  adb logcat -d 2>/dev/null | grep -o "ALIVE .*" | tail -1 | tee -a "$OUT/big.txt"
+  # نص الحد في ورقة الإضافة
+  jso "(async function(){await addCreateRow({kind:'file',title:'ملف تجربة',body:'',tags:[],folder_id:null,file_path:null,file_name:null});var it=S.items[0];openItem(it);return 1})()" 5
+  jso "(function(){var e=document.getElementById('edit-hint');console.log('HINT '+(e?e.textContent:'none'));return 1})()" 2
+  adb logcat -d 2>/dev/null | grep -o "HINT .*" | tail -1 | tee -a "$OUT/big.txt"
+  shot big-01.png
+  echo "=== big ==="; cat "$OUT/big.txt"
+  exit 0
+fi
+
 if [ "$2" = "restui" ]; then
   # استرجاع من زر الشاشة الحقيقي: التوست + علامة «الملف غير موجود»
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
