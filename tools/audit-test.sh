@@ -201,6 +201,43 @@ if [ "$2" = "ui" ]; then
   exit 0
 fi
 
+if [ "$2" = "sections" ]; then
+  # لقطات الرئيسية والقائمة والإعدادات (نهاري + ليلي) للمعاينة
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','عبدالله');s('wc-last','مصلح');s('wc-email','abdullah@example.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  # بيانات تجريبية
+  jso "quickAdd({kind:'note',title:'قائمة مشتريات',body:'حليب، خبز، قهوة'})" 3
+  jso "quickAdd({kind:'note',title:'فكرة مشروع',body:'تطبيق يحفظ كل شي'})" 3
+  jso "quickAdd({kind:'link',title:'مقال عن الذاكرة',body:'',url:'https://example.com/memory'})" 3
+  jso "quickAdd({kind:'file',title:'ملف تجريبي',body:'',file:new File(['demo'],'demo.txt',{type:'text/plain'})})" 5
+  jso "(function(){var c=document.createElement('canvas');c.width=900;c.height=600;var x=c.getContext('2d');var g=x.createLinearGradient(0,0,900,600);g.addColorStop(0,'#0E7C6B');g.addColorStop(1,'#B08A3E');x.fillStyle=g;x.fillRect(0,0,900,600);x.fillStyle='#fff';x.font='bold 64px sans-serif';x.fillText('My Memory',220,330);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة تجريبية',body:'',file:new File([b],'demo1.png',{type:'image/png'})})})})()" 7
+  jso "(function(){var c=document.createElement('canvas');c.width=800;c.height=800;var x=c.getContext('2d');x.fillStyle='#F0C46E';x.fillRect(0,0,800,800);x.fillStyle='#0C1A1C';x.font='bold 60px sans-serif';x.fillText('DEMO',300,420);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة ثانية',body:'',file:new File([b],'demo2.png',{type:'image/png'})})})})()" 7
+  jso "quickAdd({kind:'audio',title:'تسجيل تجريبي',body:'',file:new File(['a'],'demo.m4a',{type:'audio/mp4'})})" 5
+    jso "quickAdd({kind:'video',title:'فيديو تجريبي',body:'',file:new File(['v'],'demo.mp4',{type:'video/mp4'})})" 5
+  top() { jso "(()=>{document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0;});window.scrollTo(0,0);})()" 1; }
+  for k in image video audio file note link; do
+    jso "S.query='';S.kindFilter='$k';applyTheme('light');show('recent')" 3; top; shot sec-$k-light.png
+    jso "applyTheme('dark')" 2; top; shot sec-$k-dark.png
+  done
+  jso "S.kindFilter='';S.query='';applyTheme('light');openAdd('image')" 4
+  jso "(function(){var c=document.createElement('canvas');c.width=600;c.height=400;var x=c.getContext('2d');x.fillStyle='#0f6b5f';x.fillRect(0,0,600,400);x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText('PHOTO',210,220);c.toBlob(function(b){addPagePicked(new File([b],'44487.jpg',{type:'image/jpeg'}));})})()" 4
+  top; shot add-image-light.png
+  jso "applyTheme('dark')" 2; top; shot add-image-dark.png
+  jso "applyTheme('light');openAdd('note')" 4; top; shot add-note-light.png
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "full2" ]; then
   # فحص شامل ٢: قفل PIN، الخزنة، PDF، OCR، المشاركة، نص الحد، نسخ/استرجاع
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
