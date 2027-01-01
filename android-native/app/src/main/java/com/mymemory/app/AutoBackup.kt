@@ -111,7 +111,7 @@ object AutoBackup {
                 val values = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                     put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, REL)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, if (REL.endsWith("/")) REL else "$REL/")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
                 val uri = res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -123,6 +123,7 @@ object AutoBackup {
                     } ?: throw java.io.IOException("openOutputStream null")
                     val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
                     res.update(uri, done, null, null)
+                    verifyLocation(c, uri, name)
                 } catch (e: Exception) {
                     try { res.delete(uri, null, null) } catch (x: Exception) { }
                     throw e
@@ -150,6 +151,37 @@ object AutoBackup {
         } catch (e: Exception) {
             android.util.Log.i("MyMemory", "auto backup failed $e")
             "ERR: ${e.message}"
+        }
+    }
+
+
+    /** يتأكد أن الملف انكتب داخل مجلد النسخ الاحتياطية فعلًا؛ لو طلع في مكان ثاني ينقله. */
+    fun verifyLocation(c: Context, uri: android.net.Uri, name: String) {
+        try {
+            val res = c.contentResolver
+            var actual = ""
+            res.query(uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)?.use { cur ->
+                if (cur.moveToFirst()) actual = cur.getString(0) ?: ""
+            }
+            android.util.Log.i("MyMemory", "auto backup path=" + actual + " name=" + name)
+            val want = "Download/ذاكرتي/النسخ الاحتياطية/"
+            if (actual.replace("//", "/").trimEnd('/') == want.trimEnd('/')) return
+            /* انكتب في مكان غلط: ننسخه للمكان الصح ونحذف الأصل */
+            val v = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, want)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val fixed = res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return
+            res.openInputStream(uri)?.use { input ->
+                res.openOutputStream(fixed)?.use { out -> input.copyTo(out) }
+            }
+            res.update(fixed, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            res.delete(uri, null, null)
+            android.util.Log.i("MyMemory", "auto backup moved to " + want)
+        } catch (e: Exception) {
+            android.util.Log.i("MyMemory", "auto backup verify failed " + e)
         }
     }
 
@@ -445,7 +477,7 @@ object TreeBackup {
                 val v = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                     put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, rel)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, if (rel.endsWith("/")) rel else "$rel/")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
                 res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
