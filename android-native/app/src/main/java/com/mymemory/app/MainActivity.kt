@@ -647,6 +647,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** يفتح الملف بتطبيق الجوال المناسب: صورة/فيديو/صوت أو أي ملف (APK → المثبّت). */
+        @JavascriptInterface fun openOut(key: String, mime: String, title: String): Boolean {
+            return try {
+                val f = File(filesDir, "app/" + key)
+                if (!f.exists() || f.length() == 0L) return false
+                val m = mime.ifBlank { "application/octet-stream" }
+                val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, packageName + ".fileprovider", f)
+                val i = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, m)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                val r = packageManager.resolveActivity(i, 0)
+                android.util.Log.i("MyMemory", "openOut " + m + " -> " + (r?.activityInfo?.name ?: "none"))
+                if (r == null) return false
+                runOnUiThread { try { startActivity(i) } catch (e: Exception) { writeErr("open-out", e) } }
+                true
+            } catch (e: Exception) {
+                writeErr("open-out", e)
+                false
+            }
+        }
+
         /** ينزّل ملف التطبيق إلى مجلد التنزيلات العام (بدون ورقة مشاركة). */
         @JavascriptInterface fun saveOut(key: String, name: String, mime: String): Boolean {
             return try {
