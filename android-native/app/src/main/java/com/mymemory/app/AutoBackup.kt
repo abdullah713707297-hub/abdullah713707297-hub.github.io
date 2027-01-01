@@ -354,16 +354,32 @@ class BootReceiver : BroadcastReceiver() {
  */
 object TreeBackup {
     const val ROOT = "Download/My Memory Backup"
-    val SECTIONS = listOf("Texts", "Images", "Files", "Videos", "Recordings", "Links", "Favorites", "Encrypted")
+    /** الأقسام بالعربي — التطبيق عربي أولًا */
+    val SECTIONS = listOf("النصوص", "الصور", "الملفات", "الفيديوهات", "التسجيلات", "الروابط", "المفضلة", "المشفرة")
+    /** أسماء الأقسام في النسخ القديمة (إنجليزي) — تُقرأ عند الاسترجاع حتى ما تضيع نسخه السابقة */
+    private val LEGACY = mapOf(
+        "Texts" to "النصوص", "Images" to "الصور", "Files" to "الملفات", "Videos" to "الفيديوهات",
+        "Recordings" to "التسجيلات", "Links" to "الروابط", "Favorites" to "المفضلة", "Encrypted" to "المشفرة")
 
     fun sectionFor(kind: String): String = when (kind) {
-        "note", "code" -> "Texts"
-        "link" -> "Links"
-        "image" -> "Images"
-        "video" -> "Videos"
-        "audio" -> "Recordings"
-        "secret" -> "Encrypted"
-        else -> "Files"
+        "note", "code" -> "النصوص"
+        "link" -> "الروابط"
+        "image" -> "الصور"
+        "video" -> "الفيديوهات"
+        "audio" -> "التسجيلات"
+        "secret" -> "المشفرة"
+        else -> "الملفات"
+    }
+
+    /** نوع العنصر من اسم القسم، عربي أو إنجليزي قديم */
+    private fun kindFor(sec: String): String = when (sec) {
+        "النصوص", "Texts" -> "note"
+        "الروابط", "Links" -> "link"
+        "المشفرة", "Encrypted" -> "secret"
+        "الصور", "Images" -> "image"
+        "الفيديوهات", "Videos" -> "video"
+        "التسجيلات", "Recordings" -> "audio"
+        else -> "file"
     }
 
     fun safeName(s: String): String {
@@ -377,14 +393,14 @@ object TreeBackup {
 
     /** يكتب الجديد فقط. يرجع عدد الملفات المكتوبة. */
     private val README = mapOf(
-        "Texts" to "نصوصك وملاحظاتك من ذاكرتي — كل ملف نصي فيه العنوان ثم المحتوى.",
-        "Images" to "صورك من ذاكرتي.",
-        "Files" to "ملفاتك من ذاكرتي (PDF ومستندات وغيرها).",
-        "Videos" to "فيديوهاتك من ذاكرتي.",
-        "Recordings" to "تسجيلاتك الصوتية من ذاكرتي.",
-        "Links" to "روابطك — كل ملف فيه العنوان ثم الرابط.",
-        "Favorites" to "قائمة المفضلة (Favorites.txt).",
-        "Encrypted" to "المحفوظات المشفّرة تبقى مشفّرة هنا، ما تنفتح إلا بكلمة سرك من داخل التطبيق."
+        "النصوص" to "نصوصك وملاحظاتك من ذاكرتي — كل ملف نصي فيه العنوان ثم المحتوى.",
+        "الصور" to "صورك من ذاكرتي.",
+        "الملفات" to "ملفاتك من ذاكرتي (PDF ومستندات وغيرها).",
+        "الفيديوهات" to "فيديوهاتك من ذاكرتي.",
+        "التسجيلات" to "تسجيلاتك الصوتية من ذاكرتي.",
+        "الروابط" to "روابطك — كل ملف فيه العنوان ثم الرابط.",
+        "المفضلة" to "قائمة المفضلة (المفضلة.txt).",
+        "المشفرة" to "المحفوظات المشفّرة تبقى مشفّرة هنا، ما تنفتح إلا بكلمة سرك من داخل التطبيق."
     )
 
     /** ينشئ الثمانية مجلدات أول مرة، كل واحد فيه README صغير. */
@@ -410,17 +426,17 @@ object TreeBackup {
             if (it.optBoolean("favorite", false) && isNew) favs.append("- ").append(title).append('\n')
             if (!isNew) continue
             val sec = sectionFor(kind)
-            val ok = when (sec) {
-                "Texts" -> {
+            val ok = when (kind) {
+                "note", "code" -> {
                     val body = it.optString("body")
                     val txt = title + "\n\n" + body
                     put(c, sec, safeName(title) + ".txt", txt.toByteArray(Charsets.UTF_8), "text/plain")
                 }
-                "Links" -> {
+                "link" -> {
                     val txt = title + "\n\n" + it.optString("url")
                     put(c, sec, safeName(title) + ".txt", txt.toByteArray(Charsets.UTF_8), "text/plain")
                 }
-                "Encrypted" -> {
+                "secret" -> {
                     val j = org.json.JSONObject().apply {
                         put("title", title); put("hint", it.optString("secret_hint"))
                         put("cipher", it.optString("secret_cipher")); put("iv", it.optString("secret_iv"))
@@ -451,14 +467,14 @@ object TreeBackup {
 
     /** يضيف أسطر المفضلة الجديدة لملف واحد بلا تكرار. */
     private fun appendFavs(c: Context, add: String) {
-        val name = "Favorites.txt"
+        val name = "المفضلة.txt"
         val res = c.contentResolver
         val sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?"
         var old = ""
         var id: Long? = null
         try {
             res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID),
-                sel, arrayOf("$ROOT/Favorites/", name), null)?.use { cur ->
+                sel, arrayOf("$ROOT/المفضلة/", name), null)?.use { cur ->
                 if (cur.moveToFirst()) {
                     id = cur.getLong(0)
                     res.openInputStream(android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id!!))?.use {
@@ -470,7 +486,7 @@ object TreeBackup {
         val have = old.lines().toHashSet()
         val fresh = add.lines().filter { it.isNotBlank() && !have.contains(it) }
         if (fresh.isEmpty()) return
-        put(c, "Favorites", name, (old + fresh.joinToString("\n") + "\n").toByteArray(Charsets.UTF_8), "text/plain")
+        put(c, "المفضلة", name, (old + fresh.joinToString("\n") + "\n").toByteArray(Charsets.UTF_8), "text/plain")
     }
 
     private fun put(c: Context, section: String, name: String, bytes: ByteArray, mime: String): Boolean {
@@ -504,8 +520,9 @@ object TreeBackup {
     fun restore(c: Context, policy: String): String {
         val out = org.json.JSONArray()
         val res = c.contentResolver
-        for (sec in SECTIONS) {
-            if (sec == "Favorites") continue
+        val readDirs = SECTIONS.filter { it != "المفضلة" } + LEGACY.keys.filter { it != "Favorites" }
+        for (sec in readDirs) {
+            val k = kindFor(sec)
             val rel = "$ROOT/$sec/"
             try {
                 res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
@@ -521,31 +538,29 @@ object TreeBackup {
                         if (name.endsWith(".missing.json")) {
                             /* عنصر بلا ملف: نرجعه كما هو ونعلّم أن ملفه غير موجود */
                             val j = try { org.json.JSONObject(res.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "{}") } catch (e: Exception) { org.json.JSONObject() }
-                            val k = j.optString("kind").ifEmpty {
-                                when (sec) { "Images" -> "image"; "Videos" -> "video"; "Recordings" -> "audio"; else -> "file" }
-                            }
-                            item.put("kind", k).put("title", j.optString("title", title))
+                            val mk = j.optString("kind").ifEmpty { kindFor(sec) }
+                            item.put("kind", mk).put("title", j.optString("title", title))
                                 .put("body", j.optString("body")).put("url", j.optString("url"))
                                 .put("file_name", j.optString("file_name")).put("file_missing", true)
                             out.put(item)
                             continue
                         }
-                        when (sec) {
-                            "Texts", "Links" -> {
+                        when (k) {
+                            "note", "link" -> {
                                 val text = res.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
                                 val body = text.substringAfter("\n\n", "")
-                                item.put("kind", if (sec == "Links") "link" else "note")
+                                item.put("kind", k)
                                 item.put("title", title)
-                                if (sec == "Links") item.put("url", body.trim()) else item.put("body", body)
+                                if (k == "link") item.put("url", body.trim()) else item.put("body", body)
                             }
-                            "Encrypted" -> {
+                            "secret" -> {
                                 val j = try { org.json.JSONObject(res.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "{}") } catch (e: Exception) { org.json.JSONObject() }
                                 item.put("kind", "secret").put("title", j.optString("title", title))
                                     .put("secret_hint", j.optString("hint")).put("secret_cipher", j.optString("cipher"))
                                     .put("secret_iv", j.optString("iv"))
                             }
                             else -> {
-                                val kind = when (sec) { "Images" -> "image"; "Videos" -> "video"; "Recordings" -> "audio"; else -> "file" }
+                                val kind = k
                                 val target = File(c.filesDir, "app/" + System.currentTimeMillis() + "_" + name.replace("/", "_"))
                                 target.parentFile?.mkdirs()
                                 res.openInputStream(uri)?.use { input -> target.outputStream().use { o -> input.copyTo(o) } }
