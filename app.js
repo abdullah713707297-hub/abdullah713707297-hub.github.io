@@ -749,8 +749,8 @@ async function importSharedFile(j) {
 function goBack() {
   if (S.searchOpen) { closeSearch(); refreshLists(); show('home', true); return; }
   const prev = NAV.pop();
-  /* الرجوع من أي قسم يرجّع الرئيسية كاملة بلا تصفية ولا بحث */
-  if (S.kindFilter || S.query) { S.kindFilter = null; S.query = ''; }
+  /* الرجوع من أي قسم يرجّع الرئيسية كاملة بلا تصفية ولا بحث (مهما كان مصدر الدخول) */
+  if (S.kindFilter || S.query) { S.kindFilter = null; S.query = ''; show('home', true); return; }
   show(prev && prev !== S.route ? prev : 'home', true);
 }
 function mmBack() {
