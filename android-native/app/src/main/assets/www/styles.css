@@ -43,16 +43,18 @@ textarea{resize:vertical;line-height:1.7}
 .danger{color:var(--danger)}
 
 /* boot */
-.boot{position:fixed;inset:0;z-index:80;overflow:hidden;background:#0d1615 url(thakirati-background-dark.png) center/cover no-repeat;transition:opacity .45s}
+.boot{position:fixed;inset:0;z-index:80;overflow:hidden;background:#f4f7f4 url(thakirati-boot.jpg) center/cover no-repeat;transition:opacity .45s}
 .boot.hide{opacity:0;pointer-events:none}
 .boot-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03)}
-.boot-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,10,26,.30),rgba(4,10,26,.10) 42%,rgba(4,10,26,.80))}
+.boot-veil{position:absolute;inset:0;background:radial-gradient(58% 34% at 50% 46%,rgba(255,255,255,.62),rgba(255,255,255,0) 72%)}
 .boot-mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:0 24px}
 .boot-emblem{width:88px;height:88px;border-radius:50%;border:2px solid rgba(217,183,106,.7);display:grid;place-items:center;
-  background:rgba(6,16,36,.42);box-shadow:0 0 46px rgba(217,183,106,.35)}
-.boot-emblem .emblem-word{width:70%;height:70%}
-.boot-name{font-size:27px;font-weight:800;color:#f6e9c8;margin:0;letter-spacing:.02em}
-.boot-sub{font-size:12px;color:rgba(246,233,200,.78);margin:0}
+  background:rgba(255,255,255,.55);box-shadow:0 0 46px rgba(217,183,106,.28)}
+.boot-emblem .emblem-word{width:70%;height:70%;fill:#0d3b2e}
+.boot-name{font-size:27px;font-weight:800;color:#0d3b2e;margin:0;letter-spacing:.02em}
+.boot-sub{font-size:12px;color:rgba(13,59,46,.72);margin:0}
+.boot-dev{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;
+  font-size:12.5px;letter-spacing:.02em;color:#b99650;margin:0;font-weight:600}
 .boot p{color:var(--muted)}
 
 /* welcome */
