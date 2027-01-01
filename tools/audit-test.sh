@@ -155,6 +155,80 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "full2" ]; then
+  # فحص شامل ٢: قفل PIN، الخزنة، PDF، OCR، المشاركة، نص الحد، نسخ/استرجاع
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  chk() { adb logcat -c; jso "console.log('CHK|$1|'+(function(){try{return String($2)}catch(e){return 'ERR '+e.message}})())" 2
+    L=$(adb logcat -d 2>/dev/null | grep -o "CHK|$1|.*" | tail -1); [ -z "$L" ] && L="CHK|$1|NO-RESULT"; echo "$L" | tee -a "$OUT/full2.txt"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  # ١) نص حد الملف (اللي كان ناقص التحقق البصري)
+  jso "openAddSheet('image')" 3
+  chk hint "document.getElementById('edit-hint').textContent"
+  shot f2-01-hint.png
+  jso "closeSheets()" 2
+  # ٢) قفل PIN
+  jso "(async function(){await setPin('1234');return 1})()" 4
+  chk pin-set "!!(S.profile&&S.profile.pin_hash)"
+  jso "lockApp()" 3
+  chk locked "S.locked"
+  shot f2-02-lock.png
+  jso "(function(){pinBuf='9999';return 1})()" 1
+  jso "tryUnlock()" 3
+  chk pin-wrong "S.locked"
+  jso "(function(){pinBuf='1234';return 1})()" 1
+  jso "tryUnlock()" 3
+  chk pin-right "S.locked"
+  # ٣) الخزنة: سر بكلمة سر
+  jso "S.vaultKey='مفتاحي'" 1
+  jso "openAddSheet('secret')" 2
+  jso "(function(){var t=document.getElementById('e-title');if(t){t.value='سر تجربة';t.dispatchEvent(new Event('input'))}var b=document.getElementById('e-body');if(b){b.value='كلمة سر المخزن ٤٥٦';b.dispatchEvent(new Event('input'))}return 1})()" 2
+  jso "(function(){document.getElementById('edit-form').dispatchEvent(new Event('submit'));return 1})()" 6
+  chk vault-cipher "((S.items.filter(function(x){return x.kind==='secret'})[0]||{}).secret_cipher||'').length>10"
+  chk vault-plain "((S.items.filter(function(x){return x.kind==='secret'})[0]||{}).body||'').indexOf('٤٥٦')>=0"
+  # ٤) PDF
+  adb logcat -c
+  jso "window.MMNative.mmTestPdf()" 8
+  adb logcat -d 2>/dev/null | grep -o "pdf made [^ ]* [0-9]* pages=[0-9]*" | tail -1 | tee -a "$OUT/full2.txt"
+  # ٥) OCR
+  adb logcat -c
+  jso "console.log('OCR|'+(function(){try{var k=(S.items.filter(function(x){return x.kind==='image'})[0]||{});return 'no-image'}catch(e){return 'ERR'}})())" 1
+  jso "console.log('OCRCALL|'+(function(){try{return window.MMNative.ocrImage('')!==undefined?'responded':'none'}catch(e){return 'ERR '+e.message}})())" 3
+  adb logcat -d 2>/dev/null | grep -o "OCRCALL|.*" | tail -1 | tee -a "$OUT/full2.txt"
+  # ٦) المشاركة: ملف من التطبيق
+  jso "(async function(){await addCreateRow({kind:'note',title:'مشاركة تجربة',body:'نص',tags:[],folder_id:null});return 1})()" 3
+  adb logcat -c
+  jso "window.MMNative.shareOut('nofile.txt','مشاركة.txt','text/plain')" 3
+  adb shell dumpsys activity activities 2>/dev/null | grep -io "chooseractivity\|resolveractivity" | head -1 | tee -a "$OUT/full2.txt"
+  shot f2-03-share.png
+  adb shell input keyevent 4; sleep 1
+  # ٧) نسخ احتياطي ثم مسح ثم استرجاع (مع مسار .missing.json)
+  jso "console.log('BK|'+(window.MMNative.runAutoBackupNow()||'EMPTY'))" 14
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  adb logcat -c
+  jso "(async function(){var res=JSON.parse(window.MMNative.restoreTree('skip'));var items=res.items||[];var a=0,f=0;for(var i=0;i<items.length;i++){var it=items[i];try{await addCreateRow({id:uuid(),kind:it.kind,title:it.title||'',body:(it.file_missing?((it.body?it.body+'\n\n':'')+'الملف غير موجود'):(it.body||'')),url:it.url||null,tags:[],folder_id:null,file_path:it.file_path||null,file_name:it.file_name||null});a++}catch(e){f++}}console.log('REST|items='+items.length+' added='+a+' failed='+f+' total='+S.items.length);return 1})()" 16
+  adb logcat -d 2>/dev/null | grep -o "REST|.*" | tail -1 | tee -a "$OUT/full2.txt"
+  shot f2-04-restored.png
+  echo "=== full2 ==="; cat "$OUT/full2.txt"
+  exit 0
+fi
+
 if [ "$2" = "upd" ]; then
   # تحديث في الخلفية: DownloadManager يكمّل بعد إغلاق التطبيق، وبعدها يطلع المثبّت
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
