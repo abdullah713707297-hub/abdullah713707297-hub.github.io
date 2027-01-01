@@ -472,6 +472,20 @@ if [ "$2" = "screens" ]; then
   jsa "console.log('GRIDDARK theme='+document.documentElement.dataset.theme+' tiles='+document.querySelectorAll('#recent-list .media-tile').length)" 1
   adb logcat -d 2>/dev/null | grep -o "GRIDDARK .*" | tail -1 >> "$OUT/grid.txt"
   jsa "applyTheme('light')" 2
+  # صفحة قسم (النصوص): ما فيه «إلغاء التصفية»، والرجوع يرجّع الرئيسية بلا تصفية
+  jsa "quickAdd({kind:'note',title:'ملاحظة القسم',body:'نص',file:null})" 4
+  jsa "S.kindFilter='note';S.query='';show('recent')" 3
+  sleep 2; shot sc-sec-note-light.png
+  jsa "console.log('SECLINK clearBtn='+(document.querySelector('#recent-clear')?'FOUND':'none')+' title='+(document.querySelector('#recent-title')||{}).textContent)" 1
+  adb logcat -d 2>/dev/null | grep -o "SECLINK .*" | tail -1 > "$OUT/seclink.txt"
+  jsa "applyTheme('dark')" 2
+  jsa "show('recent')" 2
+  sleep 1; shot sc-sec-note-dark.png
+  jsa "document.querySelector('#screen-recent .nav-back').click()" 3
+  jsa "console.log('SECBACK route='+S.route+' filter='+String(S.kindFilter)+' clearBtn='+(document.querySelector('#recent-clear')?'FOUND':'none'))" 1
+  adb logcat -d 2>/dev/null | grep -o "SECBACK .*" | tail -1 >> "$OUT/seclink.txt"
+  shot sc-sec-after-back.png
+  jsa "applyTheme('light')" 2
   jsa "document.getElementById('btn-check-update').click()" 10
   shot sc-update-check.png
   jsa "console.log('UPHINT '+((document.getElementById('update-hint')||{}).textContent||''))" 1
