@@ -1,10 +1,10 @@
 {
-  "version": "3.8.9",
-  "apk_version_code": 68,
+  "version": "3.8.10",
+  "apk_version_code": 69,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-01T03:07:00+03:00",
-  "notes": "شبكة مصغرات موحّدة الارتفاع للصور والفيديو + عارض يعرض الصورة كاملة بلا قص + زر إضافة داخل كل قسم + حارس ضد تكرار نفس الملف",
-  "versionCode": 68,
-  "apk_sha256": "7703d8337c209cadc2c4dcf5ecd2c8dfc2d09d426b3d28d315372dfeeaf55e72",
-  "apk_size": 33817459
+  "built": "2027-01-01T08:54:00+03:00",
+  "notes": "صفحة القسم بلا عنوان ولا سهم رجوع ولا «إلغاء التصفية» — الرجوع بزر الجوال يرجّع الرئيسية بلا تصفية",
+  "versionCode": 69,
+  "apk_sha256": "35f36a5231f135466ef81679d1938bd48e04e19969480726cb9dd4d2f4e97090",
+  "apk_size": 33817555
 }
