@@ -155,6 +155,42 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "upd" ]; then
+  # تحديث في الخلفية: DownloadManager يكمّل بعد إغلاق التطبيق، وبعدها يطلع المثبّت
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  APKURL="https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk"
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell appops set com.mymemory.app REQUEST_INSTALL_PACKAGES allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  adb logcat -c
+  jso "window.MMNative.installUpdate('$APKURL')" 3
+  adb logcat -d 2>/dev/null | grep -o "update enqueued id=[0-9]*" | tail -1 | tee -a "$OUT/upd.txt"
+  shot up-01-started.png
+  # نقفل التطبيق بالقوة فورًا (مثل ما يسوي المستخدم لما يسحب التطبيق ويسكّره)
+  adb shell am force-stop com.mymemory.app
+  echo "FORCE_STOPPED" | tee -a "$OUT/upd.txt"
+  sleep 30
+  adb shell ls -l "/sdcard/Android/data/com.mymemory.app/files/Download/" 2>&1 | tail -3 | tee -a "$OUT/upd.txt"
+  adb shell dumpsys activity service com.android.providers.downloads 2>/dev/null | grep -o "status=[0-9]*\|downloads count[^,]*" | tail -3 | tee -a "$OUT/upd.txt"
+  # نرجع نفتح التطبيق: لازم يكتشف التنزيل الخالص ويفتح المثبّت
+  adb logcat -c
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 12
+  adb logcat -d 2>/dev/null | grep -o "update status=[0-9]* id=[0-9]*" | tail -1 | tee -a "$OUT/upd.txt"
+  adb shell dumpsys activity activities 2>/dev/null | grep -io "packageinstaller\|PackageInstallerActivity" | head -2 | tee -a "$OUT/upd.txt"
+  shot up-02-after-reopen.png
+  echo "=== upd ==="; cat "$OUT/upd.txt"
+  exit 0
+fi
+
 if [ "$2" = "multi2" ]; then
   # اختيار عدة ملفات: وضع المنتقي + مسار الحفظ لعدة ملفات
   tapjs() {
