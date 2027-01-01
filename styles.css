@@ -1117,3 +1117,86 @@ html[data-theme="dark"] .dua-text{color:#F3E7C8}
 .hc-ico{width:46px;height:46px;border-radius:15px;font-size:20px;margin-bottom:6px}
 .hcard b{font-size:14.5px}
 .hcard small{font-size:11.5px}
+
+/* ===== ترتيب الرئيسية الجديد (من موك أب عبدالله) ===== */
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/tajawal-400.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/tajawal-500.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/tajawal-700.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/amiri-700.woff2) format('woff2')}
+
+.hmx{display:flex;flex-direction:column;gap:14px;padding:2px 0 4px;font-family:'Tajawal',var(--font)}
+#screen-home{background:#eef3f1}
+html[data-theme="dark"] #screen-home{background:#0d1615}
+
+/* مربع الذكر: أخضر غامق بإطار ذهبي مثل الموك */
+.dua-box.hmx-dua{margin:0;padding:18px 20px;border-radius:26px;border:1px solid #c9a45c;
+  background:#0d4f47;box-shadow:none;position:relative;overflow:hidden}
+.dua-box.hmx-dua .dua-text{font-family:'Amiri',"Noto Naskh Arabic",serif;font-size:17px;line-height:1.9;
+  font-weight:700;color:#fdf4dc;letter-spacing:0;min-height:0;display:block}
+.dua-box.hmx-dua .dua-text .dq{color:#e9cf95;font-size:17px;vertical-align:-1px}
+html[data-theme="dark"] .dua-box.hmx-dua{background:#0b3b35;border-color:#a3854a}
+html[data-theme="dark"] .dua-box.hmx-dua .dua-text{color:#f3e7c8}
+
+/* شريط البحث */
+.searchbar.hmx-search{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;margin:0;
+  background:#fff;border-radius:16px;border:1px solid rgba(18,48,44,.06);box-shadow:0 2px 10px rgba(16,60,44,.04)}
+.searchbar.hmx-search .hmx-search-ico{display:flex;color:#0f6b5f;flex:none}
+.searchbar.hmx-search input{flex:1 1 auto;border:0;background:transparent;padding:0;height:100%;font-size:14px;
+  font-family:inherit;color:#12302c;outline:none;box-shadow:none;border-radius:0}
+.searchbar.hmx-search input::placeholder{color:#536763;opacity:1}
+html[data-theme="dark"] .searchbar.hmx-search{background:#16211f;border-color:rgba(255,255,255,.06)}
+html[data-theme="dark"] .searchbar.hmx-search .hmx-search-ico{color:#34C3A6}
+html[data-theme="dark"] .searchbar.hmx-search input{color:#e8f1ef}
+html[data-theme="dark"] .searchbar.hmx-search input::placeholder{color:#93a8a3}
+
+/* شبكة الأقسام: ٣ أعمدة */
+.hmx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hmx-grid .hcard{min-height:0;padding:14px 6px;border-radius:22px;display:flex;flex-direction:column;align-items:center;
+  gap:6px;background:#fff;border:0;box-shadow:0 2px 10px rgba(16,60,44,.05)}
+.hmx-grid .hcard b{font-size:15px;font-weight:700;color:#12302c}
+.hmx-grid .hcard small{font-size:12px;color:#536763}
+.hmx-grid .hc-ico{width:44px;height:44px;border-radius:14px;font-size:20px;margin:0}
+html[data-theme="dark"] .hmx-grid .hcard{background:#16211f;box-shadow:none}
+html[data-theme="dark"] .hmx-grid .hcard b{color:#e8f1ef}
+html[data-theme="dark"] .hmx-grid .hcard small{color:#93a8a3}
+
+/* المفضلة والمشفرة: بلاطتين عريضتين */
+.hmx-wide{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hmx-witem{display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:#fff;border:0;
+  box-shadow:0 2px 10px rgba(16,60,44,.05);text-align:right;font-family:inherit}
+.hmx-witem .hc-ico{width:44px;height:44px;border-radius:14px;font-size:20px;margin:0;flex:none}
+.hmx-witem .hw-txt{display:flex;flex-direction:column;gap:2px}
+.hmx-witem b{font-size:15px;font-weight:700;color:#12302c}
+.hmx-witem small{font-size:12px;color:#536763}
+html[data-theme="dark"] .hmx-witem{background:#16211f;box-shadow:none}
+html[data-theme="dark"] .hmx-witem b{color:#e8f1ef}
+html[data-theme="dark"] .hmx-witem small{color:#93a8a3}
+
+/* زر الإضافة السفلي */
+.hmx-add{height:56px;border-radius:28px;border:0;background:#0f6b5f;color:#fff;font-size:17px;font-weight:700;
+  font-family:inherit;width:100%;margin-top:2px;position:sticky;bottom:12px;box-shadow:0 8px 20px rgba(15,107,95,.28)}
+.hmx-add:active{transform:scale(.985)}
+html[data-theme="dark"] .hmx-add{background:#34C3A6;color:#06231b;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+
+/* بطاقة النسخ التلقائي بهالترتيب */
+.hmx .hm-sync{margin:0;background:#fff;border:0;box-shadow:0 2px 10px rgba(16,60,44,.05);border-radius:20px}
+html[data-theme="dark"] .hmx .hm-sync{background:#16211f;box-shadow:none}
+
+/* أيقونات الأقسام: بستيل مثل الموك (خلفية فاتحة وأيقونة ملوّنة) */
+.hmx-grid .hc-ico,.hmx-witem .hc-ico{color:#0b6e55;background:#dcf5ec}
+.hmx-grid .c-purple .hc-ico,.hmx-witem .c-purple .hc-ico{color:#5b34c9;background:#eee8ff}
+.hmx-grid .c-amber .hc-ico,.hmx-witem .c-amber .hc-ico{color:#8a5a00;background:#fff1d2}
+.hmx-grid .c-teal .hc-ico,.hmx-witem .c-teal .hc-ico{color:#0b6e55;background:#dcf5ec}
+.hmx-grid .c-pink .hc-ico,.hmx-witem .c-pink .hc-ico{color:#b0235a;background:#ffe4ee}
+.hmx-grid .c-green .hc-ico,.hmx-witem .c-green .hc-ico{color:#17703a;background:#e0f6e6}
+.hmx-grid .c-blue .hc-ico,.hmx-witem .c-blue .hc-ico{color:#1459a8;background:#e2efff}
+.hmx-grid .c-rose .hc-ico,.hmx-witem .c-rose .hc-ico{color:#b0235a;background:#ffe4ee}
+.hmx-grid .c-violet .hc-ico,.hmx-witem .c-violet .hc-ico{color:#5b34c9;background:#eee8ff}
+html[data-theme="dark"] .hmx-grid .hc-ico,html[data-theme="dark"] .hmx-witem .hc-ico{background:rgba(52,195,166,.14);color:#34c3a6}
+html[data-theme="dark"] .hmx-grid .c-purple .hc-ico,html[data-theme="dark"] .hmx-witem .c-purple .hc-ico{background:rgba(155,123,255,.16);color:#b9a2ff}
+html[data-theme="dark"] .hmx-grid .c-amber .hc-ico,html[data-theme="dark"] .hmx-witem .c-amber .hc-ico{background:rgba(242,199,106,.16);color:#e5c479}
+html[data-theme="dark"] .hmx-grid .c-pink .hc-ico,html[data-theme="dark"] .hmx-witem .c-pink .hc-ico{background:rgba(255,127,176,.16);color:#ff9dc2}
+html[data-theme="dark"] .hmx-grid .c-green .hc-ico,html[data-theme="dark"] .hmx-witem .c-green .hc-ico{background:rgba(91,224,139,.16);color:#7fe3a4}
+html[data-theme="dark"] .hmx-grid .c-blue .hc-ico,html[data-theme="dark"] .hmx-witem .c-blue .hc-ico{background:rgba(92,184,255,.16);color:#8ecbff}
+html[data-theme="dark"] .hmx-grid .c-rose .hc-ico,html[data-theme="dark"] .hmx-witem .c-rose .hc-ico{background:rgba(255,143,177,.16);color:#ffa8c1}
+html[data-theme="dark"] .hmx-grid .c-violet .hc-ico,html[data-theme="dark"] .hmx-witem .c-violet .hc-ico{background:rgba(176,123,255,.16);color:#c9a6ff}
