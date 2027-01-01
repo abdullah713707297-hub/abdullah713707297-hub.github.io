@@ -155,6 +155,60 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "tiles" ]; then
+  # إزالة ⋯ من البطاقات + ورقة العنصر ببلاطات مربعة، في الوضعين
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()"
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "applyTheme('light')" 2
+  # عناصر من كل نوع
+  jso "quickAdd({kind:'note',title:'ملاحظة الاختبار',body:'نص الملاحظة',file:null})" 5
+  jso "(function(){var c=document.createElement('canvas');c.width=480;c.height=320;var x=c.getContext('2d');x.fillStyle='#2fd3a8';x.fillRect(0,0,480,320);x.fillStyle='#06231b';x.font='bold 40px sans-serif';x.fillText('IMG',180,180);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة الاختبار',body:'',file:new File([b],'tiles-image.png',{type:'image/png'})})})})()" 8
+  jso "quickAdd({kind:'file',title:'ملف الاختبار',body:'',file:new File(['hello'],'tiles-file.txt',{type:'text/plain'})})" 6
+  jso "quickAdd({kind:'link',title:'رابط الاختبار',body:'',url:'https://example.com'})" 5
+  jso "S.kindFilter='';S.query='';show('recent')" 4
+  sleep 2; shot tl-01-list-light.png
+  jso "console.log('NOTDOTS cards='+document.querySelectorAll('#recent-list .item').length+' menus='+document.querySelectorAll('[data-act=menu]').length+' gridMenus='+document.querySelectorAll('.mt-acts button').length)" 2
+  adb logcat -d 2>/dev/null | grep -o "NOTDOTS .*" | tail -1 > "$OUT/tiles.txt"
+  # ورقة عنصر ملف: بلاطات مربعة
+  jso "(function(){var it=activeItems().filter(function(i){return i.kind==='file'})[0];openItem(it);return 1})()" 4
+  shot tl-02-sheet-file-light.png
+  jso "console.log('TILES n='+document.querySelectorAll('#sheet-item .iv-tile').length+' open='+(document.getElementById('iv-openfile')?1:0)+' cols='+getComputedStyle(document.querySelector('#sheet-item .iv-actions.tiles')).gridTemplateColumns+' w='+Array.from(document.querySelectorAll('#sheet-item .iv-tile')).map(function(b){return Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)}).join(',')+' sheetH='+Math.round(document.getElementById('sheet-item').getBoundingClientRect().height)+' scroll='+document.getElementById('sheet-item').scrollHeight)" 2
+  adb logcat -d 2>/dev/null | grep -o "TILES .*" | tail -1 >> "$OUT/tiles.txt"
+  jso "applyTheme('dark')" 2; sleep 1; shot tl-03-sheet-file-dark.png
+  jso "applyTheme('light')" 2
+  # ورقة صورة: معاينة + بلاطات، وزر «فتح» يفتح العارض
+  jso "closeSheets()" 1
+  jso "(function(){var it=activeItems().filter(function(i){return i.kind==='image'})[0];openItem(it);return 1})()" 4
+  shot tl-04-sheet-image-light.png
+  jso "console.log('IMGSHEET media='+document.querySelectorAll('#iv-media img').length+' tiles='+document.querySelectorAll('#sheet-item .iv-tile').length+' open='+(document.getElementById('iv-openfile')?1:0))" 2
+  adb logcat -d 2>/dev/null | grep -o "IMGSHEET .*" | tail -1 >> "$OUT/tiles.txt"
+  jso "document.getElementById('iv-openfile').click()" 3
+  shot tl-05-image-open.png
+  jso "console.log('IMGVIEW shown='+(document.getElementById('imgv').hidden?'no':'yes'))" 2
+  adb logcat -d 2>/dev/null | grep -o "IMGVIEW .*" | tail -1 >> "$OUT/tiles.txt"
+  jso "closeImageViewer()" 2
+  jso "applyTheme('dark')" 2
+  jso "(function(){var it=activeItems().filter(function(i){return i.kind==='note'})[0];openItem(it);return 1})()" 3
+  shot tl-06-sheet-note-dark.png
+  jso "applyTheme('light')" 2
+  jso "closeSheets()" 1
+  # شبكة الصور: ما فيه ⋯ على البلاطة
+  jso "S.kindFilter='image';S.query='';show('recent')" 3
+  sleep 2; shot tl-07-grid-light.png
+  jso "console.log('GRIDBTNS '+(document.querySelectorAll('#recent-list .mt-acts button').length))" 2
+  adb logcat -d 2>/dev/null | grep -o "GRIDBTNS .*" | tail -1 >> "$OUT/tiles.txt"
+  echo "=== tiles ==="; cat "$OUT/tiles.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "open" ]; then
   # إثبات زر «فتح» على بناء حقيقي: صورة ← العارض، فيديو ← مشغّل يشتغل، صوت ← مشغّل يشتغل، ملف نصي ← تطبيق الجوال، APK ← المثبّت
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
