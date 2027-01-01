@@ -157,6 +157,17 @@ fi
 
 if [ "$2" = "multi2" ]; then
   # اختيار عدة ملفات: وضع المنتقي + مسار الحفظ لعدة ملفات
+  tapjs() {
+    jso "(function(){var e=document.querySelector('$1');if(e)e.scrollIntoView({block:'center'});return 1})()" 2
+    adb logcat -c
+    jso "console.log('RECTX '+(function(){var e=document.querySelector('$1');if(!e)return 'none';var r=e.getBoundingClientRect();return Math.round(r.left+r.width*${2:-0.5})+' '+Math.round(r.top+r.height/2)+' '+innerWidth+' '+innerHeight})())" 2
+    L=$(adb logcat -d 2>/dev/null | grep -o 'RECTX [0-9]* [0-9]* [0-9]* [0-9]*' | tail -1)
+    X=$(echo "$L" | awk '{print $2}'); Y=$(echo "$L" | awk '{print $3}'); IW=$(echo "$L" | awk '{print $4}'); IH=$(echo "$L" | awk '{print $5}')
+    [ -z "$X" ] && { echo "TAPJS '$1' NORECT" >> "$OUT/multi2.txt"; return 1; }
+    SZ=$(adb shell wm size | sed 's/.*: //'); W=$(echo "$SZ" | cut -dx -f1); H=$(echo "$SZ" | cut -dx -f2)
+    TX=$(python3 -c "print(int($X*$W/$IW))"); TY=$(python3 -c "print(int($Y*$H/$IH))")
+    echo "TAPJS '$1' px=$TX,$TY" >> "$OUT/multi2.txt"; adb shell input tap $TX $TY; sleep 3
+  }
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
   adb install -r app-release.apk >/dev/null 2>&1
   adb shell pm clear com.mymemory.app >/dev/null 2>&1
@@ -172,7 +183,9 @@ if [ "$2" = "multi2" ]; then
   # ١) افتح صفحة إضافة صورة واضغط زر الاختيار
   adb logcat -c
   jso "openAddSheet('image')" 3
-  jso "document.getElementById('e-file').click()" 5
+  # لمسة حقيقية على منطقة الرفع (النقر البرمجي على input مخفي ما يفتح المنتقي)
+  tapjs "#add-drop" 0.5
+  sleep 5
   adb logcat -d 2>/dev/null | grep -o "CHOOSER .*" | tail -1 | tee -a "$OUT/multi2.txt"
   shot mu-01-picker.png
   # ٢) جرّب نختار ملفين من المنتقي نفسه
