@@ -531,6 +531,36 @@ function greetText() {
   if (h >= 12 && h < 17) return 'طاب يومك';
   return 'مساء الخير';
 }
+/* ===== مربع الأدعية والاستغفار: يتغيّر تلقائيًا ===== */
+const DUAS = [
+  'أستغفر الله العظيم وأتوب إليه',
+  'سبحان الله وبحمده، سبحان الله العظيم',
+  'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+  'اللهم صلِّ وسلّم على نبينا محمد',
+  'لا حول ولا قوة إلا بالله',
+  'سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر',
+  'حسبي الله ونعم الوكيل',
+  'اللهم إني أسألك العافية في الدنيا والآخرة',
+  'ربِّ اغفر لي وتب عليّ إنك أنت التواب الرحيم',
+  'اللهم إني أسألك الجنة وأعوذ بك من النار',
+  'أعوذ بكلمات الله التامات من شر ما خلق',
+  'اللهم اغفر لي ولوالديّ وارحمهما كما ربياني صغيرًا',
+  'اللهم إني أسألك الهدى والتقى والعفاف والغنى',
+  'يا حي يا قيوم، برحمتك أستغيث',
+  'اللهم أعني على ذكرك وشكرك وحسن عبادتك'
+];
+let duaIdx = -1, duaTimer = null;
+function rotateDua() {
+  const t = document.getElementById('dua-text'); if (!t) return;
+  duaIdx = (duaIdx + 1) % DUAS.length;
+  t.style.opacity = '0';
+  setTimeout(() => { t.textContent = DUAS[duaIdx]; t.style.opacity = '1'; }, 260);
+}
+function startDua() {
+  if (duaTimer) return;
+  rotateDua();
+  duaTimer = setInterval(rotateDua, 12000);
+}
 function renderHome() {
   const live = activeItems();
   const set0 = (id, v) => { const n = $(id); if (n) n.textContent = v; };
@@ -555,6 +585,7 @@ function renderHome() {
     });
     initCardDrag(grid);
   }
+  try { startDua(); } catch (e) { }
   const set = (id, v) => { const n = $(id); if (n) n.textContent = v; };
   set('#m-trash', trashedItems().length + ' عنصر');
   set('#m-secrets', live.filter(i => i.kind === 'secret').length + ' عنصر');
