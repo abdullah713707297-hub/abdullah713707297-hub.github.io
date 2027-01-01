@@ -155,6 +155,61 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "restui" ]; then
+  # استرجاع من زر الشاشة الحقيقي: التوست + علامة «الملف غير موجود»
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  tapjs() {
+    jso "(function(){var e=document.querySelector('$1');if(e)e.scrollIntoView({block:'center'});return 1})()" 2
+    adb logcat -c
+    jso "console.log('RECTX '+(function(){var e=document.querySelector('$1');if(!e)return 'none';var r=e.getBoundingClientRect();return Math.round(r.left+r.width*${2:-0.5})+' '+Math.round(r.top+r.height/2)+' '+innerWidth+' '+innerHeight})())" 2
+    L=$(adb logcat -d 2>/dev/null | grep -o 'RECTX [0-9]* [0-9]* [0-9]* [0-9]*' | tail -1)
+    X=$(echo "$L" | awk '{print $2}'); Y=$(echo "$L" | awk '{print $3}'); IW=$(echo "$L" | awk '{print $4}'); IH=$(echo "$L" | awk '{print $5}')
+    [ -z "$X" ] && { echo "TAPJS '$1' NORECT" >> "$OUT/restui.txt"; return 1; }
+    SZ=$(adb shell wm size | sed 's/.*: //'); W=$(echo "$SZ" | cut -dx -f1); H=$(echo "$SZ" | cut -dx -f2)
+    TX=$(python3 -c "print(int($X*$W/$IW))"); TY=$(python3 -c "print(int($Y*$H/$IH))")
+    echo "TAPJS '$1' px=$TX,$TY" >> "$OUT/restui.txt"; adb shell input tap $TX $TY; sleep 3
+  }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell pm grant com.mymemory.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "(async function(){var mk=[['note','ملاحظة اختبار','محتوى ١٢٣'],['link','رابط اختبار',null],['secret','سر اختبار','كلمة سر'],['file','ملف اختبار',null],['audio','تسجيل اختبار',null],['image','صورة اختبار',null]];for(var i=0;i<mk.length;i++){await addCreateRow({kind:mk[i][0],title:mk[i][1],body:mk[i][2]||'',url:mk[i][0]==='link'?'https://example.com':null,tags:[],folder_id:null,file_path:null,file_name:null})}console.log('ADDED '+S.items.length);return 1})()" 9
+  jso "console.log('BK|'+(window.MMNative.runAutoBackupNow()||'EMPTY'))" 14
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()" 2
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()" 2
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "show('backup')" 3
+  shot ru-00-backup.png
+  # زر الاستعادة الحقيقي
+  adb logcat -c
+  tapjs "#btn-tree-restore" 0.5
+  sleep 8
+  adb logcat -d 2>/dev/null | grep -o "TOAST[^\"]\{0,120\}" | tail -3 >> "$OUT/restui.txt"
+  jso "(function(){var t=document.querySelector('.toast');console.log('TOASTTXT '+(t?t.textContent:'none'));return 1})()" 2
+  adb logcat -d 2>/dev/null | grep -o "TOASTTXT .*" | tail -1 | tee -a "$OUT/restui.txt"
+  jso "console.log('COUNT total='+S.items.length+' missing='+S.items.filter(function(x){return (x.body||'').indexOf('الملف غير موجود')>=0}).length)" 2
+  adb logcat -d 2>/dev/null | grep -o "COUNT .*" | tail -1 | tee -a "$OUT/restui.txt"
+  shot ru-01-restored.png
+  # افتح عنصر «ملف اختبار» وشوف الملاحظة
+  jso "(function(){var it=S.items.filter(function(x){return x.kind==='file'})[0];if(!it){console.log('NO_FILE_ITEM');return 1}openItem(it);return 1})()" 4
+  shot ru-02-item.png
+  jso "closeSheets()" 2
+  echo "=== restui ==="; cat "$OUT/restui.txt"
+  exit 0
+fi
+
 if [ "$2" = "rest" ]; then
   # استرجاع مفصّل: كل عنصر على حدة مع سبب أي فشل
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
