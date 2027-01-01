@@ -6,6 +6,10 @@ on:
         description: "shots (tour كامل) أو me أو screens أو flow"
         required: false
         default: 'shots'
+      api:
+        description: "Android API level (30 افتراضي، 35 لأندرويد 15)"
+        required: false
+        default: '30'
 jobs:
   feat:
     runs-on: ubuntu-latest
@@ -39,7 +43,7 @@ jobs:
       - name: Feature tour on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ inputs.api || 30 }}
           target: default
           arch: x86_64
           disable-animations: true
