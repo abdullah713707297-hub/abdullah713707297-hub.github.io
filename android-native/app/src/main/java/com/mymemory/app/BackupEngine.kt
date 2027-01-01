@@ -33,6 +33,11 @@ class BackupEngine(private val ctx: Context) {
         }
     }
 
+    /** وقت آخر تعديل للملف، سواء كان على الجوال أو مرفق داخل التطبيق. */
+    fun mtimeOf(e: Entry): Long =
+        if (e.path.startsWith(APP_PREFIX)) File(ctx.filesDir, "app/" + e.path.removePrefix(APP_PREFIX)).lastModified()
+        else File(e.path).lastModified()
+
     fun collect(onlyRoots: List<String>? = null): List<Entry> {
         val base = Environment.getExternalStorageDirectory()
         val out = ArrayList<Entry>()
@@ -126,7 +131,7 @@ class BackupEngine(private val ctx: Context) {
                     progress: (Long, Long, String) -> Unit): Int {
         val only = rootsCsv?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
         /* تزايدي: ملفات هذي المدة بس (النسخ التلقائية كل ١٢ ساعة) */
-        val files = collect(only).filter { since == null || it.size == 0L || File(it.path).lastModified() > since }
+        val files = collect(only).filter { since == null || it.size == 0L || mtimeOf(it) > since }
         val total = files.sumOf { it.size }
         val key = Crypto.random(32)
         val header = JSONObject().apply {
