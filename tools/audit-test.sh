@@ -191,10 +191,16 @@ if [ "$2" = "full2" ]; then
   # ٣) الخزنة: سر بكلمة سر
   jso "S.vaultKey='مفتاحي'" 1
   jso "openAddSheet('secret')" 2
-  jso "(function(){var t=document.getElementById('e-title');if(t){t.value='سر تجربة';t.dispatchEvent(new Event('input'))}var b=document.getElementById('e-body');if(b){b.value='كلمة سر المخزن ٤٥٦';b.dispatchEvent(new Event('input'))}return 1})()" 2
+  jso "(function(){var t=document.getElementById('e-title');if(t){t.value='سر تجربة';t.dispatchEvent(new Event('input'))}var b=document.getElementById('e-secret');if(b){b.value='كلمة سر المخزن ٤٥٦';b.dispatchEvent(new Event('input'))}return 1})()" 2
   jso "(function(){document.getElementById('edit-form').dispatchEvent(new Event('submit'));return 1})()" 6
   chk vault-cipher "((S.items.filter(function(x){return x.kind==='secret'})[0]||{}).secret_cipher||'').length>10"
   chk vault-plain "((S.items.filter(function(x){return x.kind==='secret'})[0]||{}).body||'').indexOf('٤٥٦')>=0"
+  adb logcat -c
+  jso "(async function(){var it=S.items.filter(function(x){return x.kind==='secret'})[0];var ok='';try{var t=await decryptText(it.secret_cipher,it.secret_iv,'مفتاحي');ok=t}catch(e){ok='ERR'}console.log('DEC|good='+(ok.indexOf('٤٥٦')>=0?'match':'no')+'|len='+String(ok).length);return 1})()" 4
+  adb logcat -d 2>/dev/null | grep -o "DEC|.*" | tail -1 | tee -a "$OUT/full2.txt"
+  adb logcat -c
+  jso "(async function(){var it=S.items.filter(function(x){return x.kind==='secret'})[0];var ok='';try{var t=await decryptText(it.secret_cipher,it.secret_iv,'مفتاح-غلط');ok=t}catch(e){ok='ERR'}console.log('DEC2|bad='+(ok.indexOf('٤٥٦')>=0?'leaked':'safe'));return 1})()" 4
+  adb logcat -d 2>/dev/null | grep -o "DEC2|.*" | tail -1 | tee -a "$OUT/full2.txt"
   # ٤) PDF
   adb logcat -c
   jso "window.MMNative.mmTestPdf()" 8
@@ -206,8 +212,10 @@ if [ "$2" = "full2" ]; then
   adb logcat -d 2>/dev/null | grep -o "OCRCALL|.*" | tail -1 | tee -a "$OUT/full2.txt"
   # ٦) المشاركة: ملف من التطبيق
   jso "(async function(){await addCreateRow({kind:'note',title:'مشاركة تجربة',body:'نص',tags:[],folder_id:null});return 1})()" 3
+  PDFKEY=$(adb logcat -d 2>/dev/null | grep -o "pdf made [^ ]*" | tail -1 | awk '{print $3}')
+  echo "PDFKEY=$PDFKEY" | tee -a "$OUT/full2.txt"
   adb logcat -c
-  jso "window.MMNative.shareOut('nofile.txt','مشاركة.txt','text/plain')" 3
+  jso "window.MMNative.shareOut('$PDFKEY','مشاركة.pdf','application/pdf')" 3
   adb shell dumpsys activity activities 2>/dev/null | grep -io "chooseractivity\|resolveractivity" | head -1 | tee -a "$OUT/full2.txt"
   shot f2-03-share.png
   adb shell input keyevent 4; sleep 1
