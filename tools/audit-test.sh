@@ -244,6 +244,10 @@ if [ "$2" = "sections" ]; then
   jso "applyTheme('dark')" 2; top; shot sheet-backup-dark.png
   jso "closeSheets();applyTheme('light');show('aboutme')" 4; top; shot aboutme.png
   jso "(()=>{var d=document.querySelectorAll('.abx-list details');if(d[1])d[1].open=true;return 1})()" 2; shot aboutme-open.png
+  jso "closeSheets();applyTheme('light');S.kindFilter='image';show('recent');openSheet('sheet-sec')" 3; top; shot sheet-sort-light.png
+  jso "applyTheme('dark')" 2; shot sheet-sort-dark.png
+  jso "closeSheets();var b=document.getElementById('boot');if(b){b.style.display='block';b.style.opacity='1';b.hidden=false;}" 2; shot boot.png
+  jso "var b=document.getElementById('boot');if(b){b.style.display='none';}" 1
   adb logcat -d > "$OUT/logcat-full.txt" 2>&1
   exit 0
 fi
