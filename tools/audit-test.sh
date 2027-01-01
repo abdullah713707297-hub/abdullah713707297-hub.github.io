@@ -180,10 +180,15 @@ if [ "$2" = "ui" ]; then
   jso "quickAdd({kind:'video',title:'فيديو تجريبي',body:'',file:new File(['v'],'demo.mp4',{type:'video/mp4'})})" 5
   jso "S.kindFilter='';S.query='';applyTheme('light');show('home')" 4
   shot ui-home-light.png
+  jso "window.scrollTo(0,document.body.scrollHeight)" 2; shot ui-home-light-bottom.png
+  jso "window.scrollTo(0,0)" 1
   jso "applyTheme('dark')" 2; jso "show('home')" 2; shot ui-home-dark.png
   jso "applyTheme('light')" 2; jso "show('menu')" 3; shot ui-menu-light.png
+  jso "window.scrollTo(0,document.body.scrollHeight)" 2; shot ui-menu-light-bottom.png
   jso "applyTheme('dark')" 2; jso "show('menu')" 2; shot ui-menu-dark.png
+  jso "window.scrollTo(0,document.body.scrollHeight)" 2; shot ui-menu-dark-bottom.png
   jso "applyTheme('light')" 2; jso "show('settings')" 3; shot ui-settings-light.png
+  jso "window.scrollTo(0,document.body.scrollHeight)" 2; shot ui-settings-light-bottom.png
   jso "applyTheme('dark')" 2; jso "show('settings')" 2; shot ui-settings-dark.png
   jso "applyTheme('light')" 1
   # فحص أن الوجهات تشتغل
