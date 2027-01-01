@@ -2599,6 +2599,7 @@ function wire() {
     if (!sec) return;
     if (sec.querySelector('.stx-head')) return;   /* الإعدادات عندها رأسها الخاص */
     if (sec.querySelector('.mnx-head')) return;
+    if (nm === 'aboutme') return;   /* «من أنا» عندها زر رجوعها الذهبي داخل البطاقة (تصميم العميل) */
     let head = sec.querySelector('.section-head');
     if (!head) { head = el('div', 'section-head', '<h4>' + NAV_TITLES[nm] + '</h4>'); sec.prepend(head); }
     if (!head.querySelector('.nav-back')) {
