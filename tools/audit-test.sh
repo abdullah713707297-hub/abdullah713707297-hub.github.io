@@ -155,6 +155,37 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "menu" ]; then
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()"
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "applyTheme('light')" 2
+  jso "document.getElementById('btn-menu').click()" 3
+  shot mn-01-drawer-light.png
+  jso "console.log('DRAWER w='+Math.round(document.getElementById('screen-menu').getBoundingClientRect().width)+' vw='+innerWidth+' rows='+document.querySelectorAll('#screen-menu .mm-row').length+' rowH='+Math.round(document.querySelector('#screen-menu .mm-row').getBoundingClientRect().height)+' headH='+Math.round(document.querySelector('#screen-menu .mm-head').getBoundingClientRect().height)+' scroll='+document.getElementById('screen-menu').scrollHeight+' client='+document.getElementById('screen-menu').clientHeight)" 2
+  adb logcat -d 2>/dev/null | grep -o "DRAWER .*" | tail -1 > "$OUT/menu.txt"
+  jso "(function(){var m=document.getElementById('screen-menu');m.scrollTop=m.scrollHeight;return 1})()" 2
+  shot mn-02-drawer-light-bottom.png
+  jso "console.log('DRAWNOCLIP lastBottom='+Math.round(Array.from(document.querySelectorAll('#screen-menu .mm-row')).pop().getBoundingClientRect().bottom)+' vh='+innerHeight+' tail='+Math.round(document.getElementById('screen-menu').scrollHeight-document.getElementById('screen-menu').scrollTop-document.getElementById('screen-menu').clientHeight))" 2
+  adb logcat -d 2>/dev/null | grep -o "DRAWNOCLIP .*" | tail -1 >> "$OUT/menu.txt"
+  jso "(function(){var m=document.getElementById('screen-menu');m.scrollTop=0;return 1})()" 2
+  jso "document.getElementById('menu-theme').click()" 3
+  shot mn-03-drawer-dark.png
+  jso "(function(){var m=document.getElementById('screen-menu');m.scrollTop=m.scrollHeight;return 1})()" 2
+  shot mn-04-drawer-dark-bottom.png
+  echo "=== menu ==="; cat "$OUT/menu.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "tiles" ]; then
   # إزالة ⋯ من البطاقات + ورقة العنصر ببلاطات مربعة، في الوضعين
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
