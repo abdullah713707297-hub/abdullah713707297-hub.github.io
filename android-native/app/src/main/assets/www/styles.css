@@ -1101,10 +1101,10 @@ html[data-theme="dark"] .dua-box{background:linear-gradient(180deg,#1E2A28,#151F
 .dua-orn{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:0 10px;
   background:var(--navy);color:var(--gold);font-size:11px;line-height:1;letter-spacing:2px}
 html[data-theme="dark"] .dua-orn{background:var(--navy)}
-.dua-text{margin:0;text-align:center;font-size:19px;line-height:1.9;font-weight:700;color:var(--ink);
+.dua-text{margin:0;text-align:center;font-size:13.5px;line-height:2.05;font-weight:700;color:var(--ink);
   font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
-  transition:opacity .26s ease;min-height:2.2em;display:flex;align-items:center;justify-content:center;gap:8px}
-.dua-text .dq{color:var(--gold);font-size:27px;line-height:1;transform:translateY(1px)}
+  transition:opacity .26s ease;min-height:2.4em;letter-spacing:.2px;display:flex;align-items:center;justify-content:center;gap:8px}
+.dua-text .dq{color:var(--gold);font-size:16px;line-height:1}
 html[data-theme="dark"] .dua-text{color:#F3E7C8}
 
 /* ===== مربعات الأقسام أكبر لتملا الصفحة ===== */
