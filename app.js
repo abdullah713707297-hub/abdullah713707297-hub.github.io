@@ -570,9 +570,24 @@ function renderHome() {
   const set0 = (id, v) => { const n = $(id); if (n) n.textContent = v; };
   set0('#hm-hello', greetText());
   const grid = $('#cat-grid');
+  const wide = $('#hmx-wide');
+  if (wide) wide.innerHTML = '';
   if (grid) {
     grid.innerHTML = '';
+    const WIDE = ['fav', 'secret'];
     orderedCards().forEach(c => {
+      if (WIDE.includes(c.key)) {
+        if (!wide) return;
+        const sub = c.key === 'fav' ? 'ما تحبه' : 'محفوظات بقفل';
+        const wb = el('button', 'hmx-witem',
+          `<span class="hc-ico">${ic(c.icon, 22)}</span><span class="hw-txt"><b>${c.label}</b><small>${sub}</small></span>`);
+        wb.onclick = () => {
+          if (c.key === 'fav') { show('favorites'); return; }
+          S.kindFilter = 'secret'; S.query = ''; show('recent');
+        };
+        wide.appendChild(wb);
+        return;
+      }
       const n = c.key === 'fav' ? live.filter(i => i.favorite).length
         : live.filter(i => i.kind === c.key).length;
       const b = el('button', 'hcard ' + c.cls,
