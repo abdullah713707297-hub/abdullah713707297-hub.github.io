@@ -241,10 +241,14 @@ class MainActivity : AppCompatActivity() {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
                 val accept = (params?.acceptTypes ?: emptyArray()).filter { it.contains("/") }
+                /* اختيار عدة ملفات مرة وحدة: الحقل multiple في الصفحة يجعل الوضع MODE_OPEN_MULTIPLE */
+                val multi = params?.mode == android.webkit.WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+                android.util.Log.i("MyMemory", "CHOOSER mode=" + (params?.mode ?: -1) + " multi=" + multi + " accept=" + accept.joinToString(","))
                 val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = accept.firstOrNull() ?: "*/*"
                     if (accept.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, accept.toTypedArray())
+                    if (multi) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                 }
                 val chooser = Intent.createChooser(intent, "اختر من الجهاز")
                 // كاميرا إضافية لمّا يكون المطلوب صور
