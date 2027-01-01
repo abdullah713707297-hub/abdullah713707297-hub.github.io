@@ -585,8 +585,9 @@ function renderHome() {
       if (WIDE.includes(c.key)) {
         if (!wide) return;
         const sub = c.key === 'fav' ? 'ما تحبه' : 'محفوظات بقفل';
+        const label = c.key === 'secret' ? 'المشفرة' : c.label;
         const wb = el('button', 'hmx-witem',
-          `<span class="hc-ico">${ic(c.icon, 22)}</span><span class="hw-txt"><b>${c.label}</b><small>${sub}</small></span>`);
+          `<span class="hc-ico">${ic(c.icon, 22)}</span><span class="hw-txt"><b>${label}</b><small>${sub}</small></span>`);
         wb.onclick = () => {
           if (c.key === 'fav') { show('favorites'); return; }
           S.kindFilter = 'secret'; S.query = ''; show('recent');
@@ -947,6 +948,8 @@ function scheduleBackupNudge() {
 
 function renderMenu() {
   const mv = $('#menu-version'); if (mv) mv.textContent = VERSION;
+  const mi2 = $('#menu-theme-ico');
+  if (mi2) mi2.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾';
   const dot = $('#bell-dot');
   if (dot) dot.hidden = !reminderDue();
 }
@@ -1822,7 +1825,7 @@ function renderSettings() {
   const bioRow = $('#btn-bio');
   if (bioRow) {
     const state = (NATIVE && (() => { try { return window.MMNative.biometricState(); } catch (e) { return 'no'; } })()) || 'no';
-    bioRow.closest('.set-row').hidden = (state === 'no');
+    const bioWrap = bioRow.closest('.set-row, .stx-row'); if (bioWrap) bioWrap.hidden = (state === 'no');
     if (state === 'none') bioRow.textContent = 'سجّل بصمتك';
     else if (state === 'ok') bioRow.textContent = (() => { try { return window.MMNative.biometricEnabled(); } catch (e) { return false; } })() ? 'مفعّلة' : 'إعداد';
   }
