@@ -819,13 +819,15 @@ class MainActivity : AppCompatActivity() {
                     res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false
                 }
                 val appFile = if (srcApp.isNotEmpty()) java.io.File(filesDir, "app/" + srcApp.replace("/", "_")) else null
+                val hasAppFile = appFile != null && appFile.exists() && appFile.length() > 0L
                 val bytes = when {
-                    appFile != null && appFile.exists() && appFile.length() > 0L -> appFile.readBytes()
+                    hasAppFile -> null   /* ننسخه بالتدوير من الملف مباشرة، بدون تحميله في الذاكرة */
                     b64.isNotEmpty() -> android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
                     else -> null
                 }
                 res.openOutputStream(uri, "wt")?.use { out ->
-                    if (bytes != null && bytes.isNotEmpty()) out.write(bytes)
+                    if (hasAppFile) appFile!!.inputStream().use { it.copyTo(out, 1 shl 20) }
+                    else if (bytes != null && bytes.isNotEmpty()) out.write(bytes)
                     else {
                         val f = if (src.isNotEmpty()) java.io.File(src) else null
                         if (f != null && f.exists() && f.length() > 0L) f.inputStream().use { it.copyTo(out) }
