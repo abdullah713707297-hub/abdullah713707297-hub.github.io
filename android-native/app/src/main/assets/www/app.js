@@ -777,7 +777,9 @@ async function quickAdd(o) {
   }
   if (o.remind_at) row.remind_at = o.remind_at;
   if (o.ocr) row.ocr = o.ocr;
-  await rest('items', { method: 'POST', body: row });
+  const ins = await rest('items', { method: 'POST', body: row });
+  if (ins && ins[0] && ins[0].created_at) row.created_at = ins[0].created_at;
+  if (!row.created_at) row.created_at = new Date().toISOString();
   pushItemFront(row);
   saveCache(); refreshLists();
   if (row.remind_at) scheduleNoteReminder(row);
@@ -2415,6 +2417,7 @@ function wire() {
     if (S.route === 'add') addPagePicked(f);
   };
   /* ===== صفحة الإضافة الموحّدة ===== */
+  const addSheetClose = $('#add-sheet-close'); if (addSheetClose) addSheetClose.onclick = closeSheets;
   const addDrop = $('#add-drop');
   if (addDrop) addDrop.onclick = () => {
     const m = ADD_META[S.addKind] || ADD_META.note;
