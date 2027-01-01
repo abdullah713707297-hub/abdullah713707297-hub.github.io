@@ -159,6 +159,7 @@ if [ "$2" = "toggle" ]; then
   # مفتاح النسخ التلقائي في الرئيسية: الشكل والحالة والجدول
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
   tapjs() {
+    jso "(function(){var e=document.querySelector('$1');if(e)e.scrollIntoView({block:'center'});return 1})()" 2
     jso "console.log('RECTX '+(function(){var e=document.querySelector('$1');if(!e)return 'none';var r=e.getBoundingClientRect();var fx=${2:-0.5};return Math.round(r.left+r.width*fx)+' '+Math.round(r.top+r.height/2)+' '+innerWidth+' '+innerHeight})())" 2
     L=$(adb logcat -d 2>/dev/null | grep -o 'RECTX [0-9]* [0-9]* [0-9]* [0-9]*' | tail -1)
     X=$(echo "$L" | awk '{print $2}'); Y=$(echo "$L" | awk '{print $3}'); IW=$(echo "$L" | awk '{print $4}'); IH=$(echo "$L" | awk '{print $5}')
@@ -446,6 +447,7 @@ if [ "$2" = "open" ]; then
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
   front() { adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 2; }
   tapjs() {
+    jso "(function(){var e=document.querySelector('$1');if(e)e.scrollIntoView({block:'center'});return 1})()" 2
     jso "console.log('RECTX '+(function(){var e=document.querySelector('$1');if(!e)return 'none';var r=e.getBoundingClientRect();var fx=${2:-0.5};return Math.round(r.left+r.width*fx)+' '+Math.round(r.top+r.height/2)+' '+innerWidth+' '+innerHeight})())" 2
     L=$(adb logcat -d 2>/dev/null | grep -o 'RECTX [0-9]* [0-9]* [0-9]* [0-9]*' | tail -1)
     X=$(echo "$L" | awk '{print $2}'); Y=$(echo "$L" | awk '{print $3}'); IW=$(echo "$L" | awk '{print $4}'); IH=$(echo "$L" | awk '{print $5}')
