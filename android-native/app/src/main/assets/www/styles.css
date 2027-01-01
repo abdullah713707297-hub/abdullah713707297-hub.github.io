@@ -1439,3 +1439,8 @@ html[data-theme="dark"] .sheet-bk .roots label{background:#1d2f2b;color:#e8f1ef}
 html[data-theme="dark"] .sheet-bk .bk-always{background:#1d2f2b;color:#4fd6b8}
 html[data-theme="dark"] .sheet-bk .bk-sec h6{color:#93a8a3}
 html[data-theme="dark"] .sheet-bk input,html[data-theme="dark"] .sheet-bk textarea{background:#16211f;border-color:#2b3b37;color:#e8f1ef}
+/* توحيد أزرار «التقط الآن» الأخضر (تتغلب على تنسيقات الأزرار القديمة) */
+#sheet-add .adx-cap,#btn-camera.adx-cap,#btn-voice.adx-cap,#btn-scan.adx-cap{background:#0f6b5f !important;color:#fff !important;border:0 !important}
+html[data-theme="dark"] #sheet-add .adx-cap,html[data-theme="dark"] #btn-camera.adx-cap,html[data-theme="dark"] #btn-voice.adx-cap,html[data-theme="dark"] #btn-scan.adx-cap{background:#34C3A6 !important;color:#06231b !important}
+#sheet-add{max-height:92vh;overflow-y:auto;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+#sheet-add .adx-g4 .adx-tile{height:74px;font-size:12.5px}
