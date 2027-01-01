@@ -1084,3 +1084,8 @@ html[data-theme="dark"] .add-hero{background:#34C3A6}
 html[data-theme="dark"] .add-hero .ah-txt b{color:#06231b}
 html[data-theme="dark"] .add-hero .ah-txt small{color:rgba(6,35,27,.75)}
 html[data-theme="dark"] .ah-plus{background:rgba(255,255,255,.92);color:#0E7C6B}
+/* زر الإضافة داخل القسم: جاد مثل أذكاري بدل الذهبي */
+.sec-add-btn,html[data-theme="light"] .sec-add-btn{background:var(--glass);border:1px solid var(--line);color:var(--ink)}
+.sec-add-btn:first-child,html[data-theme="light"] .sec-add-btn:first-child{
+  background:var(--emerald);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(14,124,107,.20)}
+html[data-theme="dark"] .sec-add-btn:first-child{background:#34C3A6;color:#06231b}
