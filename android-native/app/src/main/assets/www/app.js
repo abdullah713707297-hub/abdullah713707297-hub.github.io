@@ -12,7 +12,7 @@ const VERSION = (function () {
   } catch (e) { }
   return window.MM_VERSION || '1.0.0';
 })();
-const MAX_FILE = 200 * 1024 * 1024;  // per-file cap on the device
+const MAX_FILE = 2 * 1024 * 1024 * 1024;  // حد الملف الواحد: ٢ جيجا
 
 /* ---------------- tiny helpers ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1184,7 +1184,11 @@ function safeName(name) { return (name || 'file').replace(/[^\w.\-]+/g, '_').sli
 async function uploadFile(file, itemId, onProgress) {
   if (file.size > MAX_FILE) throw new Error('الملف كبير جداً — الحد ' + bytes(MAX_FILE) + '.');
   const path = itemId + '/' + Date.now() + '_' + safeName(file.name);
-  await IDB.put(path, { blob: file, name: file.name, mime: file.type || 'application/octet-stream', size: file.size });
+  /* الملفات الكبيرة ما تنحفظ في IndexedDB (حصة المتصفح صغيرة) — النسخة الأصلية في مجلد التطبيق */
+  if (!(NATIVE && file.size > 100 * 1024 * 1024)) {
+    try { await IDB.put(path, { blob: file, name: file.name, mime: file.type || 'application/octet-stream', size: file.size }); }
+    catch (e) { if (!NATIVE) throw e; console.log('IDB skip ' + file.size); }
+  }
   if (NATIVE) {
     try {
       const nm = flatName(path);
@@ -1497,7 +1501,7 @@ function openAddSheet(kind) {
   $('#e-body-wrap').hidden = ['link', 'secret'].includes(kind);
   $('#e-body-label').textContent = kind === 'code' ? 'الكود' : 'المحتوى';
   $('#e-file').setAttribute('accept', kind === 'image' ? 'image/*' : kind === 'video' ? 'video/*' : kind === 'audio' ? 'audio/*' : '*/*');
-  $('#edit-hint').textContent = ['file', 'image', 'video', 'audio'].includes(kind) ? 'الحد الأقصى للملف 50 ميجا.' : '';
+  $('#edit-hint').textContent = ['file', 'image', 'video', 'audio'].includes(kind) ? 'الحد الأقصى للملف ٢ جيجا.' : '';
   openSheet('sheet-edit');
   setTimeout(() => $('#e-title').focus(), 250);
 }
@@ -1886,6 +1890,7 @@ async function buildBackup() {
   const files = [], fileMap = {};
   for (const it of d.items) {
     if (!it.file_path) continue;
+    if (Number(it.file_size || 0) > 300 * 1024 * 1024) { console.log('SKIP_BIG ' + it.id + ' ' + it.file_size); continue; }
     const b = await fileBlob(it.file_path);
     if (!b) continue;
     const entry = 'files/' + it.id + '__' + safeName(it.file_name || 'file');
@@ -2304,7 +2309,7 @@ function wire() {
     const list = Array.from($('#e-file').files || []);
     if (!list.length) return;
     const f = list[0];
-    if (f.size > MAX_FILE) { toast('الملف أكبر من 50 ميجا'); $('#e-file').value = ''; return; }
+    if (f.size > MAX_FILE) { toast('الملف أكبر من ٢ جيجا'); $('#e-file').value = ''; return; }
     const multiKind = (S.addKind === 'image' || S.addKind === 'video');
     if (S.route === 'add' && multiKind && list.length > 1) { addPagePickedMany(list); return; }
     S.pendingFiles = null;
