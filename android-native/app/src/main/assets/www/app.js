@@ -1399,26 +1399,51 @@ function openItemFile(it) {
   if (!ok) toast('ما فيه تطبيق على جوالك يفتح هذا النوع', 5000);
 }
 async function openItemSheet(it) {
-  /* ورقة العنصر: معاينة + خيارات بشكل بلاطات مربعة (أيقونة + اسم) لكل الأنواع */
+  /* ورقة خيارات العنصر بنمط التصميم: رأس بأيقونة النوع + الاسم + الحجم/الوقت + إغلاق،
+     زر رئيسي، صف ثلاث أزرار (تنزيل/مشاركة/مفضلة)، ثم صفوف تعديل/النسخ السابقة/حذف */
   const box = $('#item-body');
-  box.innerHTML = `<div class="iv-head"><h3 dir="auto">${esc(it.title || KIND_NAME[it.kind])}</h3>
-    <div class="row gap"><button class="icon-btn" id="iv-close">×</button></div></div>
-    <p class="small muted">${KIND_NAME[it.kind] || it.kind} · ${when(it.created_at)}${it.folder_id ? ' · ' + esc(folderName(it.folder_id)) : ''}</p>
-    <div class="iv-media" id="iv-media"></div>
-    <div id="iv-content"></div>
-    <div class="iv-actions tiles">
-      ${it.kind !== 'secret' ? '<button class="iv-tile" id="iv-edit"><span>✏️</span><b>تعديل</b></button>' : ''}
-      ${it.file_path ? '<button class="iv-tile" id="iv-openfile"><span>📂</span><b>فتح</b></button>' : ''}
-      ${it.kind === 'link' ? '<button class="iv-tile" id="iv-open"><span>🔗</span><b>فتح الرابط</b></button>' : ''}
-      ${it.file_path ? '<button class="iv-tile" id="iv-dl"><span>⬇️</span><b>تنزيل</b></button>' : ''}
-      ${it.file_path ? '<button class="iv-tile" id="iv-vers"><span>🗂️</span><b>النسخ السابقة</b></button>' : ''}
-      <button class="iv-tile" id="iv-share"><span>📤</span><b>مشاركة</b></button>
-      <button class="iv-tile" id="iv-fav"><span>${it.favorite ? '★' : '☆'}</span><b>مفضلة</b></button>
-      <button class="iv-tile danger" id="iv-del"><span>🗑️</span><b>حذف</b></button>
-    </div>`;
+  const sv = (p) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  const I = {
+    dl: sv('<path d="M12 4v11"/><path d="M7 12l5 5 5-5"/><path d="M5 20h14"/>'),
+    share: sv('<circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8 15.8 7.2M8.2 13.2l7.6 3.6"/>'),
+    fav: sv('<path d="m12 3.8 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 10l5.9-.9z"/>'),
+    edit: sv('<path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16z"/>'),
+    vers: sv('<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/>'),
+    del: sv('<path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l1 12.2h9l1-12.2"/>'),
+    play: sv('<path d="M8 5.5v13l11-6.5z"/>'),
+    open: sv('<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
+  };
+  const isLink = it.kind === 'link';
+  const hasFile = !!it.file_path;
+  const isAv = it.kind === 'video' || it.kind === 'audio';
+  let priId = 'iv-edit2', priTxt = 'تعديل', priIco = I.edit;
+  if (isLink) { priId = 'iv-open'; priTxt = 'فتح الرابط'; priIco = I.open; }
+  else if (hasFile) { priId = 'iv-openfile'; priTxt = isAv ? 'تشغيل' : 'فتح الملف'; priIco = isAv ? I.play : I.open; }
+  const meta = [hasFile && it.file_size ? bytes(it.file_size) : '', when(it.created_at)].filter(Boolean).join('، ');
+  box.innerHTML = `<div class="shx">
+    <div class="shx-head">
+      <span class="shx-ico">${KIND_ICON[it.kind] || '📄'}</span>
+      <div class="shx-info"><b dir="auto">${esc(it.title || KIND_NAME[it.kind] || 'بدون عنوان')}</b><small>${esc(meta)}</small></div>
+      <button class="shx-x" id="iv-close" aria-label="إغلاق">✕</button>
+    </div>
+    <button class="shx-pri" id="${priId}"><span class="shx-pri-ico">${priIco}</span>${priTxt}</button>
+    <div class="shx-tiles">
+      ${hasFile ? '<button class="shx-tile" id="iv-dl">' + I.dl + 'تنزيل</button>' : ''}
+      <button class="shx-tile" id="iv-share">${I.share}مشاركة</button>
+      <button class="shx-tile${it.favorite ? ' on' : ''}" id="iv-fav">${I.fav}مفضلة</button>
+    </div>
+    ${isAv ? '<div class="iv-media shx-media" id="iv-media"></div>' : '<div id="iv-media" hidden></div>'}
+    <div id="iv-content" class="shx-content"></div>
+    <div class="shx-rows">
+      ${it.kind !== 'secret' ? '<button class="shx-row" id="iv-edit">' + I.edit + 'تعديل</button>' : ''}
+      ${hasFile ? '<button class="shx-row" id="iv-vers">' + I.vers + 'النسخ السابقة</button>' : ''}
+      <button class="shx-row danger" id="iv-del">${I.del}حذف</button>
+    </div>
+  </div>`;
   openSheet('sheet-item');
   $('#iv-close').onclick = closeSheets;
   $('#iv-edit') && ($('#iv-edit').onclick = () => { closeSheets(); openEdit(it); });
+  $('#iv-edit2') && ($('#iv-edit2').onclick = () => { closeSheets(); openEdit(it); });
   $('#iv-fav').onclick = () => { toggleFav(it); closeSheets(); };
   $('#iv-del').onclick = () => softDelete(it);
   $('#iv-open') && ($('#iv-open').onclick = () => window.open(it.url, '_blank', 'noopener'));
