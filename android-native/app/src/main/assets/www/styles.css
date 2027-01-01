@@ -1401,3 +1401,22 @@ html[data-theme="dark"] body{background:url("thakirati-background-dark.png") cen
 html[data-theme="light"] #screen-home,html[data-theme="light"] #screen-recent,html[data-theme="light"] #screen-add{background:transparent}
 html[data-theme="dark"] #screen-home,html[data-theme="dark"] #screen-recent,html[data-theme="dark"] #screen-add{background:transparent}
 #sheet-item{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+
+/* ===== لوحة «إضافة جديدة» (نمط التصميم) ===== */
+#sheet-add .sheet-handle{width:44px;height:4px;border-radius:2px;background:#c5d6d1;align-self:center;margin:0 auto 6px}
+.adx{display:flex;flex-direction:column;gap:8px;font-family:'Tajawal',var(--font)}
+.adx-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adx-top h1{margin:0;font-size:21px;font-weight:700;color:#12302c}
+.adx-x{width:44px;height:44px;border-radius:50%;border:0;background:#eef3f1;color:#12302c;font-size:16px;display:grid;place-items:center;font-family:inherit;flex:none}
+.adx-sec{margin:6px 4px 0;font-size:13px;color:#536763;font-weight:400}
+.adx-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.adx-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.adx-cap{height:92px;border-radius:18px;border:0;background:#0f6b5f;color:#fff;font-family:inherit;font-size:13px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0}
+.adx-tile{height:78px;border-radius:18px;border:0;background:#eef3f1;color:#12302c;font-family:inherit;font-size:13px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0}
+html[data-theme="dark"] .adx-top h1{color:#e8f1ef}
+html[data-theme="dark"] .adx-x{background:#1d2f2b;color:#e8f1ef}
+html[data-theme="dark"] .adx-sec{color:#93a8a3}
+html[data-theme="dark"] .adx-cap{background:#34C3A6;color:#06231b}
+html[data-theme="dark"] .adx-tile{background:#1d2f2b;color:#e8f1ef}
