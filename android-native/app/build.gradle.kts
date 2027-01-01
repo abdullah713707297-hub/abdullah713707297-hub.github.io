@@ -6,8 +6,8 @@ android {
         applicationId = "com.mymemory.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = (project.findProperty("vc") ?: "75").toString().toInt()
-        versionName = (project.findProperty("vn") ?: "3.8.16-native").toString()
+        versionCode = (project.findProperty("vc") ?: "76").toString().toInt()
+        versionName = (project.findProperty("vn") ?: "3.8.17-native").toString()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
