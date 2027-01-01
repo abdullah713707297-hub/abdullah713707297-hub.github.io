@@ -759,6 +759,10 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) { "{}" }
         }
         @JavascriptInterface fun runAutoBackupNow(): String = AutoBackup.runNow(this@MainActivity)
+        @JavascriptInterface fun autoChain(): String = AutoBackup.chainInfo(this@MainActivity)
+        @JavascriptInterface fun restoreAuto(name: String, policy: String): String =
+            AutoBackup.restoreOne(this@MainActivity, name, policy)
+        @JavascriptInterface fun scheduleAutoBackup() { AutoBackup.scheduleNext(this@MainActivity) }
 
         /**
          * يكتب نسخًا مقروءة من محتوى المستخدم في Download/ذاكرتي/<القسم>/<الاسم>.
