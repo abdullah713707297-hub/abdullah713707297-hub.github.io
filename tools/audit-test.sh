@@ -183,10 +183,12 @@ if [ "$2" = "multi2" ]; then
   # ١) افتح صفحة إضافة صورة واضغط زر الاختيار
   adb logcat -c
   jso "openAddSheet('image')" 3
-  # لمسة حقيقية على منطقة الرفع (النقر البرمجي على input مخفي ما يفتح المنتقي)
-  tapjs "#add-drop" 0.5
-  sleep 5
-  adb logcat -d 2>/dev/null | grep -o "CHOOSER .*" | tail -1 | tee -a "$OUT/multi2.txt"
+  # لمسة حقيقية على زر «اختيار ملف» داخل ورقة الإضافة (النقر البرمجي على input مخفي ما يفتح المنتقي)
+  SZ=$(adb shell wm size | sed 's/.*: //'); W=$(echo "$SZ" | cut -dx -f1); H=$(echo "$SZ" | cut -dx -f2)
+  BX=$(python3 -c "print(int($W*0.5))"); BY=$(python3 -c "print(int($H*0.847))")
+  echo "TAP_DROP px=$BX,$BY" >> "$OUT/multi2.txt"
+  adb shell input tap $BX $BY; sleep 5
+  adb logcat -d 2>/dev/null | grep -o "CHOOSER .*" | tail -1 >> "$OUT/multi2.txt"
   shot mu-01-picker.png
   # ٢) جرّب نختار ملفين من المنتقي نفسه
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; cp /tmp/ui.xml "$OUT/ui-picker.xml"
