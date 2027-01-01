@@ -1444,3 +1444,5 @@ html[data-theme="dark"] .sheet-bk input,html[data-theme="dark"] .sheet-bk textar
 html[data-theme="dark"] #sheet-add .adx-cap,html[data-theme="dark"] #btn-camera.adx-cap,html[data-theme="dark"] #btn-voice.adx-cap,html[data-theme="dark"] #btn-scan.adx-cap{background:#34C3A6 !important;color:#06231b !important}
 #sheet-add{max-height:92vh;overflow-y:auto;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 #sheet-add .adx-g4 .adx-tile{height:74px;font-size:12.5px}
+#sheet-backup{max-height:92vh;overflow-y:auto;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.sheet-bk .bk-foot{grid-template-columns:1.4fr 1fr}
