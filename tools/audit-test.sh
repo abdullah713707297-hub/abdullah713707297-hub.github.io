@@ -217,6 +217,10 @@ if [ "$2" = "autobk" ]; then
   jso "closeSheets()" 2
   jso "quickAdd({kind:'note',title:'ملاحظة أولى',body:'قبل النسخة',file:null})" 5
   jso "quickAdd({kind:'file',title:'ملف أول',body:'',file:new File(['first-file'],'first.txt',{type:'text/plain'})})" 6
+  jso "(function(){var c=document.createElement('canvas');c.width=400;c.height=300;var x=c.getContext('2d');x.fillStyle='#0E7C6B';x.fillRect(0,0,400,300);x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText('IMG',120,170);c.toBlob(function(b){quickAdd({kind:'image',title:'صورة النسخة',body:'',file:new File([b],'bk-image.png',{type:'image/png'})})})})()" 8
+  jso "quickAdd({kind:'audio',title:'تسجيل النسخة',body:'',file:new File([new Uint8Array([82,73,70,70,36,0,0,0,87,65,86,69])],'bk-audio.wav',{type:'audio/wav'})})" 6
+  jso "quickAdd({kind:'link',title:'رابط النسخة',body:'',url:'https://example.com/bk'})" 5
+  jso "quickAdd({kind:'secret',title:'سر النسخة',body:'',file:null,secret_cipher:'AAAA',secret_iv:'BBBB',secret_hint:'تلميح'})" 5
   # جدول التنبيه: لازم يكون مضبوط على ١٢ الظهر أو ١٢ الليل
   jso "console.log('ABKSCHED '+(function(){try{window.MMNative.scheduleAutoBackup();return 'ok'}catch(e){return 'err '+e.message}})())" 2
   adb shell dumpsys alarm 2>/dev/null | grep -i -A3 mymemory | head -12 > "$OUT/autobk-alarm.txt"
