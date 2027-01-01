@@ -122,9 +122,11 @@ class BackupEngine(private val ctx: Context) {
     /** Writes the whole backup. Returns the number of phone files included. */
     fun writeBackup(target: OutputStream, password: String?, question: String?, answer: String?,
                     appData: String, rootsCsv: String? = null, accountEmail: String? = null,
+                    since: Long? = null,
                     progress: (Long, Long, String) -> Unit): Int {
         val only = rootsCsv?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
-        val files = collect(only)
+        /* تزايدي: ملفات هذي المدة بس (النسخ التلقائية كل ١٢ ساعة) */
+        val files = collect(only).filter { since == null || it.size == 0L || File(it.path).lastModified() > since }
         val total = files.sumOf { it.size }
         val key = Crypto.random(32)
         val header = JSONObject().apply {
@@ -132,6 +134,7 @@ class BackupEngine(private val ctx: Context) {
             put("created_at", System.currentTimeMillis())
             put("app_data", JSONObject(appData))
             put("account_email", (accountEmail ?: "").trim().lowercase())
+            put("since", since ?: 0L)
             put("total_bytes", total)
             val man = JSONArray()
             files.forEach { man.put(JSONObject().put("path", it.path).put("size", it.size)) }
