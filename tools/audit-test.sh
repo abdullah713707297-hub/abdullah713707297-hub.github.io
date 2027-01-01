@@ -472,6 +472,27 @@ if [ "$2" = "screens" ]; then
   jsa "console.log('GRIDDARK theme='+document.documentElement.dataset.theme+' tiles='+document.querySelectorAll('#recent-list .media-tile').length)" 1
   adb logcat -d 2>/dev/null | grep -o "GRIDDARK .*" | tail -1 >> "$OUT/grid.txt"
   jsa "applyTheme('light')" 2
+  # زر «فتح»: APK يروح للمثبّت، وملف نصي يروح لتطبيق مناسب
+  adb shell "run-as com.mymemory.app sh -c 'mkdir -p files/app'" >/dev/null 2>&1
+  BASE=$(adb shell pm path com.mymemory.app | head -1 | sed 's/package://' | tr -d '\r')
+  echo "BASE=$BASE" > "$OUT/openout-cp.txt"
+  adb shell "run-as com.mymemory.app sh -c 'cp $BASE files/app/apktest.apk'" >> "$OUT/openout-cp.txt" 2>&1
+  adb shell "run-as com.mymemory.app sh -c 'echo hello-open-test > files/app/txttest.txt'" >> "$OUT/openout-cp.txt" 2>&1
+  adb shell "run-as com.mymemory.app ls -l files/app" >> "$OUT/openout-cp.txt" 2>&1
+  jsa "(function(){var it={id:'t-apk',kind:'file',title:'اختبار APK',file_path:'apktest.apk',file_name:'apktest.apk',file_mime:'application/vnd.android.package-archive',file_size:1,created_at:new Date().toISOString()};openItemSheet(it,false);setTimeout(function(){openItemFile(it)},1500);return 1})()" 7
+  shot sc-open-apk.png
+  adb logcat -d 2>/dev/null | grep -o "openOut .*" | tail -3 > "$OUT/openout.txt"
+  adb shell input keyevent 4; sleep 2
+  jsa "(function(){var it={id:'t-txt',kind:'file',title:'اختبار نص',file_path:'txttest.txt',file_name:'txttest.txt',file_mime:'text/plain',file_size:5,created_at:new Date().toISOString()};openItemSheet(it,false);setTimeout(function(){openItemFile(it)},1500);return 1})()" 7
+  shot sc-open-txt.png
+  adb logcat -d 2>/dev/null | grep -o "openOut .*" | tail -3 >> "$OUT/openout.txt"
+  adb shell input keyevent 4; sleep 2
+  jsa "(function(){var it=activeItems().filter(function(i){return i.kind==='image'})[0];if(!it)return 0;openItemSheet(it,false);setTimeout(function(){openItemFile(it)},1200);return 1})()" 5
+  shot sc-open-image.png
+  jsa "console.log('OPENIMG viewer='+!document.getElementById('imgv').hidden)" 1
+  adb logcat -d 2>/dev/null | grep -o "OPENIMG .*" | tail -1 >> "$OUT/openout.txt"
+  jsa "closeImageViewer()" 2
+  jsa "applyTheme('light')" 2
   # صفحة قسم (النصوص): ما فيه «إلغاء التصفية»، والرجوع يرجّع الرئيسية بلا تصفية
   jsa "quickAdd({kind:'note',title:'ملاحظة القسم',body:'نص',file:null})" 4
   jsa "S.kindFilter='note';S.query='';show('recent')" 3
