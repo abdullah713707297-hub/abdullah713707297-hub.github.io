@@ -155,6 +155,35 @@ if [ "$2" = "update" ]; then
   exit 0
 fi
 
+if [ "$2" = "multi" ]; then
+  # اختيار عدة صور مرة وحدة: نفس مسار addPagePickedMany + زر الحفظ، والملاحظة تنطبق على الكل
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb uninstall com.mymemory.app >/dev/null 2>&1
+  adb install -r app-release.apk || exit 1
+  adb shell pm clear com.mymemory.app >/dev/null 2>&1
+  adb shell appops set com.mymemory.app MANAGE_EXTERNAL_STORAGE allow
+  adb shell am start -n com.mymemory.app/.MainActivity >/dev/null 2>&1; sleep 8
+  jso "document.getElementById('wc-create').click()"
+  jso "(function(){var s=function(i,v){var x=document.getElementById(i);x.value=v;x.dispatchEvent(new Event('input'));};s('wc-first','Abdullah');s('wc-last','Musleh');s('wc-email','abdullah@test.com');return 1})()"
+  jso "document.getElementById('wc-create-go').click()" 6
+  jso "(function(){var b=document.getElementById('abx-ok');if(b)b.click();return 1})()" 3
+  jso "closeSheets()" 2
+  jso "applyTheme('light')" 2
+  jso "openAdd('image')" 4
+  jso "(function(){function mk(i){var c=document.createElement('canvas');c.width=300;c.height=300;var x=c.getContext('2d');x.fillStyle=['#0E7C6B','#B08A3E','#2A6FB0'][i];x.fillRect(0,0,300,300);x.fillStyle='#fff';x.font='bold 48px sans-serif';x.fillText('P'+(i+1),110,170);var url=c.toDataURL('image/png');var bin=atob(url.split(',')[1]);var u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new File([u],'multi-'+(i+1)+'.png',{type:'image/png'})}var files=[mk(0),mk(1),mk(2)];addPagePickedMany(files);var n=document.getElementById('add-note');if(n)n.value='ملاحظة واحدة للثلاثة';console.log('MULTI picked='+S.pendingFiles.length+' save='+document.getElementById('add-save').textContent);return 1})()" 5
+  shot mu-01-picked.png
+  adb logcat -d 2>/dev/null | grep -o "MULTI .*" | tail -1 > "$OUT/multi.txt"
+  jso "document.getElementById('add-save').click()" 25
+  shot mu-02-saved.png
+  jso "console.log('MULTIRES items='+activeItems().length+' titles='+activeItems().map(function(i){return i.title+'/'+(i.body||'')}).join(' | '))" 2
+  adb logcat -d 2>/dev/null | grep -o "MULTIRES .*" | tail -1 >> "$OUT/multi.txt"
+  jso "S.kindFilter='image';S.query='';show('recent')" 3
+  sleep 2; shot mu-03-grid.png
+  echo "=== multi ==="; cat "$OUT/multi.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>&1
+  exit 0
+fi
+
 if [ "$2" = "shotslight" ]; then
   # لقطات كاملة بالوضع الفاتح لوكيل الفيديو — بيانات تجريبية بس
   jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
