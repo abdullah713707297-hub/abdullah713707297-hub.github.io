@@ -1553,3 +1553,26 @@ html[data-theme="dark"] .ab2-txt small{color:#93a8a3}
 html[data-theme="dark"] .ab2-item p{color:#c3d6cf}
 html[data-theme="dark"] .ab2-hint{color:#7e938c}
 html[data-theme="dark"] .ab2-hero{background:linear-gradient(160deg,#0d4a37 0%,#093226 62%,#072b21 100%)}
+
+/* ===== بطاقة «فيه تحديث» في الرئيسية ===== */
+.upd-card{display:flex;gap:12px;align-items:flex-start;margin:10px 12px 2px;padding:12px 14px;border-radius:18px;
+  background:linear-gradient(160deg,#fffaf0,#fff);border:1px solid rgba(185,150,80,.35);
+  box-shadow:0 8px 22px rgba(185,150,80,.14)}
+.upd-card[hidden]{display:none}
+.upd-ico{flex:0 0 38px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:#f6ecd6;color:#8a6a22}
+.upd-ico svg{width:19px;height:19px}
+.upd-txt{flex:1;min-width:0}
+.upd-txt b{display:block;font-size:13.5px;font-weight:800;color:#5c4a1e}
+.upd-txt p{margin:4px 0 0;font-size:11.5px;line-height:1.7;color:#7a6a45}
+.upd-acts{display:flex;gap:8px;margin-top:9px}
+.upd-go,.upd-later{border:0;border-radius:11px;padding:7px 14px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.upd-go{background:#0f6b5f;color:#fff}
+.upd-later{background:rgba(15,107,95,.10);color:#0f5c46}
+html[data-theme="dark"] .upd-card{background:linear-gradient(160deg,#1a2a22,#14201b);border-color:rgba(217,183,106,.30);
+  box-shadow:0 8px 22px rgba(0,0,0,.35)}
+html[data-theme="dark"] .upd-ico{background:rgba(217,183,106,.16);color:#e9c987}
+html[data-theme="dark"] .upd-txt b{color:#f0e3c2}
+html[data-theme="dark"] .upd-txt p{color:#c9bda0}
+html[data-theme="dark"] .upd-go{background:#34c3a6;color:#06231b}
+html[data-theme="dark"] .upd-later{background:rgba(52,195,166,.14);color:#7ff0d2}
