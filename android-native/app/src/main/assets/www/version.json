@@ -1,8 +1,10 @@
 {
-  "version": "3.8.6",
-  "apk_version_code": 65,
+  "version": "3.8.34",
+  "apk_version_code": 93,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2026-12-31T20:45:00+03:00",
-  "notes": "شجرة Download/ذاكرتي بالأقسام + بطاقة «عن ذاكرتي» القابلة للطي + ترتيب بطاقة النسخة التلقائي + زر «ملف آخر»",
-  "versionCode": 65
+  "built": "2027-01-02T11:05:00+03:00",
+  "notes": "خلفية الوضع الداكن صارت أوضح: رسمة الكتاب والقفل والدوائر تبان بهدوء، وما تغيّر شي ثاني",
+  "versionCode": 93,
+  "apk_sha256": "24df2e205abe576558e8f75a20353693aac7ce877c798eb23063a6f374d96aa8",
+  "apk_size": 34476969
 }
