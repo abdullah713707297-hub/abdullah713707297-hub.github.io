@@ -140,6 +140,37 @@ if [ "$2" = "promo" ]; then
   exit 0
 fi
 
+# ===== وضع «النسخ اليدوي»: يتأكد إن النسخ صار يدوي فقط ويختبر زر نسخ الآن =====
+if [ "$2" = "manual" ]; then
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb shell wm size reset >/dev/null 2>&1; sleep 2
+  adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 420 >/dev/null 2>&1; sleep 6
+  { adb shell wm size; adb shell wm density; } > "$OUT/screen-size.txt" 2>&1
+  jso "(function(){try{createLocalAccount('عبدالله','مصلح','manual@test.com');loadAll();var d=DB.load();var now=Date.now();
+    function iso(m){return new Date(now-m*60000).toISOString();}
+    d.items=[{id:'m1',kind:'note',title:'ملاحظة تجريبية',body:'نص للتجربة',created_at:iso(30),favorite:true},
+             {id:'m2',kind:'link',title:'رابط تجريبي',url:'https://example.com',created_at:iso(90)},
+             {id:'m3',kind:'image',title:'صورة تجريبية',file_name:'a.png',file_path:'i1/1_a.png',file_mime:'image/png',file_size:2048,created_at:iso(200)}];
+    d.folders=[];DB.flush();loadAll();renderHome();console.log('MANUAL_SEED ok items='+DB.load().items.length);return 1}catch(e){console.log('MANUAL ERR '+e);return 1}})()" 6
+  jso "closeSheets();show('home')" 4
+  jso "closeSheets();var uc=document.getElementById('upd-card');if(uc)uc.hidden=true;window.scrollTo(0,0)" 3
+  shot man-home-before.png
+  adb shell rm -rf "/sdcard/Download/ذاكرتي" >/dev/null 2>&1
+  jso "(function(){var b=document.getElementById('btn-bk-now-home');if(b){b.click();console.log('MANUAL_CLICK home');}return 1})()" 6
+  shot man-home-after.png
+  adb shell ls -R "/sdcard/Download/ذاكرتي" > "$OUT/manual-folder.txt" 2>&1; cat "$OUT/manual-folder.txt"
+  jso "closeSheets();show('backup');window.scrollTo(0,0)" 4; shot man-backup-light.png
+  jso "window.scrollTo(0,900)" 3; shot man-backup-light-2.png
+  jso "(function(){var b=document.getElementById('btn-auto-bk-now');if(b){b.click();console.log('MANUAL_CLICK backup');}return 1})()" 6
+  shot man-backup-after.png
+  jso "applyTheme('dark');closeSheets();show('home')" 4; shot man-home-dark.png
+  jso "closeSheets();show('backup')" 3; shot man-backup-dark.png
+  adb shell dumpsys alarm 2>/dev/null | grep -i "mymemory" > "$OUT/manual-alarms.txt"
+  adb logcat -d > "$OUT/logcat-full.txt" 2>/dev/null
+  grep -a "auto backup scheduled" "$OUT/logcat-full.txt" > "$OUT/manual-scheduled.txt" 2>&1
+  exit 0
+fi
+
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
 if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
