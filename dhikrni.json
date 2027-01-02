@@ -1,10 +1,10 @@
 {
- "version": "2.6",
- "apk_version_code": 17,
- "versionCode": 17,
+ "version": "2.7",
+ "apk_version_code": 18,
+ "versionCode": 18,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T19:26:00+03:00",
- "notes": "التحديث صار ينزل ويتثبت من داخل التطبيق مع شريط تقدم وتحقق بصمة، والنغمة الافتراضية «رنّة» والمدة ١٠ دقائق",
- "apk_sha256": "7ec1027e450eb7b397a39a96a20d2f5abdd8eeecfbf58d3d42a3be305c13437d",
- "apk_size": 1286992
+ "built": "2027-01-02T19:30:00+03:00",
+ "notes": "قسم مستقل «صلي على محمد» كل ٣٠ دقيقة بصوته الخاص، والنغمة «رنّة» والمدة ١٠ دقائق افتراضيًا، والتحديث داخل التطبيق",
+ "apk_sha256": "a9c5d6a91be589ed0949c414e34cb56a04630f9441cab39c3dcbef3597ab8754",
+ "apk_size": 1430419
 }
