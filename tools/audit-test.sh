@@ -152,7 +152,7 @@ if [ "$2" = "manual" ]; then
              {id:'m2',kind:'link',title:'رابط تجريبي',url:'https://example.com',created_at:iso(90)},
              {id:'m3',kind:'image',title:'صورة تجريبية',file_name:'a.png',file_path:'i1/1_a.png',file_mime:'image/png',file_size:2048,created_at:iso(200)}];
     d.folders=[];DB.flush();loadAll();renderHome();console.log('MANUAL_SEED ok items='+DB.load().items.length);return 1}catch(e){console.log('MANUAL ERR '+e);return 1}})()" 6
-  jso "closeSheets();show('home')" 4
+  jso "applyTheme('light');closeSheets();show('home')" 5
   jso "closeSheets();var uc=document.getElementById('upd-card');if(uc)uc.hidden=true;window.scrollTo(0,0)" 3
   shot man-home-before.png
   adb shell rm -rf "/sdcard/Download/ذاكرتي" >/dev/null 2>&1
