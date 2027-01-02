@@ -84,13 +84,22 @@ let _legacyDbMigrated = false;
 function migrateLegacyDb() {
   if (_legacyDbMigrated) return; _legacyDbMigrated = true;
   try {
+    if (localStorage.getItem('mm_db_migrated_v1')) return;   /* الترحيل صار مرة وحدة بس */
     const legacy = localStorage.getItem(DB_KEY_BASE);
-    if (legacy == null) return;
     const list = (accountsList() || []).filter(a => a && !a.guest && a.email);
-    const owner = list[0];
-    const target = dbKeyFor(owner ? String(owner.email).trim().toLowerCase() : 'guest');
-    if (localStorage.getItem(target) == null) localStorage.setItem(target, legacy);
-    localStorage.removeItem(DB_KEY_BASE);
+    if (legacy == null) { localStorage.setItem('mm_db_migrated_v1', '1'); return; }
+    /* ننسخ البيانات لكل حساب موجود وقت الترقية — عشان ما أحد يفقد بياناته مهما كان الحساب النشط.
+       أي حساب يُنشأ بعد الترقية يبدأ فاضي. المفتاح القديم يبقى كما هو (شبكة أمان). */
+    if (list.length) {
+      list.forEach(a => {
+        const k = dbKeyFor(String(a.email).trim().toLowerCase());
+        if (localStorage.getItem(k) == null) localStorage.setItem(k, legacy);
+      });
+    } else {
+      const k = dbKeyFor('guest');
+      if (localStorage.getItem(k) == null) localStorage.setItem(k, legacy);
+    }
+    localStorage.setItem('mm_db_migrated_v1', '1');
   } catch (e) { }
 }
 const DB = {
