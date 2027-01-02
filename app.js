@@ -1030,8 +1030,22 @@ async function checkUpdate(manual) {
     return;
   }
   say('فيه نسخة أحدث (' + (info.version || '') + '). بننزّلها ونثبّتها فوق نسختك، وبياناتك تبقى.');
+  showUpdateCard(info);
   toast('فيه تحديث جديد', 3000);
   if (manual) startUpdate(info.apk);
+}
+
+/** بطاقة «فيه تحديث» في الواجهة الرئيسية: تعرض نسخة جديدة + الإضافات من notes */
+function showUpdateCard(info) {
+  try {
+    const c = $('#upd-card'); if (!c || !info) return;
+    if (LS.get('mm_upd_skip') === String(info.apk_version_code)) return;
+    const t = $('#upd-title'); if (t) t.textContent = 'تحديث جديد متاح' + (info.version ? (' · ' + info.version) : '');
+    const n = $('#upd-notes'); if (n) n.textContent = info.notes || 'فيه إصدار أحدث من ذاكرتي، وبياناتك تبقى كما هي.';
+    const go = $('#upd-go'); if (go) go.onclick = () => startUpdate(info.apk);
+    const lt = $('#upd-later'); if (lt) lt.onclick = () => { LS.set('mm_upd_skip', String(info.apk_version_code)); c.hidden = true; };
+    c.hidden = false;
+  } catch (e) { }
 }
 
 function startUpdate(url) {
