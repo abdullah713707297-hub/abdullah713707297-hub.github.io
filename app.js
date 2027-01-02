@@ -2485,17 +2485,17 @@ function wire() {
   });
   const amShare = $('#am-share');
   if (amShare) amShare.onclick = async () => {
-    const url = 'https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk';
-    const txt = 'حمّل تطبيق ذاكرتي: ' + url;
+    /* المشاركة بنص فيه اسمه ورقمه (بدون رابط التحميل) */
+    const txt = 'تطبيق ذاكرتي — تطوير عبدالله مصلح\nللتواصل: 0535264774';
     if (navigator.share) {
-      try { await navigator.share({ title: 'ذاكرتي', text: 'حمّل تطبيق ذاكرتي', url }); return; }
+      try { await navigator.share({ title: 'ذاكرتي', text: txt }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     try {
       await navigator.clipboard.writeText(txt);
-      toast('انسخ الرابط: ' + url, 6000);
+      toast('انسخ النص: ' + txt.replace('\n', ' — '), 6000);
     } catch (e) {
-      try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e2) { toast(url, 6000); }
+      try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e2) { toast(txt.replace('\n', ' — '), 6000); }
     }
   };
   $('#btn-voice').onclick = () => toggleVoice();
