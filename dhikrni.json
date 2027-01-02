@@ -1,10 +1,10 @@
 {
- "version": "2.4",
- "apk_version_code": 15,
- "versionCode": 15,
+ "version": "2.5",
+ "apk_version_code": 16,
+ "versionCode": 16,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T19:03:00+03:00",
- "notes": "زر فحص التحديث صار يوضح النتيجة (جاري الفحص / أنت على آخر إصدار / يوجد إصدار جديد / تعذر الاتصال) مع فحص تلقائي عند الفتح، وسطر التواصل في كرت المشاركة صار باسم المطور بدون رقم",
- "apk_sha256": "67d2c613a526c0334d323d1c51d75d2fa5aaa120f4aa6d12eba06da686e0fefa",
- "apk_size": 953830
+ "built": "2027-01-02T19:21:00+03:00",
+ "notes": "٣٠ نغمة إشعار بدل ٩ (قائمة اختيار مرتبة) + المدة الافتراضية ٣٠ دقيقة بدل ٢٠",
+ "apk_sha256": "6ad8be4a64328f93243423527149561e6bd9bb2e553c703c42aa79d9cba48ce4",
+ "apk_size": 1282896
 }
