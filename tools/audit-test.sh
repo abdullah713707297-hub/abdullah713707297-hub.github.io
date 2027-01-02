@@ -81,6 +81,26 @@ if [ "$2" = "upgrade" ]; then
   exit 0
 fi
 
+# ===== وضع «الجولة النظيفة»: يفتح كل شاشة بالكود (بدون لمس) فاتح وداكن =====
+if [ "$2" = "sweep" ]; then
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  jso "(function(){try{createLocalAccount('عبدالله','مصلح','sweep@test.com');loadAll();var d=DB.load();var now=new Date().toISOString();
+    d.items=[{id:'s1',type:'note',title:'ملاحظة تجريبية',body:'نص للتجربة',created_at:now},
+             {id:'s2',type:'link',title:'رابط تجريبي',body:'https://example.com',created_at:now},
+             {id:'s3',type:'image',title:'صورة تجريبية',file_name:'a.png',created_at:now}];
+    d.folders=[];DB.flush();loadAll();renderHome();return 1}catch(e){console.log('SWEEP ERR '+e);return 1}})()" 5
+  for th in light dark; do
+    jso "applyTheme('$th')" 2
+    for sc in home recent favorites library trash backup settings menu about aboutme; do
+      jso "closeSheets();show('$sc')" 2
+      shot "sw-$th-$sc.png"
+    done
+  done
+  jso "closeSheets();applyTheme('light');show('home')" 2; shot sw-light-home-final.png
+  adb logcat -d > "$OUT/logcat-full.txt" 2>/dev/null
+  exit 0
+fi
+
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
 if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
