@@ -293,7 +293,7 @@ class MainActivity : AppCompatActivity() {
         web.postDelayed({ try { bridgeRef.checkPendingUpdate() } catch (e: Exception) { } }, 3000)
         // debug builds only: let the test harness exercise the PDF maker without a camera
         maybeTestPdf(intent, bridgeRef, 5000)
-        try { AutoBackup.scheduleNext(this) } catch (e: Exception) { }
+        try { AutoBackup.cancel(this) } catch (e: Exception) { }
         pendingOpen = intent?.getStringExtra("restore_uri")
         readShareIntent(intent)
         if (Build.VERSION.SDK_INT >= 33) {
