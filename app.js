@@ -259,6 +259,7 @@ function createLocalAccount(first, last, email) {
   const acc = { first: (first || '').trim(), last: (last || '').trim(), email: (email || '').trim().toLowerCase(), at: nowISO() };
   const list = accountsList().filter(a => a.email !== acc.email);
   list.push(acc); saveAccounts(list); setCurrentAccount(acc);
+  loadAll();                 /* نحمّل مساحة الحساب الجديد (فاضية) قبل أي حفظ، عشان ما تنتقل بيانات الحساب السابق */
   applyAccountName(acc);
   return acc;
 }
@@ -266,7 +267,7 @@ function createLocalAccount(first, last, email) {
 function signInLocal(email) {
   const e = (email || '').trim().toLowerCase();
   const found = accountsList().find(a => a.email === e);
-  if (found) { setCurrentAccount(found); applyAccountName(found); return found; }
+  if (found) { setCurrentAccount(found); loadAll(); applyAccountName(found); return found; }
   return createLocalAccount(e.split('@')[0], '', e);
 }
 function skipWelcome() {
