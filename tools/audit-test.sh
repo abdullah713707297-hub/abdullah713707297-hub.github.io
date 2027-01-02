@@ -35,6 +35,12 @@ adb shell am force-stop com.mymemory.app
 adb shell am start -n com.mymemory.app/.MainActivity
 for i in 0 1 2 3 4 5 6 7 8 9 10 11 12 13; do shot sc-burst-$i.png; sleep 0.35; done
 sleep 7
+# شاشة الإقلاع: نعيد تشغيل التطبيق ونصوّر خلال أول ثانيتين
+adb shell am force-stop com.mymemory.app
+adb shell am start -n com.mymemory.app/.MainActivity
+sleep 2; shot boot-live.png
+sleep 1; shot boot-live2.png
+sleep 4
 # first run: welcome screen + local account
 shot 00-welcome.png
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
@@ -246,6 +252,14 @@ if [ "$2" = "sections" ]; then
   jso "closeSheets();applyTheme('light');show('aboutme')" 4; top; shot aboutme.png
   jso "(()=>{var d=document.querySelectorAll('.abx-list details');if(d[1])d[1].open=true;return 1})()" 2; shot aboutme-open.png
   jso "closeSheets();applyTheme('light');show('welcome')" 3; shot welcome-light.png
+  # ---- فصل بيانات الحسابات: حساب جديد لازم يبدأ فاضي، والرجوع للحساب الأول يرجّع البيانات ----
+  jso "closeSheets();applyTheme('light');show('recent')" 3; shot acct-before.png
+  jso "(function(){openAccountScreen();setTimeout(function(){document.getElementById('wc-create').click();},400);return 1})()" 3
+  jso "(function(){var f=document.getElementById('wc-first'),l=document.getElementById('wc-last'),e=document.getElementById('wc-email');f.value='سالم';l.value='تجربة';e.value='salem2@example.com';document.getElementById('wc-create-go').click();return 1})()" 4
+  jso "closeSheets();show('recent')" 3; shot acct-new-empty.png
+  jso "(function(){openAccountScreen();setTimeout(function(){document.getElementById('wc-have').click();},400);return 1})()" 3
+  jso "(function(){var e=document.getElementById('wc-si-email');e.value='abdullah@example.com';document.getElementById('wc-si-go').click();return 1})()" 4
+  jso "closeSheets();show('recent')" 3; shot acct-back-data.png
   jso "closeSheets();applyTheme('light');S.kindFilter='image';show('recent');openSheet('sheet-sec')" 3; top; shot sheet-sort-light.png
   jso "applyTheme('dark')" 2; shot sheet-sort-dark.png
   jso "closeSheets();var b=document.getElementById('boot');if(b){b.style.display='block';b.style.opacity='1';b.hidden=false;}" 2; shot boot.png
