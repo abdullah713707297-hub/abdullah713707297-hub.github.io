@@ -87,7 +87,6 @@ function migrateLegacyDb() {
     if (localStorage.getItem('mm_db_migrated_v1')) return;   /* الترحيل صار مرة وحدة بس */
     const legacy = localStorage.getItem(DB_KEY_BASE);
     const list = (accountsList() || []).filter(a => a && !a.guest && a.email);
-    console.log('MMMIG legacy=' + (legacy != null) + ' accounts=' + list.length + ' cur=' + accountScope());
     if (legacy == null) { localStorage.setItem('mm_db_migrated_v1', '1'); return; }
     /* ننسخ البيانات لكل حساب موجود وقت الترقية — عشان ما أحد يفقد بياناته مهما كان الحساب النشط.
        أي حساب يُنشأ بعد الترقية يبدأ فاضي. المفتاح القديم يبقى كما هو (شبكة أمان). */
