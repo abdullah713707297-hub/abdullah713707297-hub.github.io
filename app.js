@@ -679,13 +679,7 @@ function renderHome() {
     window.requestAnimationFrame(step);
   }
   const bar = $('#st-bar'); if (bar) bar.style.width = (total ? Math.min(100, (total - free) / total * 100) : 0) + '%';
-  const st = $('#st-sync'); if (st) st.textContent = syncLabel();
-  const sw = $('#btn-auto-bk-2');
-  if (sw) {
-    let on = false;
-    try { on = !!(window.MMNative && window.MMNative.autoBackupEnabled && window.MMNative.autoBackupEnabled()); } catch (e) { }
-    sw.classList.toggle('on', on); sw.setAttribute('aria-pressed', on ? 'true' : 'false');
-  }
+  /* بطاقة الرئيسية صارت «نسخة احتياطية يدوية» — حالتها تجي من renderAutoBackup */
   const recent = $('#home-recent');
   if (recent) {
     recent.innerHTML = '';
@@ -693,6 +687,7 @@ function renderHome() {
     if (!live.length) recent.appendChild(el('div', 'empty', 'ما فيه شيء محفوظ بعد.<br>اضغط + وأضف أول شيء.'));
   }
   renderBackupCard();
+  renderAutoBackup();
 }
 
 function renderReminder() {
@@ -971,18 +966,6 @@ function shootPhoto() {
 }
 
 /* weekly backup nudge as a real phone notification */
-function scheduleBackupNudge() {
-  if (!NATIVE) return;
-  try {
-    const d = DB.load();
-    const last = (d.backups || []).slice(-1)[0];
-    const base = last ? new Date(last.created_at).getTime() : Date.now();
-    const at = base + 7 * 86400000;
-    if (at <= Date.now()) { window.MMNative.notifyNow('نسختك الاحتياطية', 'مر أسبوع على آخر نسخة. خذ نسخة واحفظها برا الجوال.'); return; }
-    window.MMNative.scheduleReminder('weekly-backup', 'نسختك الاحتياطية', 'مر أسبوع على آخر نسخة. خذ نسخة واحفظها برا الجوال.', at);
-  } catch (e) { }
-}
-
 function renderMenu() {
   const mv = $('#menu-version'); if (mv) mv.textContent = VERSION;
   const mi2 = $('#menu-theme-ico');
@@ -2140,7 +2123,6 @@ async function exportBackup(password) {
     (d.backups = d.backups || []).push({ id: uuid(), created_at: nowISO(), items_count: built.items, files_count: built.files, bytes: blob.size, encrypted: !!password });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
     const sb = $('#btn-share-backup'); if (sb) sb.hidden = false;
-    scheduleBackupNudge();
     DB.flush();
     progress(null);
     toast('نزلت النسخة «' + BACKUP_NAME + '» — ' + bytes(blob.size) + (password ? ' ومشفّرة' : ''), 7000);
@@ -2267,6 +2249,10 @@ function applyTheme(t) {
   LS.set('mm_theme', t);
 }
 const CHANGELOG = {
+  '3.8.35': [
+    'النسخ الاحتياطي صار يدويًا بالكامل: زر «نسخ الآن» في الرئيسية وفي شاشة النسخ الاحتياطي',
+    'وقّفنا النسخة التلقائية والجدولة، وانشالت بطاقة «النسخ التلقائي» من الإعدادات'
+  ],
   '3.7.1': [
     'زر الإضافة الدائري يختفي أثناء البحث حتى ما يغطي لوحة المفاتيح'
   ],
@@ -2353,14 +2339,12 @@ async function exportTreeNow() {
   try { return JSON.parse(window.MMNative.exportTree(JSON.stringify(out)) || '{}'); } catch (e) { return { ok: 0, fail: 0 }; }
 }
 
+/* النسخ الاحتياطي صار يدويًا بالكامل: ما فيه نسخة تلقائية ولا جدولة — بس زر «نسخ الآن». */
 function renderAutoBackup() {
-  const btn = $('#btn-auto-bk'); if (!btn) return;
-  if (!NATIVE) { btn.textContent = 'في التطبيق فقط'; btn.disabled = true; return; }
+  const nowBtn = $('#btn-auto-bk-now'); if (nowBtn) nowBtn.disabled = !NATIVE;
+  const homeBtn = $('#btn-bk-now-home'); if (homeBtn) homeBtn.disabled = !NATIVE;
   let info = {};
-  try { info = JSON.parse(window.MMNative.autoBackupInfo()); } catch (e) { }
-  btn.textContent = info.enabled ? 'شغالة' : 'مقفلة';
-  btn.classList.toggle('chip-on', !!info.enabled);
-  const nowBtn = $('#btn-auto-bk-now'); if (nowBtn) nowBtn.hidden = !info.enabled;
+  try { if (NATIVE && window.MMNative && window.MMNative.autoBackupInfo) info = JSON.parse(window.MMNative.autoBackupInfo()); } catch (e) { }
   const tr = $('#btn-tree-restore');
   if (tr) tr.onclick = async () => {
     if (!window.MMNative || !window.MMNative.restoreTree) return;
@@ -2389,16 +2373,23 @@ function renderAutoBackup() {
       toast(msg, 4500);
     } catch (e) { toast('ما قدرنا نستعيد: ' + e.message, 4000); }
   };
-  const box = $('#auto-bk-info');
-  if (box) {
-    const n = Number(info.count || 0);
-    let line = 'نسخة تلقائية كل ١٢ ساعة (١٢ الظهر و١٢ الليل)، والمجلد يبقى لو حذفت التطبيق.';
-    if (info.last) {
-      const d = new Date(Number(info.last));
-      line = 'آخر نسخة تلقائية: ' + d.toLocaleDateString('ar') + ' · ' + n + ' ملف في المجلد.';
-    }
-    box.textContent = line;
-  }
+  const n = Number(info.count || 0);
+  let line;
+  if (!NATIVE) line = 'النسخ يشتغل داخل التطبيق فقط.';
+  else if (info.last) line = 'آخر نسخة: ' + new Date(Number(info.last)).toLocaleDateString('ar') + ' · ' + n + ' ملف في المجلد';
+  else line = 'ما فيه نسخة بعد — اضغط «نسخ الآن»';
+  const box = $('#auto-bk-info'); if (box) box.textContent = line;
+  const st = $('#st-sync'); if (st) st.textContent = line;
+}
+
+/* نسخة يدوية بضغطة: نفس المسار اللي كان يستخدمه النسخ التلقائي. */
+function runManualBackup() {
+  if (!NATIVE || !window.MMNative || !window.MMNative.runAutoBackupNow) { toast('النسخ يشتغل داخل التطبيق فقط', 3000); return; }
+  let r = '';
+  try { r = window.MMNative.runAutoBackupNow() || ''; } catch (e) { r = 'ERR'; }
+  const ok = r.indexOf('OK') === 0 || r.indexOf('نسخة') >= 0;
+  toast(ok ? 'انحفظت نسخة جديدة في مجلد النسخ الاحتياطية' : (r === 'NO_DATA' ? 'افتح التطبيق شوي وبعدها جرّب' : 'ما قدرت أسوي نسخة'), 3200);
+  renderAutoBackup();
 }
 
 function wire() {
@@ -2427,18 +2418,8 @@ function wire() {
   /* شريط التنقّل السفلي */
   const vaultBtn = document.querySelector('.bn[data-vault]');
   if (vaultBtn) vaultBtn.onclick = () => { S.kindFilter = 'secret'; S.query = ''; show('recent'); };
-  const abk2 = $('#btn-auto-bk-2');
-  if (abk2) abk2.onclick = () => {
-    /* مفتاح الرئيسية: يقلب الحالة، يحدّث شكله فورًا، ويوقف/يشغّل الجدول فعليًا */
-    try {
-      const on = !window.MMNative.autoBackupEnabled();
-      window.MMNative.setAutoBackup(on);
-      abk2.classList.toggle('on', on);
-      abk2.setAttribute('aria-pressed', on ? 'true' : 'false');
-      toast(on ? 'النسخة التلقائية شغالة — كل ١٢ ساعة' : 'وقفت النسخة التلقائية', 2600);
-      renderAutoBackup();
-    } catch (e) { toast('ما تغيّر', 2600); }
-  };
+  const bkHome = $('#btn-bk-now-home');
+  if (bkHome) bkHome.onclick = () => runManualBackup();
   const searchTop = $('#btn-search-top');
   if (searchTop) searchTop.onclick = () => {
     const sb = $('.searchbar.home-search'); if (!sb) return;
@@ -2777,22 +2758,7 @@ function wire() {
     closeSheets(); show('home'); renderHome();
     toast(acc.first ? ('أهلاً ' + acc.first) : 'دخلت', 2500);
   };
-  const abk = $('#btn-auto-bk'); if (abk) abk.onclick = () => {
-    try {
-      const on = !window.MMNative.autoBackupEnabled();
-      window.MMNative.setAutoBackup(on);
-      if (on) {
-        let r = ''; try { r = window.MMNative.runAutoBackupNow() || ''; } catch (e) { r = ''; }
-        toast(r.indexOf('نسخة') >= 0 ? 'شغالة، وسوّيت لك نسخة الحين' : 'النسخة التلقائية شغالة', 3000);
-      } else { toast('وقفت النسخة التلقائية'); }
-      renderAutoBackup();
-    } catch (e) { toast('ما تغيّر'); }
-  };
-  const abkNow = $('#btn-auto-bk-now'); if (abkNow) abkNow.onclick = () => {
-    let r = ''; try { r = window.MMNative.runAutoBackupNow() || ''; } catch (e) { r = ''; }
-    toast(r && r.indexOf('نسخة') >= 0 ? 'انحفظت نسخة جديدة' : 'ما قدرت أسوي نسخة', 3000);
-    renderAutoBackup();
-  };
+  const abkNow = $('#btn-auto-bk-now'); if (abkNow) abkNow.onclick = () => runManualBackup();
   document.querySelectorAll('#bk-roots input[data-root]').forEach(i => {
     const set = () => i.parentElement.classList.toggle('on', i.checked);
     i.addEventListener('change', set); set();
@@ -2963,7 +2929,6 @@ async function boot() {
     setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('hide'); }, 1200);
   }));
   try { await loadAll(); } catch (e) { }
-  setTimeout(() => { try { scheduleBackupNudge(); } catch (e) { } }, 2500);
   setTimeout(() => {
     try {
       const s = window.MMNative && window.MMNative.takePendingShare ? window.MMNative.takePendingShare() : '';
@@ -3046,7 +3011,6 @@ window.MM = Object.assign({
     (d.backups = d.backups || []).push({ id: uuid(), created_at: nowISO(), items_count: (d.items || []).length, files_count: n, bytes: 0, encrypted: lastBackupEncrypted });
     if (d.backups.length > 20) d.backups = d.backups.slice(-20);
     const sb = $('#btn-share-backup'); if (sb) sb.hidden = false;
-    scheduleBackupNudge();
     DB.flush();
     renderBackupCard();
     toast('خلصت النسخة — ' + n + ' ملف و' + (d.items || []).length + ' عنصر', 8000);
