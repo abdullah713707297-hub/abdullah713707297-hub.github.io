@@ -287,6 +287,9 @@ if [ "$2" = "sections" ]; then
   jso "closeSheets();applyTheme('light');S.kindFilter='image';show('recent')" 3; top; shot sec-image-meta.png
   jso "closeSheets();applyTheme('light');renderBackupCard();openSheet('sheet-backup')" 3; top; shot sheet-backup-light.png
   jso "applyTheme('dark')" 2; top; shot sheet-backup-dark.png
+  jso "closeSheets();applyTheme('light');show('home');showUpdateCard({version:'3.8.99',apk_version_code:999,notes:'صفحة «من أنا» بتصميم جديد، بطاقة تحديث في الرئيسية، وإصلاح ترحيل بيانات الحسابات.'})" 3; shot upd-card-light.png
+  jso "applyTheme('dark')" 2; shot upd-card-dark.png
+  jso "applyTheme('light');(function(){var c=document.getElementById('upd-card');if(c)c.hidden=true;return 1})()" 1
   jso "closeSheets();applyTheme('light');show('aboutme')" 4; top; shot aboutme.png
   jso "(()=>{var d=document.querySelectorAll('.abx-list details');if(d[1])d[1].open=true;return 1})()" 2; shot aboutme-open.png
   jso "closeSheets();applyTheme('light');show('welcome')" 3; shot welcome-light.png
