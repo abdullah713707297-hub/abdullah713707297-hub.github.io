@@ -34,11 +34,29 @@ object AutoBackup {
         return f
     }
 
-    fun enabled(c: Context): Boolean = c.getSharedPreferences("mm", Context.MODE_PRIVATE).getBoolean("auto_bk", true)
+    /* النسخ الاحتياطي صار يدويًا بالكامل — ما فيه نسخة تلقائية ولا جدولة. */
+    fun enabled(c: Context): Boolean = false
 
     fun lastRun(c: Context): Long = c.getSharedPreferences("mm", Context.MODE_PRIVATE).getLong("auto_bk_at", 0L)
 
+    /** النسخ يدوي: نلغي أي موعد قديم وما نجدول شي. */
     fun scheduleNext(c: Context) {
+        cancel(c)
+    }
+
+    fun cancel(c: Context) {
+        try {
+            val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val i = Intent(c, AutoBackupReceiver::class.java).setAction(ACTION)
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            am.cancel(PendingIntent.getBroadcast(c, 9911, i, flags))
+        } catch (e: Exception) {
+            android.util.Log.i("MyMemory", "auto backup cancel failed $e")
+        }
+    }
+
+    @Suppress("unused")
+    private fun scheduleNextLegacy(c: Context) {
         val sp = c.getSharedPreferences("mm", Context.MODE_PRIVATE)
         if (!sp.getBoolean("auto_bk", true)) return
         val next = nextNoonOrMidnight(System.currentTimeMillis())
@@ -76,13 +94,10 @@ object AutoBackup {
         }
     }
 
+    /* مفتاح التشغيل التلقائي انشال من الواجهة — أي محاولة تشغيل تلغي الجدول فقط. */
     fun setEnabled(c: Context, on: Boolean) {
-        c.getSharedPreferences("mm", Context.MODE_PRIVATE).edit().putBoolean("auto_bk", on).apply()
-        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val i = Intent(c, AutoBackupReceiver::class.java).setAction(ACTION)
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val pi = PendingIntent.getBroadcast(c, 9911, i, flags)
-        if (on) scheduleNext(c) else am.cancel(pi)
+        c.getSharedPreferences("mm", Context.MODE_PRIVATE).edit().putBoolean("auto_bk", false).apply()
+        cancel(c)
     }
 
     private const val REL = "Download/ذاكرتي/النسخ الاحتياطية"
@@ -98,7 +113,7 @@ object AutoBackup {
         val chain = readChain(c)
         val isBase = chain.isEmpty()
         val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(Date())
-        val name = if (isBase) "تلقائي-الأساس-$stamp.mmbackup" else "تلقائي-إضافة-$stamp.mmbackup"
+        val name = if (isBase) "نسخة-الأساس-$stamp.mmbackup" else "نسخة-إضافة-$stamp.mmbackup"
         val raw = String(snap.readBytes(), Charsets.UTF_8)
         val email = try {
             val o = org.json.JSONObject(raw)
@@ -185,6 +200,10 @@ object AutoBackup {
         }
     }
 
+    /* اسم ملف نسخة: نسخة- (اليدوي) أو تلقائي- (نسخ قديمة من إصدارات سابقة) */
+    fun isBackupName(n: String): Boolean =
+        n.endsWith(".mmbackup") && (n.startsWith("نسخة-") || n.startsWith("تلقائي-"))
+
     fun readChain(c: Context): MutableList<String> {
         val raw = c.getSharedPreferences("mm", Context.MODE_PRIVATE).getString("auto_chain", "") ?: ""
         val out = ArrayList<String>()
@@ -234,10 +253,12 @@ object AutoBackup {
         if (Build.VERSION.SDK_INT >= 29) {
             try {
                 val res = c.contentResolver
-                val sel = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?"
+                /* نقبل الاسمين: نسخة- (اليدوي الجديد) وتلقائي- (نسخ المستخدم القديمة) */
+                val sel = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND (" +
+                    MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ? OR " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?)"
                 res.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                     arrayOf(MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_ADDED),
-                    sel, arrayOf("$REL%", "تلقائي-%"), null)?.use { cur ->
+                    sel, arrayOf("$REL%", "نسخة-%", "تلقائي-%"), null)?.use { cur ->
                     while (cur.moveToNext()) {
                         val n = cur.getString(0) ?: continue
                         arr.put(org.json.JSONObject().put("name", n).put("size", cur.getLong(1))
@@ -246,7 +267,7 @@ object AutoBackup {
                 }
             } catch (e: Exception) { }
         } else {
-            folder().listFiles { f -> f.isFile && f.name.startsWith("تلقائي-") }?.forEach {
+            folder().listFiles { f -> f.isFile && isBackupName(f.name) }?.forEach {
                 arr.put(org.json.JSONObject().put("name", it.name).put("size", it.length()).put("date", it.lastModified()))
             }
         }
@@ -308,7 +329,7 @@ object AutoBackup {
                 removed
             } catch (e: Exception) { 0 }
         }
-        val files = folder().listFiles { f -> f.isFile && f.name.startsWith("نسخة-") && f.name.endsWith(".mmbackup") }
+        val files = folder().listFiles { f -> f.isFile && isBackupName(f.name) }
             ?.sortedByDescending { it.lastModified() } ?: return 0
         var removed = 0
         files.drop(KEEP).forEach { if (it.delete()) removed++ }
@@ -318,23 +339,11 @@ object AutoBackup {
 }
 
 class AutoBackupReceiver : BroadcastReceiver() {
+    /* موعد قديم ممكن يوصل من نسخة سابقة: نلغيه وما نسوي أي نسخة. النسخ يدوي فقط. */
     override fun onReceive(c: Context, intent: Intent) {
-        val pending = goAsync()
-        Thread {
-            try {
-                val path = AutoBackup.runNow(c)
-                when {
-                    path == "NO_DATA" -> Reminders.show(c, "ما قدرت أسوي النسخة التلقائية", "افتح ذاكرتي مرة وحدة عشان أجهز بيانات النسخة.")
-                    path.startsWith("ERR") -> Reminders.show(c, "ما كملت النسخة التلقائية", "جرّب تسويها بنفسك من داخل التطبيق.")
-                    else -> Reminders.show(c, "نسختك التلقائية جاهزة", "انحفظت في Download/ذاكرتي/النسخ الاحتياطية — انقلها برا الجوال.")
-                }
-            } catch (e: Exception) {
-                android.util.Log.i("MyMemory", "auto backup receiver $e")
-            } finally {
-                AutoBackup.scheduleNext(c)
-                pending.finish()
-            }
-        }.start()
+        try { AutoBackup.cancel(c) } catch (e: Exception) {
+            android.util.Log.i("MyMemory", "auto backup receiver $e")
+        }
     }
 }
 
@@ -343,7 +352,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
             intent.action != "android.intent.action.QUICKBOOT_POWERON") return
-        try { AutoBackup.scheduleNext(c) } catch (e: Exception) { }
+        try { AutoBackup.cancel(c) } catch (e: Exception) { }
     }
 }
 
