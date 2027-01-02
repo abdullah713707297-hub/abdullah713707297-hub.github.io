@@ -49,6 +49,8 @@ if [ "$2" = "upgrade" ]; then
   jso "(function(){try{var now=new Date().toISOString();
     var a1={first:'عبدالله',last:'مصلح',email:'a1@example.com',at:now};
     var a2={first:'سالم',last:'تجربة',email:'a2@example.com',at:now};
+    try{localStorage.removeItem('mm_db_migrated_v1');}catch(e){}
+    Object.keys(localStorage).filter(function(k){return k.indexOf('mm_files_migrated::')===0;}).forEach(function(k){localStorage.removeItem(k);});
     localStorage.setItem('mm_accounts',JSON.stringify([a1,a2]));
     localStorage.setItem('mm_account',JSON.stringify(a2));
     var items=[{id:'i1',type:'image',title:'صورة أولى',file_path:'i1/1_a.png',file_name:'a.png',file_mime:'image/png',created_at:now},
