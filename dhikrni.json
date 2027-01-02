@@ -1,10 +1,10 @@
 {
- "version": "1.4",
- "apk_version_code": 5,
- "versionCode": 5,
+ "version": "1.5",
+ "apk_version_code": 6,
+ "versionCode": 6,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T17:59:00+03:00",
- "notes": "تصميم جديد بالكامل (كريمي/أخضر داكن/ذهبي)، خط Amiri للذكر، وكرت «اذكروا عبدالله مصلح أبو الغيث بدعوة»",
- "apk_sha256": "f78679a0c27f5b95249db500f1b0817ae716b942aca081f46c3cee34fefb0146",
+ "built": "2027-01-02T18:00:00+03:00",
+ "notes": "رجّعنا خيار ٦٠ دقيقة للتنبيه + التصميم الجديد (كريمي/أخضر داكن/ذهبي) وكرت الدعاء",
+ "apk_sha256": "bfe54854df19dc7c577212a3af7e3d0748c44e76d34360a3847f8bcdeab81ec2",
  "apk_size": 690962
 }
