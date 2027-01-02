@@ -1,10 +1,10 @@
 {
- "version": "1.5",
- "apk_version_code": 6,
- "versionCode": 6,
+ "version": "1.6",
+ "apk_version_code": 7,
+ "versionCode": 7,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T18:00:00+03:00",
- "notes": "رجّعنا خيار ٦٠ دقيقة للتنبيه + التصميم الجديد (كريمي/أخضر داكن/ذهبي) وكرت الدعاء",
- "apk_sha256": "bfe54854df19dc7c577212a3af7e3d0748c44e76d34360a3847f8bcdeab81ec2",
+ "built": "2027-01-02T18:03:00+03:00",
+ "notes": "التنبيهات شغالة من أول تشغيل + طلب إذن الإشعارات وإعفاء البطارية تلقائياً",
+ "apk_sha256": "f12b8cf523cf915be5990ae6c072d8cfeaa093019ed55083bca05243c2b7a831",
  "apk_size": 690962
 }
