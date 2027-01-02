@@ -1,10 +1,10 @@
 {
- "version": "1.6",
- "apk_version_code": 7,
- "versionCode": 7,
+ "version": "1.8",
+ "apk_version_code": 9,
+ "versionCode": 9,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T18:03:00+03:00",
- "notes": "التنبيهات شغالة من أول تشغيل + طلب إذن الإشعارات وإعفاء البطارية تلقائياً",
- "apk_sha256": "f12b8cf523cf915be5990ae6c072d8cfeaa093019ed55083bca05243c2b7a831",
- "apk_size": 690962
+ "built": "2027-01-02T18:12:00+03:00",
+ "notes": "٢٠ دعاءً قصيراً بمصادرها تدخل التدوير، ٩ نغمات إشعار، وصوت «الله أكبر» وصوت الاستغفار",
+ "apk_sha256": "4e3331b890be30e9312886282afa1beab2e39bc2e361747967da32556da70aff",
+ "apk_size": 826783
 }
