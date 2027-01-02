@@ -1,10 +1,10 @@
 {
-  "version": "3.8.34",
-  "apk_version_code": 93,
+  "version": "3.8.35",
+  "apk_version_code": 94,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-02T11:05:00+03:00",
-  "notes": "خلفية الوضع الداكن صارت أوضح: رسمة الكتاب والقفل والدوائر تبان بهدوء، وما تغيّر شي ثاني",
-  "versionCode": 93,
-  "apk_sha256": "24df2e205abe576558e8f75a20353693aac7ce877c798eb23063a6f374d96aa8",
-  "apk_size": 34476969
+  "built": "2027-01-02T13:11:00+03:00",
+  "notes": "النسخ الاحتياطي صار يدوي بالكامل: زر «نسخ الآن» في الرئيسية وفي شاشة النسخ الاحتياطي، ووقّفنا النسخة التلقائية والجدولة",
+  "versionCode": 94,
+  "apk_sha256": "0ad6d1900610d58adeec8ae5246f5b003d87f725ec0c3f12adbda82cfab8f91b",
+  "apk_size": 34476041
 }
