@@ -101,6 +101,36 @@ if [ "$2" = "sweep" ]; then
   exit 0
 fi
 
+# ===== وضع «اللقطات الترويجية»: بيانات وهمية واقعية، فاتح، دقة كاملة =====
+if [ "$2" = "promo" ]; then
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  adb shell wm size 1080x2340 >/dev/null 2>&1; adb shell wm density 420 >/dev/null 2>&1; sleep 6
+  { adb shell wm size; adb shell wm density; } > "$OUT/screen-size.txt" 2>&1; cat "$OUT/screen-size.txt"
+  jso "(function(){try{createLocalAccount('عبدالله','مصلح','promo@test.com');loadAll();var d=DB.load();var now=Date.now();
+    function iso(m){return new Date(now-m*60000).toISOString();}
+    d.folders=[{id:'f1',name:'العمل',color:'#d9b76a',parent_id:null}];
+    d.items=[
+      {id:'p1',kind:'note',title:'قائمة مشتريات العيد',body:'تمر سكري · قهوة عربية · مكسرات · عود',created_at:iso(25),favorite:true,tags:['البيت']},
+      {id:'p2',kind:'image',title:'عقد الشقة',file_name:'contract.jpg',file_path:'i2/1_contract.jpg',file_mime:'image/jpeg',file_size:248320,created_at:iso(95),favorite:true,tags:['البيت']},
+      {id:'p3',kind:'link',title:'مقال: كيف نحفظ ذكرياتنا',url:'https://example.com/memory',created_at:iso(180),tags:['قراءة']},
+      {id:'p4',kind:'file',title:'السيرة الذاتية',file_name:'cv-2027.pdf',file_path:'i4/1_cv.pdf',file_mime:'application/pdf',file_size:186880,created_at:iso(300),folder_id:'f1',tags:['العمل']},
+      {id:'p5',kind:'audio',title:'تسجيل اجتماع المشروع',file_name:'meeting.m4a',file_path:'i5/1_meeting.m4a',file_mime:'audio/mp4',file_size:1542000,created_at:iso(420),folder_id:'f1'},
+      {id:'p6',kind:'note',title:'أفكار لمشروع جديد',body:'تطبيق يجمع ذكريات العائلة في مكان واحد',created_at:iso(1500),favorite:true},
+      {id:'p7',kind:'video',title:'مقطع من الرحلة',file_name:'trip.mp4',file_path:'i7/1_trip.mp4',file_mime:'video/mp4',file_size:8450000,created_at:iso(2600)},
+      {id:'p8',kind:'note',title:'أرقام مهمة',body:'الدكتور 0555… · صيانة السيارة 011…',created_at:iso(4300)}
+    ];
+    d.item_versions=[];DB.flush();loadAll();renderHome();console.log('PROMO_SEED ok items='+DB.load().items.length);return 1}catch(e){console.log('PROMO ERR '+e);return 1}})()" 6
+  jso "applyTheme('light');closeSheets();show('home');window.scrollTo(0,0)" 4; shot promo-1-home.png
+  jso "closeSheets();show('recent')" 4; shot promo-2-section.png
+  jso "closeSheets();show('add')" 4; shot promo-3-add.png
+  jso "closeSheets();show('library');var it=S.items.filter(function(i){return i.id==='p4'})[0];openItem(it)" 5; shot promo-4-item.png
+  jso "closeSheets();show('backup')" 4; shot promo-5-backup.png
+  jso "closeSheets();show('aboutme')" 4; shot promo-6-aboutme.png
+  jso "closeSheets();show('home');showUpdateCard({version:'3.8.34',apk_version_code:93,apk:'https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk',notes:'خلفية الوضع الداكن صارت أوضح، والنسخ الاحتياطي أسرع'})" 4; shot promo-8-update.png
+  adb logcat -d > "$OUT/logcat-full.txt" 2>/dev/null
+  exit 0
+fi
+
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
 if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
