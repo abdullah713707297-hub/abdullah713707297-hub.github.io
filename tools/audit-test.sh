@@ -132,8 +132,9 @@ if [ "$2" = "promo" ]; then
   jso "closeSheets();show('backup');window.scrollTo(0,0)" 5; shot promo-5-backup.png
   jso "closeSheets();show('backup');window.scrollTo(0,1150)" 4; shot promo-5b-backup-pass.png
   jso "closeSheets();show('aboutme')" 5; shot promo-6-aboutme.png
-  jso "closeSheets();show('home');showUpdateCard({version:'3.8.34',apk_version_code:93,apk:'https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk',notes:'خلفية الوضع الداكن صارت أوضح، والنسخ الاحتياطي أسرع'})" 5; shot promo-8-update.png
-  jso "closeSheets();var uc=document.getElementById('upd-card');if(uc)uc.hidden=true;show('home');window.scrollTo(0,0)" 5; shot promo-1-home.png
+  jso "closeSheets();show('home');closeSheets();showUpdateCard({version:'3.8.34',apk_version_code:93,apk:'https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk',notes:'خلفية الوضع الداكن صارت أوضح، والنسخ الاحتياطي أسرع'})" 5; shot promo-8-update.png
+  jso "closeSheets();show('backup');openSheet('sheet-enc')" 5; shot promo-5c-enc-pass.png
+  jso "closeSheets();show('home');closeSheets();var uc=document.getElementById('upd-card');if(uc)uc.hidden=true;window.scrollTo(0,0)" 5; shot promo-1-home.png
   adb logcat -d > "$OUT/logcat-full.txt" 2>/dev/null
   exit 0
 fi
