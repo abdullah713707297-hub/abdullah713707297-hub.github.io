@@ -1498,3 +1498,58 @@ html[data-theme="dark"] .mt-play{background:rgba(255,255,255,.18)}
 /* إصلاح تعارض .abx-hero مع بطاقة «المربع التعريفي» */
 #screen-aboutme .abx-hero{position:static;border-radius:0;overflow:visible;margin:0;min-height:0}
 #screen-aboutme .abx-hero .abx-photo{width:92px;height:92px;min-height:0;border-radius:50%;object-fit:cover;display:inline-block;margin:0 auto}
+
+/* ===== صفحة «من أنا» — تصميم بطاقات فاتح/داكن ===== */
+#screen-aboutme{background:#f7f6ef;padding:0}
+html[data-theme="dark"] #screen-aboutme{background:#08110e}
+.ab2{padding:10px 14px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;font-family:'Tajawal',var(--font)}
+.ab2-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
+.ab2-back{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:#0f5c46;
+  font-family:inherit;font-size:14px;font-weight:700;padding:6px 2px;cursor:pointer}
+.ab2-back span{font-size:17px;line-height:1;opacity:.75}
+html[data-theme="dark"] .ab2-back{color:#7ff0d2}
+.ab2-title{flex:1;text-align:center;margin:0;font-size:18px;font-weight:800;color:#12302c}
+html[data-theme="dark"] .ab2-title{color:#e8f1ef}
+
+.ab2-hero{background:linear-gradient(160deg,#10563f 0%,#0b3f2f 62%,#0a3628 100%);border-radius:22px;
+  padding:18px 16px 16px;text-align:center;box-shadow:0 12px 28px rgba(11,63,47,.22)}
+.ab2-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 12px;
+  border:3px solid rgba(233,201,135,.9);background:#0b3f2f}
+.ab2-name{margin:0;font-size:25px;font-weight:800;color:#fff;letter-spacing:.2px}
+.ab2-sub{margin:8px 0 0;font-size:13px;font-weight:600;color:#d5e6df;line-height:1.7}
+.ab2-tag{margin:2px 0 0;font-size:12.5px;color:#bcd3cb;line-height:1.7}
+.ab2-phone{margin:10px 0 0;font-size:13.5px;font-weight:800;color:#e9c987}
+
+.ab2-card{width:100%;display:flex;align-items:center;gap:12px;text-align:start;margin-top:10px;
+  background:#fff;border:1px solid rgba(15,92,70,.10);border-radius:16px;padding:12px 14px;
+  box-shadow:0 4px 14px rgba(15,92,70,.06);font-family:inherit;text-decoration:none;cursor:pointer}
+.ab2-card:active{transform:scale(.995)}
+.ab2-ico{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#eaf4ef;color:#0f5c46;
+  display:grid;place-items:center}
+.ab2-ico svg{width:21px;height:21px}
+.ab2-txt{flex:1;min-width:0;display:block}
+.ab2-txt b{display:block;font-size:14px;font-weight:800;color:#12302c}
+.ab2-txt small{display:block;margin-top:3px;font-size:11.5px;color:#6b7f78}
+.ab2-chev{flex:0 0 auto;color:#9bb0a8;font-size:19px;line-height:1}
+
+.ab2-list{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.ab2-item{background:#fff;border:1px solid rgba(15,92,70,.10);border-radius:16px;
+  box-shadow:0 4px 14px rgba(15,92,70,.06);overflow:hidden}
+.ab2-item summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.ab2-item summary::-webkit-details-marker{display:none}
+.ab2-t{flex:1;font-size:14px;font-weight:800;color:#12302c}
+.ab2-arrow{flex:0 0 auto;width:10px;height:10px;border-right:2px solid #9bb0a8;border-bottom:2px solid #9bb0a8;
+  transform:rotate(45deg);transition:transform .2s;margin-top:-4px}
+.ab2-item[open] .ab2-arrow{transform:rotate(-135deg);margin-top:4px}
+.ab2-item p{margin:0;padding:0 16px 14px;font-size:12.5px;line-height:1.95;color:#4a5f58}
+.ab2-item .ab2-rights{color:#b99650;font-size:11px;font-weight:700;line-height:1.8;padding-bottom:14px}
+.ab2-hint{margin:14px 0 4px;text-align:center;font-size:11.5px;color:#8a9a93}
+
+html[data-theme="dark"] .ab2-card,html[data-theme="dark"] .ab2-item{background:#132420;border-color:rgba(255,255,255,.07);
+  box-shadow:0 4px 14px rgba(0,0,0,.28)}
+html[data-theme="dark"] .ab2-ico{background:#1b302a;color:#4fd6b8}
+html[data-theme="dark"] .ab2-txt b,html[data-theme="dark"] .ab2-t{color:#e8f1ef}
+html[data-theme="dark"] .ab2-txt small{color:#93a8a3}
+html[data-theme="dark"] .ab2-item p{color:#c3d6cf}
+html[data-theme="dark"] .ab2-hint{color:#7e938c}
+html[data-theme="dark"] .ab2-hero{background:linear-gradient(160deg,#0d4a37 0%,#093226 62%,#072b21 100%)}
