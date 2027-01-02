@@ -1,10 +1,10 @@
 {
- "version": "2.7",
- "apk_version_code": 18,
- "versionCode": 18,
+ "version": "2.8",
+ "apk_version_code": 19,
+ "versionCode": 19,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T19:30:00+03:00",
- "notes": "قسم مستقل «صلي على محمد» كل ٣٠ دقيقة بصوته الخاص، والنغمة «رنّة» والمدة ١٠ دقائق افتراضيًا، والتحديث داخل التطبيق",
- "apk_sha256": "a9c5d6a91be589ed0949c414e34cb56a04630f9441cab39c3dcbef3597ab8754",
- "apk_size": 1430419
+ "built": "2027-01-02T19:55:13+03:00",
+ "notes": "أيقونة التطبيق الجديدة (جرس وهلال داخل إطارَي معيّن ومربّع على تدرّج أخضر) مع أيقونة إشعار بيضاء، وقسم «صلي على محمد» كل ٣٠ دقيقة، والتحديث داخل التطبيق",
+ "apk_sha256": "26c364f060551b5b749625352e10c76a231b690c52e31399d2cd3ee50ac129e7",
+ "apk_size": 1534132
 }
