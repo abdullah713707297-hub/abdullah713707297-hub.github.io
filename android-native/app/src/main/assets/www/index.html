@@ -189,19 +189,6 @@ window.onerror = function (m, src, ln, col) {
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
-      <div class="upd-card" id="upd-card" hidden>
-        <span class="upd-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/></svg>
-        </span>
-        <div class="upd-txt">
-          <b id="upd-title">تحديث جديد متاح</b>
-          <p id="upd-notes"></p>
-          <div class="upd-acts">
-            <button class="upd-go" id="upd-go">تحديث الآن</button>
-            <button class="upd-later" id="upd-later">لاحقًا</button>
-          </div>
-        </div>
-      </div>
       <div class="hmx">
         <div class="dua-box hmx-dua" id="dua-box">
           <p class="dua-text" id="dua-text"><span class="dq">۞</span> أَسْـتَغْفِرُ اللَّهَ الْعَظِيْمَ وَأَتُـوْبُ إِلَيْهِ <span class="dq">۞</span></p>
@@ -210,8 +197,8 @@ window.onerror = function (m, src, ln, col) {
         <div class="hmx-wide" id="hmx-wide"></div>
         <div class="card glass hm-sync">
           <span class="hs-ico">☁</span>
-          <div class="hs-txt"><b>النسخ التلقائي</b><small id="st-sync">—</small></div>
-          <button class="switch" id="btn-auto-bk-2" aria-pressed="false"><i></i></button>
+          <div class="hs-txt"><b>نسخة احتياطية يدوية</b><small id="st-sync">—</small></div>
+          <button class="chip chip-on" id="btn-bk-now-home">نسخ الآن</button>
         </div>
         <div class="reminder" id="reminder" hidden>
           <span id="reminder-text">—</span>
@@ -274,18 +261,17 @@ window.onerror = function (m, src, ln, col) {
         <p class="hint" id="bk-empty">ما فيه نسخة بعد — اضغط «نسخ احتياطي» فوق.</p>
       </div>
       <div class="bk-card">
-        <div class="bk-card-head"><span class="bk-ico">🗓</span><b>نسخة تلقائية كل أسبوع</b>
+        <div class="bk-card-head"><span class="bk-ico">🗂</span><b>نسخة على الجهاز (مجلد)</b>
           <span class="bk-spacer"></span>
-          <button class="chip" id="btn-auto-bk-now" hidden>النسخ الآن</button>
-          <button class="chip" id="btn-auto-bk" aria-label="النسخة التلقائية">تشغيل</button>
+          <button class="chip chip-on" id="btn-auto-bk-now">نسخ الآن</button>
         </div>
         <p class="bk-path">المسار: <span dir="ltr">Download/My Memory Backup</span></p>
-        <p class="hint" id="auto-bk-info">نسخة تلقائية كل ١٢ ساعة: ١٢ الظهر و١٢ الليل.</p>
+        <p class="hint" id="auto-bk-info">ما فيه نسخة بعد — اضغط «نسخ الآن».</p>
         <p class="hint">داخل المجلد: النصوص · الصور · الملفات · الفيديوهات · التسجيلات · الروابط · المفضلة · المشفرة</p>
         <div class="row gap" style="margin-top:8px">
           <button class="chip" id="btn-tree-restore">استعادة من المجلد</button>
         </div>
-        <p class="hint">النسخة التلقائية بدون كلمة سر (المفتاح داخل الملف) — خذ المجلد برا الجوال.</p>
+        <p class="hint">النسخة بدون كلمة سر (المفتاح داخل الملف) — خذ المجلد برا الجوال.</p>
       </div>
       <div class="bk-card">
         <div class="bk-card-head"><span class="bk-ico">🧹</span><b>الملفات الكبيرة والمكررة</b>
@@ -415,53 +401,40 @@ window.onerror = function (m, src, ln, col) {
 
     <!-- ABOUT ME (من أنا) -->
     <section class="screen tab" id="screen-aboutme" data-screen="aboutme" hidden>
-      <div class="ab2">
-        <div class="ab2-top">
-          <button class="ab2-back" data-tab="menu" aria-label="رجوع">رجوع <span aria-hidden="true">›</span></button>
-          <h1 class="ab2-title">من أنا</h1>
+      <div class="abx-wrap">
+        <div class="abx">
+          <button class="abx-back" data-tab="menu" aria-label="رجوع">›</button>
+          <div class="abx-hero">
+            <img class="abx-photo" src="about-me.png" alt="عبدالله مصلح">
+            <h1 class="abx-name">عبدالله مصلح</h1>
+            <div class="abx-sub">من صنعاء، اليمن · صانع محتوى تقني</div>
+            <div class="abx-tag">مهتم بأدوات الذكاء الاصطناعي والتطوير والتكنولوجيا</div>
+          </div>
+          <div class="abx-acts">
+            <a class="abx-pri" href="https://wa.me/966535264774" rel="noopener">تواصل عبر واتساب</a>
+            <button class="abx-sec" id="am-share">مشاركة التطبيق</button>
+          </div>
+          <div class="abx-contact">للتواصل <bdi dir="ltr">0535264774</bdi></div>
+          <div class="abx-list">
+            <details open>
+              <summary>قصتي<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>بدأت من الصفر، بدون شهادات جامعية ولا إمكانيات كبيرة، بس بإصرار وفضول.</p>
+            </details>
+            <details>
+              <summary>رسالتي<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>أشارك المعرفة بأسلوب سهل يفهمه الكل، عشان أي واحد يقدر يبدأ، حتى لو ما عنده غير جواله وإصراره. إذا أنا قدرت، أنت تقدر.</p>
+            </details>
+            <details>
+              <summary>التعليم واللغة<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>التعليم: ثانوي. الإنجليزية: جيدة جدًا، وهي اللي فتحت لي باب أتعلم من مصادر العالم كلها.</p>
+            </details>
+            <details>
+              <summary>عن التطبيق<span class="abx-d" aria-hidden="true">◆</span></summary>
+              <p>ذاكرتي تطبيق يحفظ لك كل ما يهمك – نصوص، صور، ملفات، روابط وتسجيلات صوتية – في مكان واحد على جوالك. تبحث بالعربي في نصوصك وملاحظاتك، وتصوّر ورقة وتحوّلها PDF، تقفل التطبيق ببصمة أو رمز، وتاخذ نسخة احتياطية يدويًا متى ما تبي وتحفظها برّا الجوال. كل شيء يشتغل على جهازك، وما يُرسل لأي مكان من غير ما تختاره أنت.</p>
+            </details>
+          </div>
+          <div class="abx-rights">التطبيق وفكرته وتصميمه ومحتواه ملك لعبدالله مصلح، وجميع الحقوق محفوظة © ٢٠٢٦.</div>
         </div>
-
-        <div class="ab2-hero">
-          <img class="ab2-photo" src="about-me-photo.png" alt="عبدالله مصلح">
-          <h2 class="ab2-name">عبدالله مصلح</h2>
-          <p class="ab2-sub">من صنعاء، اليمن · صانع محتوى تقني</p>
-          <p class="ab2-tag">مهتم بأدوات الذكاء الاصطناعي والتطوير والتكنولوجيا</p>
-          <p class="ab2-phone">للتواصل <bdi dir="ltr">0535264774</bdi></p>
-        </div>
-
-        <a class="ab2-card" href="https://wa.me/966535264774" rel="noopener">
-          <span class="ab2-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5a8.5 8.5 0 1 0-7.1-3.8L4 20.5l4.1-1.1a8.5 8.5 0 0 0 3.9 1.1z"/><path d="M9.2 9.4c.3 2.4 2.2 4.3 4.6 4.6l.9-1.2 1.6.7-.3 1.4c-2.7.4-6.3-2.4-7.2-5.5z"/></svg></span>
-          <span class="ab2-txt"><b>تواصل عبر واتساب</b><small>اضغط لفتح محادثة واتساب مباشرة</small></span>
-          <span class="ab2-chev" aria-hidden="true">›</span>
-        </a>
-
-        <button class="ab2-card" id="am-share">
-          <span class="ab2-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></span>
-          <span class="ab2-txt"><b>مشاركة التطبيق</b><small>شارك التطبيق مع من تحب</small></span>
-          <span class="ab2-chev" aria-hidden="true">›</span>
-        </button>
-
-        <div class="ab2-list">
-          <details class="ab2-item" open>
-            <summary><span class="ab2-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 1.9 5.5 5.5 1.9-5.5 1.9L12 18.4l-1.9-5.5L4.6 11l5.5-1.9z"/></svg></span><span class="ab2-t">قصتي</span><span class="ab2-arrow" aria-hidden="true"></span></summary>
-            <p>بدأت من الصفر بدون شهادات جامعية ولا إمكانيات كبيرة، بس بإصرار وفضول. أصمم تطبيقات بواسطة الذكاء الاصطناعي بتفكيري، وأحوّل أفكاري إلى تطبيقات حقيقية تعمل على الجوال.</p>
-          </details>
-          <details class="ab2-item">
-            <summary><span class="ab2-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg></span><span class="ab2-t">رسالتي</span><span class="ab2-arrow" aria-hidden="true"></span></summary>
-            <p>أشارك المعرفة بأسلوب سهل يفهمه الكل، عشان أي واحد يقدر يبدأ، حتى لو ما عنده غير جواله وإصراره. إذا أنا قدرت، أنت تقدر.</p>
-          </details>
-          <details class="ab2-item">
-            <summary><span class="ab2-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></span><span class="ab2-t">التعليم واللغة</span><span class="ab2-arrow" aria-hidden="true"></span></summary>
-            <p>التعليم: ثانوي. الإنجليزية: جيدة جدًا، وهي اللي فتحت لي باب أتعلم من مصادر العالم كلها.</p>
-          </details>
-          <details class="ab2-item">
-            <summary><span class="ab2-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="ab2-t">عن التطبيق</span><span class="ab2-arrow" aria-hidden="true"></span></summary>
-            <p>ذاكرتي تطبيق يحفظ لك كل ما يهمك – نصوص، صور، ملفات، روابط وتسجيلات صوتية – في مكان واحد على جوالك. تبحث بالعربي في نصوصك وملاحظاتك، وتصوّر ورقة وتحوّلها PDF، تقفل التطبيق ببصمة أو رمز، وتاخذ نسخة احتياطية تحفظها برّا الجوال (ومعك نسخة تلقائية كل أسبوع). كل شيء يشتغل على جهازك، وما يُرسل لأي مكان من غير ما تختاره أنت.</p>
-            <p class="ab2-rights">التطبيق وفكرته وتصميمه ومحتواه ملك لعبدالله مصلح، وجميع الحقوق محفوظة © ٢٠٢٦.</p>
-          </details>
-        </div>
-
-        <p class="ab2-hint">اضغط على أي بطاقة لفتحها</p>
       </div>
     </section>
   </main>
@@ -590,7 +563,7 @@ window.onerror = function (m, src, ln, col) {
       <li>ملاحظات، ملفات، صور، فيديو، تسجيلات صوتية، روابط، وكلمات سر مشفّرة</li>
       <li>مجلدات ووسوم ومفضلة، وسلة محذوفات تبقى ٣٠ يومًا</li>
       <li>بحث فوري في كل اللي حفظته</li>
-      <li>نسخة احتياطية بضغطة، ونسخة تلقائية كل أسبوع، واستعادة منها</li>
+      <li>نسخة احتياطية يدوية بضغطة (عادية أو مشفّرة)، واستعادة منها</li>
       <li>قفل بـ PIN وبصمة، ووضع ليلي</li>
       <li>قراءة النص من الصور، ومسح مستندات إلى PDF</li>
     </ul>
