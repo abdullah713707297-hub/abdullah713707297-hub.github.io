@@ -254,6 +254,8 @@ if [ "$2" = "sections" ]; then
   jso "closeSheets();applyTheme('light');show('welcome')" 3; shot welcome-light.png
   # ---- فصل بيانات الحسابات: حساب جديد لازم يبدأ فاضي، والرجوع للحساب الأول يرجّع البيانات ----
   jso "closeSheets();applyTheme('light');show('recent')" 3; shot acct-before.png
+  # اختبار حاسم: عدّ العناصر قبل/بعد إنشاء حساب جديد، والرجوع للحساب الأول — يُطبع في logcat
+  jso "(function(){try{var o=[];o.push('s1='+accountScope());o.push('n1='+DB.load().items.length);createLocalAccount('سالم','تجربة','salem2@example.com');loadAll();o.push('s2='+accountScope());o.push('n2='+DB.load().items.length);signInLocal('abdullah@example.com');loadAll();o.push('s3='+accountScope());o.push('n3='+DB.load().items.length);o.push('keys='+Object.keys(localStorage).filter(function(k){return k.indexOf('mm_local_db_v1')===0}).join(','));console.log('ACCTTEST '+o.join(' | '));}catch(e){console.log('ACCTTEST ERR '+e);}return 1})()" 4
   jso "(function(){openAccountScreen();setTimeout(function(){document.getElementById('wc-create').click();},400);return 1})()" 3
   jso "(function(){var f=document.getElementById('wc-first'),l=document.getElementById('wc-last'),e=document.getElementById('wc-email');f.value='سالم';l.value='تجربة';e.value='salem2@example.com';document.getElementById('wc-create-go').click();return 1})()" 4
   jso "closeSheets();show('recent')" 3; shot acct-new-empty.png
