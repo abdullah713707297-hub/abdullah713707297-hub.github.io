@@ -1,10 +1,10 @@
 {
-  "version": "3.8.33",
-  "apk_version_code": 92,
+  "version": "3.8.34",
+  "apk_version_code": 93,
   "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/mymemory.apk",
-  "built": "2027-01-02T09:26:48+03:00",
-  "notes": "زر «مشاركة التطبيق» صار يشارك نص فيه اسم المطوّر ورقم التواصل بدل رابط التحميل",
-  "versionCode": 92,
-  "apk_sha256": "a1e3bdac1cde6312ba5fb176eb773969b1ab573067f8716359535d2fdcc83130",
-  "apk_size": 34402073
+  "built": "2027-01-02T11:05:00+03:00",
+  "notes": "خلفية الوضع الداكن صارت أوضح: رسمة الكتاب والقفل والدوائر تبان بهدوء، وما تغيّر شي ثاني",
+  "versionCode": 93,
+  "apk_sha256": "24df2e205abe576558e8f75a20353693aac7ce877c798eb23063a6f374d96aa8",
+  "apk_size": 34476969
 }
