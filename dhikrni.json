@@ -1,10 +1,10 @@
 {
- "version": "2.0",
- "apk_version_code": 11,
- "versionCode": 11,
+ "version": "2.1",
+ "apk_version_code": 12,
+ "versionCode": 12,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T18:37:00+03:00",
- "notes": "زر «جرّب صوت الذكر كما يوصلك في الإشعار» للأذكار التي لها صوت",
- "apk_sha256": "c58450ce77389b6a70d2dc4b58f4e1ec6422413101f25300de52e67feef85454",
+ "built": "2027-01-02T18:54:00+03:00",
+ "notes": "كرت «مشاركة التطبيق» برابط التحميل ورقم التواصل + زر «جرّب صوت الذكر»",
+ "apk_sha256": "0c70d0c71815724d3f713b696aee684229823eefb6e0b90abdd7466141efe1a6",
  "apk_size": 953830
 }
