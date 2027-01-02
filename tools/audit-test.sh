@@ -51,8 +51,8 @@ if [ "$2" = "upgrade" ]; then
     var a2={first:'سالم',last:'تجربة',email:'a2@example.com',at:now};
     try{localStorage.removeItem('mm_db_migrated_v1');}catch(e){}
     Object.keys(localStorage).filter(function(k){return k.indexOf('mm_files_migrated::')===0;}).forEach(function(k){localStorage.removeItem(k);});
-    localStorage.setItem('mm_accounts',JSON.stringify([a1,a2]));
-    localStorage.setItem('mm_account',JSON.stringify(a2));
+    localStorage.setItem('mm_accounts',JSON.stringify(JSON.stringify([a1,a2])));
+    localStorage.setItem('mm_account',JSON.stringify(JSON.stringify(a2)));
     var items=[{id:'i1',type:'image',title:'صورة أولى',file_path:'i1/1_a.png',file_name:'a.png',file_mime:'image/png',created_at:now},
                {id:'i2',type:'image',title:'صورة ثانية',file_path:'i2/1_b.png',file_name:'b.png',file_mime:'image/png',created_at:now},
                {id:'i3',type:'file',title:'ملف نصي',file_path:'i3/1_c.txt',file_name:'c.txt',file_mime:'text/plain',created_at:now}];
