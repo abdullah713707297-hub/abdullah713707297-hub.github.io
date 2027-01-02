@@ -72,19 +72,41 @@ const S = {
 };
 const cacheKey = (uid, what) => 'mm_' + what + '_' + uid;
 
-const DB_KEY = 'mm_local_db_v1';
+const DB_KEY_BASE = 'mm_local_db_v1';
+/* كل حساب له مساحة بياناته: مفتاح مستقل في localStorage وقاعدة ملفات مستقلة في IndexedDB */
+function accountScope() {
+  try { const a = currentAccount(); return (a && a.email) ? String(a.email).trim().toLowerCase() : 'guest'; }
+  catch (e) { return 'guest'; }
+}
+const dbKeyFor = (scope) => DB_KEY_BASE + '::' + (scope || accountScope());
+let _legacyDbMigrated = false;
+/** مرة واحدة فقط: بيانات النسخة القديمة (مفتاح واحد للجهاز) تنتقل لأول حساب حقيقي بدون حذف أي شيء */
+function migrateLegacyDb() {
+  if (_legacyDbMigrated) return; _legacyDbMigrated = true;
+  try {
+    const legacy = localStorage.getItem(DB_KEY_BASE);
+    if (legacy == null) return;
+    const list = (accountsList() || []).filter(a => a && !a.guest && a.email);
+    const owner = list[0];
+    const target = dbKeyFor(owner ? String(owner.email).trim().toLowerCase() : 'guest');
+    if (localStorage.getItem(target) == null) localStorage.setItem(target, legacy);
+    localStorage.removeItem(DB_KEY_BASE);
+  } catch (e) { }
+}
 const DB = {
   d: null,
+  reset() { this.d = null; },
   load() {
     if (this.d) return this.d;
-    try { this.d = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (e) { this.d = null; }
+    migrateLegacyDb();
+    try { this.d = JSON.parse(localStorage.getItem(dbKeyFor()) || 'null'); } catch (e) { this.d = null; }
     if (!this.d || typeof this.d !== 'object') this.d = {};
     if (!this.d.profile) this.d.profile = { id: UID, name: 'عبدالله مصلح', theme: 'dark', auto_lock_min: 0, lang: 'ar' };
     ['folders', 'items', 'item_versions', 'activity', 'backups'].forEach(t => { if (!Array.isArray(this.d[t])) this.d[t] = []; });
     return this.d;
   },
   flush() {
-    try { localStorage.setItem(DB_KEY, JSON.stringify(this.d)); return true; }
+    try { localStorage.setItem(dbKeyFor(), JSON.stringify(this.d)); return true; }
     catch (e) { toast('ما قدرنا نحفظ — مساحة الجهاز ممتلئة. سوِّ نسخة احتياطية الحين', 7000); return false; }
   }
 };
@@ -215,7 +237,7 @@ const ACCS = 'mm_accounts', ACCCUR = 'mm_account';
 function accountsList() { try { return JSON.parse(LS.get(ACCS, '[]')) || []; } catch (e) { return []; } }
 function saveAccounts(a) { LS.set(ACCS, JSON.stringify(a)); }
 function currentAccount() { try { return JSON.parse(LS.get(ACCCUR, 'null')); } catch (e) { return null; } }
-function setCurrentAccount(a) { LS.set(ACCCUR, JSON.stringify(a)); }
+function setCurrentAccount(a) { LS.set(ACCCUR, JSON.stringify(a)); try { DB.reset(); IDB.reset(); } catch (e) { } }
 /** فيه بيانات محفوظة من قبل؟ لو نعم، ما نعرض شاشة الترحيب أبداً. */
 function hasLocalData() {
   try {
@@ -1232,13 +1254,50 @@ async function emptyTrash() {
 
 /* ---------------- files live on this device (IndexedDB) ---------------- */
 const IDB = (() => {
-  let p = null;
-  const open = () => p || (p = new Promise((res, rej) => {
-    const r = indexedDB.open('mymemory_files', 1);
+  let p = null, scope = null;
+  const LEGACY_DB = 'mymemory_files';
+  const dbName = () => LEGACY_DB + '::' + accountScope();
+  const openRaw = (name) => new Promise((res, rej) => {
+    const r = indexedDB.open(name, 1);
     r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('files')) db.createObjectStore('files'); };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
-  }));
+  });
+  const allKeys = (db) => new Promise((res, rej) => {
+    const t = db.transaction('files', 'readonly'), q = t.objectStore('files').getAllKeys();
+    q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+  });
+  const allVals = (db) => new Promise((res, rej) => {
+    const t = db.transaction('files', 'readonly'), q = t.objectStore('files').getAll();
+    q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error);
+  });
+  /** مرة واحدة لكل حساب: ننسخ ملفات القاعدة القديمة (المشتركة) لقاعدة الحساب، والقديمة تبقى كما هي */
+  const migrate = async () => {
+    const sc = accountScope();
+    try { if (localStorage.getItem('mm_files_migrated::' + sc)) return; } catch (e) { }
+    try {
+      const old = await openRaw(LEGACY_DB);
+      const keys = await allKeys(old);
+      if (keys.length) {
+        const vals = await allVals(old);
+        const nd = await openRaw(dbName());
+        await new Promise((res, rej) => {
+          const t = nd.transaction('files', 'readwrite'), st = t.objectStore('files');
+          keys.forEach((k, i) => st.put(vals[i], k));
+          t.oncomplete = res; t.onerror = () => rej(t.error);
+        });
+        nd.close();
+      }
+      old.close();
+    } catch (e) { }
+    try { localStorage.setItem('mm_files_migrated::' + sc, '1'); } catch (e) { }
+  };
+  const open = () => {
+    const sc = accountScope();
+    if (p && scope === sc) return p;
+    scope = sc; p = migrate().then(() => openRaw(dbName()));
+    return p;
+  };
   const run = async (mode, fn) => {
     const db = await open();
     return new Promise((res, rej) => {
@@ -1254,7 +1313,8 @@ const IDB = (() => {
     get: (k) => run('readonly', s => s.get(k)),
     del: (k) => run('readwrite', s => s.delete(k)),
     keys: () => run('readonly', s => s.getAllKeys()),
-    clear: () => run('readwrite', s => s.clear())
+    clear: () => run('readwrite', s => s.clear()),
+    reset: () => { p = null; scope = null; }
   };
 })();
 const OBJ_URLS = {};
@@ -2654,6 +2714,7 @@ function wire() {
   if (acOut) acOut.onclick = () => {
     closeSheets();
     try { LS.set(ACCCUR, 'null'); } catch (e) { }
+    try { DB.reset(); IDB.reset(); } catch (e) { }
     accountFromApp = true;
     const x = document.querySelector('#wc-close'); if (x) x.hidden = false;
     show('welcome');
@@ -2663,6 +2724,7 @@ function wire() {
   if (lockOut) lockOut.onclick = () => {
     /* خروج من الحساب فقط: البيانات والقفل يبقون زي ما هم */
     try { LS.set(ACCCUR, 'null'); } catch (e) { }
+    try { DB.reset(); IDB.reset(); } catch (e) { }
     accountFromApp = true;
     const x = document.querySelector('#wc-close'); if (x) x.hidden = false;
     show('welcome');
@@ -2676,6 +2738,7 @@ function wire() {
     if (!f) return toast('اكتب اسمك الأول');
     if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('اكتب بريد صحيح');
     createLocalAccount(f, l, e);
+    loadAll();                       /* نحمّل بيانات هذا الحساب تحديدًا (الحساب الجديد يبدأ فاضي) */
     accountFromApp = false; const wcx = document.querySelector('#wc-close'); if (wcx) wcx.hidden = true;
     closeSheets(); show('home'); renderHome();
     toast('أهلاً ' + f + ' 👋', 3000);
@@ -2685,6 +2748,7 @@ function wire() {
     const e = $('#wc-si-email').value.trim();
     if (!e) return toast('اكتب بريدك');
     const acc = signInLocal(e);
+    loadAll();                       /* بيانات الحساب اللي دخل عليه فقط */
     accountFromApp = false; const wcx2 = document.querySelector('#wc-close'); if (wcx2) wcx2.hidden = true;
     closeSheets(); show('home'); renderHome();
     toast(acc.first ? ('أهلاً ' + acc.first) : 'دخلت', 2500);
