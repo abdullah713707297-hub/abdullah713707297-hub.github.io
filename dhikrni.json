@@ -1,10 +1,10 @@
 {
- "version": "2.2",
- "apk_version_code": 13,
- "versionCode": 13,
+ "version": "2.3",
+ "apk_version_code": 14,
+ "versionCode": 14,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T18:57:00+03:00",
- "notes": "رقم التواصل صار رابط واتساب مباشر في نص المشاركة وفي كرتي المشاركة والدعاء",
- "apk_sha256": "a392dbb57b94953a3eee6dba6b1577ba7bffdcdddc8b9e5ef59e36c9f3c66d39",
+ "built": "2027-01-02T18:58:00+03:00",
+ "notes": "صياغة «للتواصل مع المطور» في كرت الدعاء وكرت المشاركة ونص المشاركة",
+ "apk_sha256": "c2c4acd9b30e44103564d4d1487a2775dfad971e6a83865fa89d3405645abf18",
  "apk_size": 953830
 }
