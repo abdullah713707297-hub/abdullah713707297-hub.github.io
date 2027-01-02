@@ -2976,6 +2976,8 @@ async function boot() {
   else { applyAccountName(acc); show('home'); }
 }
 document.addEventListener('DOMContentLoaded', boot);
+/* فحص التحديث تلقائيًا بعد الإقلاع، عشان تظهر بطاقة «فيه تحديث» في الرئيسية */
+setTimeout(function () { try { checkUpdate(false); } catch (e) { } }, 2500);
 
 
 /* ---------------- native bridge (Android APK) ---------------- */
