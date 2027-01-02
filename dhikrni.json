@@ -1,10 +1,10 @@
 {
- "version": "1.8",
- "apk_version_code": 9,
- "versionCode": 9,
+ "version": "1.9",
+ "apk_version_code": 10,
+ "versionCode": 10,
  "apk": "https://github.com/abdullah713707297-hub/abdullah713707297-hub.github.io/releases/download/apk/dhikrni.apk",
- "built": "2027-01-02T18:12:00+03:00",
- "notes": "٢٠ دعاءً قصيراً بمصادرها تدخل التدوير، ٩ نغمات إشعار، وصوت «الله أكبر» وصوت الاستغفار",
- "apk_sha256": "4e3331b890be30e9312886282afa1beab2e39bc2e361747967da32556da70aff",
- "apk_size": 826783
+ "built": "2027-01-02T18:36:00+03:00",
+ "notes": "إصلاح صوت الصلاة على النبي: صار ينطق مع الإشعار نفسه، وتحويل كل الأصوات إلى MP3 لتوافق أوسع مع سامسونج",
+ "apk_sha256": "e72ff16966f1bcce668f3447c123d10c7dcb659c1af3846f7ec8a1c2d6d90550",
+ "apk_size": 953830
 }
