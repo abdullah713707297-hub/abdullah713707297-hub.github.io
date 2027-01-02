@@ -189,6 +189,19 @@ window.onerror = function (m, src, ln, col) {
   <main class="screens" id="main">
     <!-- HOME -->
     <section class="screen tab" id="screen-home" data-screen="home">
+      <div class="upd-card" id="upd-card" hidden>
+        <span class="upd-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/></svg>
+        </span>
+        <div class="upd-txt">
+          <b id="upd-title">تحديث جديد متاح</b>
+          <p id="upd-notes"></p>
+          <div class="upd-acts">
+            <button class="upd-go" id="upd-go">تحديث الآن</button>
+            <button class="upd-later" id="upd-later">لاحقًا</button>
+          </div>
+        </div>
+      </div>
       <div class="hmx">
         <div class="dua-box hmx-dua" id="dua-box">
           <p class="dua-text" id="dua-text"><span class="dq">۞</span> أَسْـتَغْفِرُ اللَّهَ الْعَظِيْمَ وَأَتُـوْبُ إِلَيْهِ <span class="dq">۞</span></p>
