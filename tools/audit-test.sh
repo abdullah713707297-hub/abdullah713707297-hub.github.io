@@ -43,6 +43,42 @@ sleep 1; shot boot-live2.png
 sleep 4
 # first run: welcome screen + local account
 shot 00-welcome.png
+# ===== وضع «الترقية»: حسابان موجودان مسبقًا + مرفقات فعلية، والثاني نشط وقت الترقية =====
+if [ "$2" = "upgrade" ]; then
+  jso() { adb shell am broadcast -a com.mymemory.app.SHOW -n com.mymemory.app/.RestoreTestReceiver --es jsb64 "$(printf '%s' "$1" | base64 -w0)" >> "$OUT/js-errors.txt" 2>&1; sleep "${2:-2}"; }
+  jso "(function(){try{var now=new Date().toISOString();
+    var a1={first:'عبدالله',last:'مصلح',email:'a1@example.com',at:now};
+    var a2={first:'سالم',last:'تجربة',email:'a2@example.com',at:now};
+    localStorage.setItem('mm_accounts',JSON.stringify([a1,a2]));
+    localStorage.setItem('mm_account',JSON.stringify(a2));
+    var items=[{id:'i1',type:'image',title:'صورة أولى',file_path:'i1/1_a.png',file_name:'a.png',file_mime:'image/png',created_at:now},
+               {id:'i2',type:'image',title:'صورة ثانية',file_path:'i2/1_b.png',file_name:'b.png',file_mime:'image/png',created_at:now},
+               {id:'i3',type:'file',title:'ملف نصي',file_path:'i3/1_c.txt',file_name:'c.txt',file_mime:'text/plain',created_at:now}];
+    localStorage.setItem('mm_local_db_v1',JSON.stringify({profile:{id:'u',name:'عبدالله مصلح',theme:'light',auto_lock_min:0,lang:'ar'},folders:[],items:items,item_versions:[],activity:[],backups:[]}));
+    var r=indexedDB.open('mymemory_files',1);
+    r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files');};
+    r.onsuccess=function(){var d=r.result;var t=d.transaction('files','readwrite');var s=t.objectStore('files');
+      s.put({blob:new Blob(['PNGDATA'],{type:'image/png'}),name:'a.png',mime:'image/png',size:7},'i1/1_a.png');
+      s.put({blob:new Blob(['PNGDATA'],{type:'image/png'}),name:'b.png',mime:'image/png',size:7},'i2/1_b.png');
+      s.put({blob:new Blob(['hello memory'],{type:'text/plain'}),name:'c.txt',mime:'text/plain',size:12},'i3/1_c.txt');
+      t.oncomplete=function(){console.log('UPG_SEED ok items='+items.length);};};
+    }catch(e){console.log('UPG_SEED ERR '+e);} return 1})()" 4
+  shot upg-before.png
+  jso "location.reload()" 9
+  shot upg-after-reload.png
+  jso "(function(){try{var o=[];o.push('scope='+accountScope());o.push('items='+DB.load().items.length);
+    fileBlob('i3/1_c.txt').then(function(b){o.push('file='+(b?('size'+b.size):'NULL'));console.log('UPG_A2 '+o.join(' | '));});return 1}catch(e){console.log('UPG_A2 ERR '+e);return 1}})()" 5
+  jso "closeSheets();show('recent')" 3; shot upg-a2-recent.png
+  jso "(function(){try{signInLocal('a1@example.com');loadAll();var o=[];o.push('scope='+accountScope());o.push('items='+DB.load().items.length);
+    fileBlob('i1/1_a.png').then(function(b){o.push('file='+(b?('size'+b.size):'NULL'));console.log('UPG_A1 '+o.join(' | '));});return 1}catch(e){console.log('UPG_A1 ERR '+e);return 1}})()" 5
+  jso "closeSheets();show('recent')" 3; shot upg-a1-recent.png
+  jso "(function(){try{signInLocal('a2@example.com');loadAll();var o=[];o.push('scope='+accountScope());o.push('items='+DB.load().items.length);
+    fileBlob('i2/1_b.png').then(function(b){o.push('file='+(b?('size'+b.size):'NULL'));console.log('UPG_A2B '+o.join(' | '));});return 1}catch(e){console.log('UPG_A2B ERR '+e);return 1}})()" 5
+  jso "closeSheets();show('recent')" 3; shot upg-a2-back.png
+  adb logcat -d > "$OUT/logcat-full.txt" 2>/dev/null
+  exit 0
+fi
+
 # وضع قصير: «من أنا» + قياس OCR فقط (شغّله: sh tools/audit-test.sh shots me)
 if [ "$2" = "update" ]; then
   # كل التفاعل بلمس حقيقي: تفريغ شجرة الواجهة ثم النقر على مركز العنصر
